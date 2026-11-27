@@ -16,6 +16,13 @@ adjectives. Now each paper gets its own plan, made here from the seed:
   order      the facts in a shuffled order (claims and decoys mixed).
   outline    one line per section: what goes there. Replaces the genre's fixed plan lines.
 
+levels     (25 Nov 2026, plans with "levels": true) how hard each fact is to find: a relation fact is "plain" (one
+             sentence), "paraphrased" (no relation words of the pack) or "spread" (the study is named in an earlier
+             section, its finding is given later by reference, "this trial"); a setup number sits in a "table" cell,
+             in the "text" only, or is "split" (value in a table under a terse header, its meaning only in the text);
+             one or two setup cells per paper are printed "NR" (the world has the value, this paper does not report
+             it: hard absent questions). Old plans have no "levels" key and are rebuilt exactly as before.
+
 The plan is saved beside the writer's notes (content_plan.json): the tagger and the leak test can compare where a
 fact was planned with where it was found. This file has no field or genre names.
 """
@@ -45,6 +52,10 @@ DECOY_FORMS = ["a short sentence of context", "a clause in a sentence about a ne
                "a contrast with one of the main findings", "its own sentence", "a sentence in a list-like run of "
                "{SP} (still prose)"]
 LEANS = ("early", "late", "spread", "clustered")
+FACT_LEVELS = {"plain": 0.35, "paraphrased": 0.35, "spread": 0.30}      # relation facts
+NUMBER_LEVELS = {"table": 0.6, "text": 0.2, "split": 0.2}               # setup numbers
+EMPTY_CELLS = (1, 2)                                                    # "NR" setup cells per paper
+EMPTY_MARK = "NR"
 
 
 def leaves(template: str) -> list[str]:
@@ -83,8 +94,28 @@ def _labels(sp: dict[str, Any], attr: str) -> list[str]:
     return list(sp.get("labels") or [sp.get("label", attr.replace("_", " "))])
 
 
-def make(w: dict[str, Any], f: Field, g: Genre, pid: str, template: str, seed: Any) -> dict[str, Any]:
-    """The content plan of one paper. Same seed, same plan."""
+def add_levels(placement: list[dict[str, Any]], secs: list[str], rng: random.Random) -> None:
+    """Give each planted fact a level (FACT_LEVELS). A spread fact keeps its section for the finding and gets an
+    earlier "intro_section" where only the study is introduced; with no earlier section the finding moves later."""
+    names, wts = list(FACT_LEVELS), list(FACT_LEVELS.values())
+    for x in placement:
+        x["level"] = rng.choices(names, wts)[0]
+        if x["level"] != "spread":
+            continue
+        i = secs.index(x["section"]) if x["section"] in secs else 0
+        if i == 0 and len(secs) > 1:
+            i = rng.randrange(1, len(secs))
+            x["section"] = secs[i]
+        if i == 0:
+            x["level"] = "plain"                    # one section only: nothing to spread over
+            continue
+        x["intro_section"] = secs[rng.randrange(i)]
+        x["abstract"] = False                       # an abstract naming the finding would undo the spread
+
+
+def make(w: dict[str, Any], f: Field, g: Genre, pid: str, template: str, seed: Any,
+         levels: bool = False) -> dict[str, Any]:
+    """The content plan of one paper. Same seed, same plan. levels: fact and number levels (module doc)."""
     rng = random.Random(f"{seed}:plan:{f.name}:{pid}")
     p = w["papers"][pid]
     facts = [list(x) for x in p["claims"] + p["decoys"]]
@@ -125,10 +156,13 @@ def make(w: dict[str, Any], f: Field, g: Genre, pid: str, template: str, seed: A
                           "abstract": bool(is_claim and rng.random() < 0.35)})
     if claims and not any(x["abstract"] for x in placement):      # an abstract names at least one finding
         rng.choice([x for x in placement if x["role"] == "claim"])["abstract"] = True
+    if levels:
+        add_levels(placement, secs, random.Random(f"{seed}:levels:{f.name}:{pid}"))
 
     return {"pid": pid, "lean": lean, "order": order, "attrs": attrs, "placement": placement, "sections": secs,
             "table_sections": body, "design_seed": rng.random(), "words": words,
-            "orientation": rng.choice(ORIENT).format(**words), "ci_form": rng.choice(CI_FORMS)}
+            "orientation": rng.choice(ORIENT).format(**words), "ci_form": rng.choice(CI_FORMS)} | (
+                {"levels": True} if levels else {})
 
 
 def _fmt(v: Any, decimals: int | None = None) -> str:
@@ -268,7 +302,59 @@ def number_rows(w: dict[str, Any], f: Field, g: Genre, pid: str, plan: dict[str,
     for tb, i in zip(tables, idx):
         tb["section"] = body[i]
         tb["design"] = design
+    if plan.get("levels"):
+        number_levels(rows, tables, random.Random(f"{plan['design_seed']}:levels:{pid}"))
     return rows, tables
+
+
+def number_levels(rows: list[dict[str, Any]], tables: list[dict[str, Any]], rng: random.Random) -> None:
+    """Setup numbers get a level (NUMBER_LEVELS): "text" rows leave every table and are stated in a sentence;
+    "split" rows stay in their table (the brief asks for a terse header, the meaning in the text). Then 1-2 setup
+    cells that stay in a table become EMPTY_MARK (about.empty; their value is not reported by this paper; they leave
+    the table's "rows" for its "empty" list, since the number check reads numbers only). Effect
+    and pooled rows stay in tables. Every table keeps at least two rows."""
+    in_table = {rid: tb for tb in tables for rid in tb["rows"]}
+    names, wts = list(NUMBER_LEVELS), list(NUMBER_LEVELS.values())
+    setup = [r for r in rows if "entity" in r["about"] and r["id"] in in_table]
+    for r in setup:
+        lv = rng.choices(names, wts)[0]
+        tb = in_table[r["id"]]
+        if lv == "text" and len(tb["rows"]) <= 2:
+            lv = "table"
+        r["level"] = lv
+        if lv == "text":
+            r["placement"] = "text"
+            tb["rows"].remove(r["id"])
+    cells = [r for r in setup if r["level"] != "text"]
+    cols: dict[str, list[dict[str, Any]]] = {}
+    for r in cells:
+        cols.setdefault(r["about"]["attr"], []).append(r)
+    ok = [r for r in cells if len(cols[r["about"]["attr"]]) >= 2]   # an empty cell in a column with others filled
+    rng.shuffle(ok)
+    left = rng.randint(*EMPTY_CELLS)
+    for r in ok:
+        col = cols[r["about"]["attr"]]
+        if left == 0 or sum(x["level"] != "empty" for x in col) < 2:
+            continue
+        r["about"] = r["about"] | {"empty": True}
+        r["value"], r["level"] = EMPTY_MARK, "empty"
+        tb = in_table[r["id"]]          # out of the number check (it reads numbers); the brief lists it apart
+        tb["rows"].remove(r["id"])
+        tb.setdefault("empty", []).append(r["id"])
+        left -= 1
+
+
+def _fact_line(f: Field, name: Any, x: dict[str, Any]) -> str:
+    """How the outline asks for one planted fact, by its level (plans before levels: by its form)."""
+    what = f"the {f.word('fact')} of {name(x['fact'][0])} on {name(x['fact'][2])}"
+    lv = x.get("level")
+    if lv == "paraphrased":
+        return f"{what}, in other words than the Findings table uses (no word of its result column)"
+    if lv == "spread":
+        k = f.word("subject_kind")
+        return (f"{what}, referring back to {name(x['fact'][0])} (\"this {k}\", \"the earlier {k}\") without "
+                f"its name in that sentence; the sentence before may not name it either")
+    return f"{what}, as {x['form']}"
 
 
 def outline(w: dict[str, Any], f: Field, plan: dict[str, Any], tables: list[dict[str, Any]], issue: str,
@@ -284,7 +370,9 @@ def outline(w: dict[str, Any], f: Field, plan: dict[str, Any], tables: list[dict
             parts.append(f"the question ({issue})")
         parts += [f"Table {j + 1}" for j, tb in enumerate(tables) if tb.get("section") == sec]
         here = [x for x in plan["placement"] if x["section"] == sec]
-        parts += [f"the {f.word('fact')} of {name(x['fact'][0])} on {name(x['fact'][2])}, as {x['form']}" for x in here]
+        parts += [f"{name(x['fact'][0])}, introduced (its setup) without its {f.word('fact')} on "
+                  f"{name(x['fact'][2])}: that comes later" for x in plan["placement"] if x.get("intro_section") == sec]
+        parts += [_fact_line(f, name, x) for x in here]
         if i == len(secs) - 1:
             parts.append(f"the conclusion ({thesis})")
         if parts:

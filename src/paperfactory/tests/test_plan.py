@@ -111,3 +111,48 @@ def test_fit_counts_trims_and_leaves_slots() -> None:
     world.fit_counts(q, 1, 0)
     assert len(q["claims"]) == 2                                      # never a focus subject's only claim
     assert world.count_range(3) == (3, 3) and world.count_range([2, 5]) == (2, 5)
+
+
+def _level_plans(name: str):
+    f, g = packs.field(name), packs.genre(FIELDS[name])
+    w = _world(f, g)
+    cards = style.cards(list(w["papers"]), f, g, 1)
+    out = {}
+    for pid in w["papers"]:
+        tmpl = (g.folder / "templates" / f"{cards[pid]['template']}.md").read_text(encoding="utf-8")
+        cp = plan.make(w, f, g, pid, tmpl, 1, levels=True)
+        out[pid] = (cp, *plan.number_rows(w, f, g, pid, cp, _row_prefix(f, pid)), cards[pid])
+    return f, g, w, out
+
+
+@pytest.mark.parametrize("name", FIELDS)
+def test_levels_keep_the_old_plan_and_reach_the_brief(name: str) -> None:
+    """25 Nov 2026: levels draw from their own random streams, so the rest of a plan is the old one."""
+    f, g, w, old = _plans(name)
+    _, _, _, new = _level_plans(name)
+    lv = Counter()
+    for pid, (cp, rows, tables, card) in new.items():
+        ocp = old[pid][0]
+        assert [x["fact"] for x in cp["placement"]] == [x["fact"] for x in ocp["placement"]]
+        assert cp["attrs"] == ocp["attrs"] and cp["lean"] == ocp["lean"]
+        for x in cp["placement"]:
+            lv[x["level"]] += 1
+            if x["level"] == "spread":
+                assert cp["sections"].index(x["intro_section"]) < cp["sections"].index(x["section"])
+                assert not x["abstract"]
+        texts = [r for r in rows if r.get("level") == "text"]
+        in_tables = {rid for t in tables for rid in t["rows"]}
+        assert all(r["id"] not in in_tables for r in texts)              # a text number sits in no table
+        empty_ids = {x for t in tables for x in t.get("empty", [])}
+        assert {r["id"] for r in rows} - in_tables == {r["id"] for r in texts} | empty_ids
+        for r in rows:
+            lv[r.get("level", "effect")] += 1
+        empty = [r for r in rows if r.get("level") == "empty"]
+        assert all(r["value"] == plan.EMPTY_MARK and r["about"]["empty"] for r in empty)
+        idea, log = materials.materials_v3(w, f, g, pid, card, cp)
+        facts = {x["id"]: x for x in fact_check.parse_facts(log)}
+        assert set(facts) == {r["id"] for r in rows if r.get("level") != "empty"}
+        assert all(facts[r["id"]]["placement"] == ("text" if r.get("level") == "text" else "table")
+                   for r in rows if r.get("level") != "empty")
+        assert all(r["label"] in log and "NR = not reported" in log for r in empty)
+    assert all(lv[k] > 0 for k in ("plain", "paraphrased", "spread", "table", "text", "split", "empty")), lv
