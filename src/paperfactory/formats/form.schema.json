@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "paperfactory/form.schema.json",
+  "title": "form card: one real Webis paper's section order (packs/webis/forms.jsonl, made by the Webis pack build)",
+  "description": "Shape as in docs/design/paper-generation/contract.md. outline.sections reads it; the abstract is added by code.",
+  "type": "object",
+  "required": ["format", "id", "type", "sections", "pages", "tables", "equations", "algorithm", "checked"],
+  "properties": {
+    "format": {"const": "form-1"},
+    "id": {"type": "string"},
+    "type": {"enum": ["method", "collection", "other", "comparison", "user_study", "notebook"]},
+    "sections": {"type": "array", "minItems": 2, "items": {
+      "type": "object", "required": ["title", "kind", "share"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["intro", "related", "method", "setup", "results", "discussion", "limitations", "conclusion",
+                          "collection", "analysis", "other"]},
+        "share": {"type": "number", "minimum": 0, "maximum": 1}}}},
+    "pages": {"type": ["integer", "null"]},
+    "tables": {"type": "integer", "minimum": 0},
+    "equations": {"type": "integer", "minimum": 0},
+    "algorithm": {"type": "boolean"},
+    "checked": {"type": "boolean"}
+  }
+}

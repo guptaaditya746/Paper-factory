@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "paperfactory/settings.schema.json",
+  "title": "settings sheet: one per paper; given to every section call",
+  "description": "checks.settings_names rejects text naming a significance test, correction, encoder or dataset not in this sheet or the paper's tables; checks.free_numbers allows the sheet's integers (runs, depths) and alpha in free text.",
+  "type": "object",
+  "required": ["format", "paper", "significance_test", "alpha", "correction", "encoder", "first_stage", "datasets",
+               "measures", "depths", "runs", "hardware", "ablations"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "settings-1"},
+    "paper": {"type": "string", "pattern": "^P[0-9]+$"},
+    "significance_test": {"type": ["string", "null"]},
+    "alpha": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 0.2},
+    "correction": {"type": ["string", "null"]},
+    "encoder": {"type": ["string", "null"]},
+    "first_stage": {"type": ["string", "null"]},
+    "datasets": {"type": "array", "items": {"type": "string"}, "description": "dataset entity ids"},
+    "measures": {"type": "array", "items": {"type": "string"}, "description": "measure entity ids"},
+    "depths": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+    "runs": {"type": ["integer", "null"], "minimum": 1},
+    "hardware": {"type": ["string", "null"]},
+    "ablations": {"type": "array", "items": {"type": "string"}, "description": "row labels of ablated variants"}
+  }
+}

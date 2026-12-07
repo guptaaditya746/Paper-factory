@@ -1,0 +1,1060 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "paperfactory/world.schema.json",
+  "title": "world.json: the invented world: entities with names, papers, studies, every fact, and the questions",
+  "description": "Made by the world step from solution.json and the input, then extended with distractors and background facts. Entity, study and result ids are kept from solution.json, so ops.recompute works on a world unchanged (formats.solution_from_world).",
+  "type": "object",
+  "required": [
+    "format",
+    "dataset",
+    "seed",
+    "schema",
+    "entities",
+    "papers",
+    "studies",
+    "facts",
+    "questions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "enum": [
+        "paperfactory.world/1",
+        "paperbuilder.world/1"
+      ]
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "schema": {
+      "$ref": "#/$defs/schema"
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "papers": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/paper"
+      }
+    },
+    "studies": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/study"
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fact"
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/question"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role": {
+      "enum": [
+        "evidence",
+        "distractor",
+        "background",
+        "not_reported",
+        "prior"
+      ],
+      "description": "evidence: needed by a question; distractor: true near miss aimed at one question; background: used by no question; not_reported (IR worlds): the world states this (about, dataset, measure) is in no paper (gold for absent questions; never written); prior (IR worlds): a value a paper quotes from an earlier made-up paper (a trap only, never gold; exempt from the one-value rule)"
+    },
+    "schema": {
+      "type": "object",
+      "required": [
+        "kinds",
+        "result_about",
+        "measure_kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kinds": {
+          "type": "object",
+          "description": "kind -> field -> field spec (built-in kinds paper and study included)",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/field"
+            }
+          }
+        },
+        "result_about": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "measure_kind": {
+          "type": "string"
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "count",
+            "fraction",
+            "year",
+            "choice",
+            "ref"
+          ]
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ref": {
+          "type": "string",
+          "description": "the kind a ref field points to"
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "aliases",
+        "fields",
+        "new"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "every entity has a name in the world"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "other ways papers may write it: abbreviations, short forms"
+        },
+        "fields": {
+          "type": "object"
+        },
+        "new": {
+          "type": "boolean"
+        },
+        "origin": {
+          "enum": [
+            "webis",
+            "synthetic",
+            "builtin"
+          ],
+          "description": "webis: a real name from the Webis pack; synthetic: added by the fact planner (planner/); builtin: code's closed lists (user-study measures)"
+        }
+      }
+    },
+    "paper": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "authors",
+        "year",
+        "venue",
+        "studies",
+        "cites",
+        "questions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^P[0-9]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "year": {
+          "type": "integer"
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "studies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "study ids this paper reports"
+        },
+        "cites": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "paper ids; only earlier or same-year papers"
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "questions whose papers include this one"
+        }
+      }
+    },
+    "study": {
+      "type": "object",
+      "required": [
+        "id",
+        "paper",
+        "year",
+        "runs",
+        "question"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "paper": {
+          "type": "string",
+          "description": "the paper that reports it; its year equals the study's year"
+        },
+        "year": {
+          "type": "integer"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "question": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the question it was made for; null for distractor or background studies"
+        }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "role",
+        "questions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9-]*$",
+          "description": "results keep their solver id R<n>; other facts F<n> (or any unique id)"
+        },
+        "kind": {
+          "enum": [
+            "result",
+            "setup",
+            "citation",
+            "author_claim",
+            "comparison",
+            "study",
+            "collection",
+            "absence",
+            "count",
+            "test"
+          ]
+        },
+        "role": {
+          "$ref": "#/$defs/role"
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "questions this fact is evidence for (empty unless role is evidence)"
+        },
+        "near_miss_of": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "distractors: the question it is aimed at"
+        },
+        "differs_in": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "distractors: what differs from the evidence, e.g. [workload] or [study.year]"
+        },
+        "difficulty": {
+          "enum": [
+            "D1",
+            "D2",
+            "D3",
+            "D4"
+          ],
+          "description": "facts a question needs: how hidden the fact is in its paper (plan, Difficulty section)"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "D2-D4: other names the paper may use for the fact's subject"
+        },
+        "relative_to": {
+          "type": "string",
+          "description": "D4: the fact the paper states this one relative to"
+        },
+        "quotes": {
+          "type": "string",
+          "description": "role prior: the fact whose value is quoted"
+        },
+        "origin": {
+          "enum": [
+            "webis",
+            "synthetic"
+          ],
+          "description": "synthetic: made by the fact planner"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "distractor"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "near_miss_of",
+              "differs_in"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "evidence"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "questions": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "enum": [
+                  "distractor",
+                  "background"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "questions": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "result"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/result"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "setup"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/setup"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "citation"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/citation"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "author_claim"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/author_claim"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "comparison"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/comparison"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "study"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/study_setup"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "collection"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/collection"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "absence"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/absence"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "not_reported"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "absence"
+              },
+              "questions": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "prior"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "questions": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "count"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/count"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "test"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/test"
+          }
+        }
+      ]
+    },
+    "result": {
+      "description": "One reported number: as in solution.json. An ablation is a result with without set.",
+      "required": [
+        "study",
+        "about",
+        "measure",
+        "value",
+        "spread",
+        "unit",
+        "without"
+      ],
+      "properties": {
+        "study": {
+          "type": "string"
+        },
+        "about": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "measure": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spread": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string"
+        },
+        "without": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decimals": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "decimals papers print value and spread with (the precision the user wrote, for answer values)"
+        },
+        "dataset": {
+          "type": "string",
+          "description": "IR worlds: entity id of the collection the result is measured on (required there; ir.check_world). The one-value rule is per (about, dataset, measure, setting)."
+        },
+        "setting": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "IR worlds: named setting values, e.g. {\"depth\": 100, \"split\": \"dev\"}"
+        }
+      }
+    },
+    "setup": {
+      "description": "A field value of an entity, e.g. a workload has 2M requests.",
+      "required": [
+        "entity",
+        "field",
+        "value"
+      ],
+      "properties": {
+        "entity": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "value": {},
+        "paper": {
+          "type": "string",
+          "description": "optional: the paper that states it (fill step); absent: a paper whose results use the entity"
+        }
+      }
+    },
+    "citation": {
+      "description": "Paper `paper` cites paper `cites`, optionally for one of its results, agreeing or disagreeing.",
+      "required": [
+        "paper",
+        "cites",
+        "result",
+        "stance"
+      ],
+      "properties": {
+        "paper": {
+          "type": "string"
+        },
+        "cites": {
+          "type": "string"
+        },
+        "result": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stance": {
+          "enum": [
+            "agrees",
+            "disagrees",
+            "neutral"
+          ]
+        }
+      }
+    },
+    "author_claim": {
+      "description": "A paper's conclusion. statement is op-shaped, e.g. {op: compare, about: {...}, against: {...}, direction: improves}. overclaims: it says more than the paper's own numbers show.",
+      "required": [
+        "paper",
+        "statement",
+        "overclaims"
+      ],
+      "properties": {
+        "paper": {
+          "type": "string"
+        },
+        "statement": {
+          "type": "object"
+        },
+        "overclaims": {
+          "type": "boolean"
+        }
+      }
+    },
+    "comparison": {
+      "description": "Derived by code from two results of the same study: change of the first against the second, in %.",
+      "required": [
+        "results",
+        "change"
+      ],
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "change": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "const": "%"
+            }
+          }
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": [
+        "id",
+        "text",
+        "about",
+        "answer",
+        "evidence_level",
+        "overclaiming_papers",
+        "papers",
+        "facts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "about": {
+          "type": "object"
+        },
+        "answer": {
+          "type": "object",
+          "required": [
+            "op"
+          ],
+          "description": "the given answer, as in the input"
+        },
+        "evidence_level": {
+          "type": "boolean"
+        },
+        "overclaiming_papers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "papers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "the question's papers (papers_per_question of them)"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "ids of its evidence facts"
+        },
+        "decimals": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "gold precision: each number of the given answer and the decimals it was written with, e.g. {\"pooled_change.value\": 0}. A number is read as +- half a unit of its last decimal."
+        },
+        "exact": {
+          "type": "object",
+          "description": "gold exact values: the answer recomputed from the world's results at full precision"
+        }
+      }
+    },
+    "study_setup": {
+      "description": "How one study was run (studies.py): its setting (every workload and condition its results use, by kind), runs, year and study kind. Background; the plan puts it in the paper's experimental setup.",
+      "required": [
+        "study",
+        "paper",
+        "setting",
+        "runs",
+        "year",
+        "study_kind"
+      ],
+      "properties": {
+        "study": {
+          "type": "string"
+        },
+        "paper": {
+          "type": "string"
+        },
+        "setting": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "year": {
+          "type": "integer"
+        },
+        "study_kind": {
+          "enum": [
+            "lab",
+            "simulation",
+            "deployment"
+          ]
+        }
+      }
+    },
+    "collection": {
+      "description": "IR test-collection fact: one property of a collection, stated by one paper.",
+      "required": [
+        "paper",
+        "entity",
+        "field",
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "paper": {
+          "type": "string"
+        },
+        "entity": {
+          "type": "string",
+          "description": "dataset entity id"
+        },
+        "field": {
+          "enum": [
+            "documents",
+            "queries",
+            "judgments",
+            "judgment_depth",
+            "agreement_kappa",
+            "label_levels",
+            "label_share"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "decimals": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "setting": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "description": "label_share: {\"label\": \"2\"}"
+        }
+      }
+    },
+    "absence": {
+      "description": "role not_reported: this (about, dataset, measure) is absent from every paper (checked by a search, never written).",
+      "required": [
+        "about",
+        "measure",
+        "dataset"
+      ],
+      "properties": {
+        "about": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "measure": {
+          "type": "string"
+        },
+        "dataset": {
+          "type": "string"
+        },
+        "setting": {
+          "type": "object"
+        }
+      }
+    },
+    "count": {
+      "description": "A count stated by one paper (replaces the collection fact for new worlds): group collection (of = dataset), study (per paper: recruited, excluded, kept = recruited - excluded, group_size by setting.group summing to kept, scale_points) or campaign (teams, runs_submitted, topics, rank from the hidden leaderboard in basis).",
+      "required": [
+        "paper",
+        "group",
+        "field",
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "paper": {
+          "type": "string"
+        },
+        "group": {
+          "enum": [
+            "collection",
+            "study",
+            "campaign"
+          ]
+        },
+        "of": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "field": {
+          "enum": [
+            "documents",
+            "queries",
+            "judgments",
+            "judgment_depth",
+            "agreement_kappa",
+            "label_levels",
+            "label_share",
+            "recruited",
+            "excluded",
+            "kept",
+            "group_size",
+            "scale_points",
+            "teams",
+            "runs_submitted",
+            "topics",
+            "rank"
+          ]
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "decimals": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "setting": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "basis": {
+          "type": "object",
+          "description": "rank: {result, teams, others}: the hidden leaderboard the rank follows from"
+        }
+      }
+    },
+    "test": {
+      "description": "A significance test between two results of one paper; significant is computed by rule (planner/build.py significance); p only for t-tests.",
+      "required": [
+        "paper",
+        "between",
+        "test",
+        "significant",
+        "alpha"
+      ],
+      "properties": {
+        "paper": {
+          "type": "string"
+        },
+        "between": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "test": {
+          "type": "string",
+          "description": "test entity id"
+        },
+        "significant": {
+          "type": "boolean"
+        },
+        "alpha": {
+          "type": "number"
+        },
+        "p": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

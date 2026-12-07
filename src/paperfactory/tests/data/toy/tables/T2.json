@@ -1,0 +1,37 @@
+{
+ "format": "table-1",
+ "id": "T2",
+ "paper": "P1",
+ "catalogue": "M2",
+ "caption": "Ablation of DepthGate on TREC DL 2019 (nDCG@10, mean ± standard deviation over 5 runs).",
+ "columns": [
+  {
+   "name": "Variant",
+   "align": "left"
+  },
+  {
+   "name": "nDCG@10",
+   "align": "right"
+  }
+ ],
+ "rows": [
+  [
+   {
+    "text": "DepthGate (full)"
+   },
+   {
+    "fact": "R3",
+    "field": "value_sd"
+   }
+  ],
+  [
+   {
+    "text": "– stopping loss"
+   },
+   {
+    "fact": "R5",
+    "field": "value_sd"
+   }
+  ]
+ ]
+}

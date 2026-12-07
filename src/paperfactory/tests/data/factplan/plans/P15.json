@@ -1,0 +1,143 @@
+{
+ "format": "fact-plan-1",
+ "paper": "P15",
+ "type": "comparison",
+ "donor": "S-comparison-1",
+ "title": "Comparing Retrieval Systems Across Collections: Defaults Matter",
+ "authors": [
+  "Mira Kessling",
+  "Malte Haldmann",
+  "Felix Arndtsen"
+ ],
+ "year": 2025,
+ "cites": [
+  "P16"
+ ],
+ "questions": [
+  {
+   "id": "p03",
+   "split": "practice",
+   "type": "effect"
+  },
+  {
+   "id": "p06",
+   "split": "practice",
+   "type": "list"
+  },
+  {
+   "id": "p07",
+   "split": "practice",
+   "type": "conflict"
+  }
+ ],
+ "facts": [
+  {
+   "id": "R4",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p03"
+   ],
+   "difficulty": "D3",
+   "aliases": [
+    "LD"
+   ]
+  },
+  {
+   "id": "R5",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p03"
+   ],
+   "difficulty": "D3",
+   "aliases": [
+    "LD"
+   ]
+  },
+  {
+   "id": "H1",
+   "kind": "test",
+   "role": "evidence",
+   "questions": [
+    "p03"
+   ],
+   "difficulty": "D1"
+  },
+  {
+   "id": "R6",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p07"
+   ],
+   "difficulty": "D3",
+   "aliases": [
+    "LD"
+   ]
+  },
+  {
+   "id": "R7",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p03",
+   "differs_in": [
+    "about"
+   ]
+  },
+  {
+   "id": "R24",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p06"
+   ],
+   "difficulty": "D2",
+   "aliases": [
+    "FT5"
+   ]
+  },
+  {
+   "id": "R25",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p06"
+   ],
+   "difficulty": "D3",
+   "aliases": [
+    "FT5"
+   ]
+  },
+  {
+   "id": "R26",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p06",
+   "differs_in": [
+    "about",
+    "dataset"
+   ]
+  },
+  {
+   "id": "R27",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p06",
+   "differs_in": [
+    "about",
+    "measure"
+   ]
+  },
+  {
+   "id": "R29",
+   "kind": "result",
+   "role": "prior",
+   "questions": [],
+   "quotes": "R28"
+  }
+ ]
+}

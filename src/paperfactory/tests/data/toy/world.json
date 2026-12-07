@@ -1,0 +1,414 @@
+{
+ "format": "paperfactory.world/1",
+ "dataset": "toy-webis",
+ "seed": 7,
+ "schema": {
+  "kinds": {
+   "paper": {
+    "year": {
+     "type": "year"
+    },
+    "venue": {
+     "type": "text"
+    }
+   },
+   "study": {
+    "year": {
+     "type": "year"
+    },
+    "paper": {
+     "type": "ref",
+     "ref": "paper"
+    },
+    "runs": {
+     "type": "count",
+     "range": [
+      1,
+      100
+     ]
+    }
+   },
+   "method": {},
+   "baseline": {},
+   "dataset": {},
+   "encoder": {},
+   "test": {},
+   "measure": {
+    "better": {
+     "type": "choice",
+     "choices": [
+      "lower",
+      "higher"
+     ]
+    }
+   }
+  },
+  "result_about": [
+   "method",
+   "baseline"
+  ],
+  "measure_kind": "measure"
+ },
+ "entities": {
+  "DepthGate": {
+   "id": "DepthGate",
+   "kind": "method",
+   "name": "DepthGate",
+   "aliases": [],
+   "fields": {},
+   "new": true
+  },
+  "BM25": {
+   "id": "BM25",
+   "kind": "baseline",
+   "name": "BM25",
+   "aliases": [],
+   "fields": {},
+   "new": false
+  },
+  "monoT5": {
+   "id": "monoT5",
+   "kind": "baseline",
+   "name": "monoT5",
+   "aliases": [],
+   "fields": {},
+   "new": false
+  },
+  "DL19": {
+   "id": "DL19",
+   "kind": "dataset",
+   "name": "TREC DL 2019",
+   "aliases": [
+    "DL 2019",
+    "TREC-DL-19"
+   ],
+   "fields": {},
+   "new": false
+  },
+  "CQW": {
+   "id": "CQW",
+   "kind": "dataset",
+   "name": "ClarQ-Web",
+   "aliases": [],
+   "fields": {},
+   "new": true
+  },
+  "ndcg10": {
+   "id": "ndcg10",
+   "kind": "measure",
+   "name": "nDCG@10",
+   "aliases": [],
+   "fields": {
+    "better": "higher"
+   },
+   "new": false
+  },
+  "t5base": {
+   "id": "t5base",
+   "kind": "encoder",
+   "name": "T5-base",
+   "aliases": [],
+   "fields": {},
+   "new": false
+  },
+  "ttest": {
+   "id": "ttest",
+   "kind": "test",
+   "name": "paired t-test",
+   "aliases": [],
+   "fields": {},
+   "new": false
+  }
+ },
+ "papers": {
+  "P1": {
+   "id": "P1",
+   "title": "DepthGate: Learning When to Stop Re-Ranking",
+   "authors": [
+    "L. Okafor",
+    "M. Lindqvist"
+   ],
+   "year": 2025,
+   "venue": "ECIR",
+   "studies": [
+    "S1"
+   ],
+   "cites": [
+    "P2"
+   ],
+   "questions": []
+  },
+  "P2": {
+   "id": "P2",
+   "title": "ClarQ-Web: A Test Collection for Clarifying Questions in Web Search",
+   "authors": [
+    "S. Moreau",
+    "K. Tanaka",
+    "J. Haldane"
+   ],
+   "year": 2024,
+   "venue": "SIGIR",
+   "studies": [
+    "S2"
+   ],
+   "cites": [],
+   "questions": []
+  }
+ },
+ "studies": {
+  "S1": {
+   "id": "S1",
+   "paper": "P1",
+   "year": 2025,
+   "runs": 5,
+   "question": null
+  },
+  "S2": {
+   "id": "S2",
+   "paper": "P2",
+   "year": 2024,
+   "runs": 1,
+   "question": null
+  }
+ },
+ "facts": [
+  {
+   "id": "R1",
+   "kind": "result",
+   "role": "background",
+   "questions": [],
+   "study": "S1",
+   "about": {
+    "baseline": "BM25"
+   },
+   "dataset": "DL19",
+   "measure": "ndcg10",
+   "value": 0.481,
+   "spread": 0,
+   "unit": "",
+   "without": null,
+   "decimals": 3,
+   "setting": {
+    "depth": 100
+   }
+  },
+  {
+   "id": "R2",
+   "kind": "result",
+   "role": "background",
+   "questions": [],
+   "study": "S1",
+   "about": {
+    "baseline": "monoT5"
+   },
+   "dataset": "DL19",
+   "measure": "ndcg10",
+   "value": 0.689,
+   "spread": 0,
+   "unit": "",
+   "without": null,
+   "decimals": 3,
+   "setting": {
+    "depth": 100
+   }
+  },
+  {
+   "id": "R3",
+   "kind": "result",
+   "role": "background",
+   "questions": [],
+   "study": "S1",
+   "about": {
+    "method": "DepthGate"
+   },
+   "dataset": "DL19",
+   "measure": "ndcg10",
+   "value": 0.712,
+   "spread": 0.006,
+   "unit": "",
+   "without": null,
+   "decimals": 3,
+   "setting": {
+    "depth": 100
+   }
+  },
+  {
+   "id": "R4",
+   "kind": "result",
+   "role": "background",
+   "questions": [],
+   "study": "S1",
+   "about": {
+    "method": "DepthGate"
+   },
+   "dataset": "CQW",
+   "measure": "ndcg10",
+   "value": 0.534,
+   "spread": 0.009,
+   "unit": "",
+   "without": null,
+   "decimals": 3,
+   "setting": {
+    "depth": 100,
+    "split": "test"
+   }
+  },
+  {
+   "id": "R5",
+   "kind": "result",
+   "role": "background",
+   "questions": [],
+   "study": "S1",
+   "about": {
+    "method": "DepthGate"
+   },
+   "dataset": "DL19",
+   "measure": "ndcg10",
+   "value": 0.693,
+   "spread": 0.007,
+   "unit": "",
+   "without": "stopping loss",
+   "decimals": 3,
+   "setting": {
+    "depth": 100
+   }
+  },
+  {
+   "id": "R6",
+   "kind": "result",
+   "role": "background",
+   "questions": [],
+   "study": "S1",
+   "about": {
+    "baseline": "BM25"
+   },
+   "dataset": "CQW",
+   "measure": "ndcg10",
+   "value": 0.402,
+   "spread": 0,
+   "unit": "",
+   "without": null,
+   "decimals": 3,
+   "setting": {
+    "depth": 100,
+    "split": "test"
+   }
+  },
+  {
+   "id": "R7",
+   "kind": "result",
+   "role": "background",
+   "questions": [],
+   "study": "S2",
+   "about": {
+    "baseline": "BM25"
+   },
+   "dataset": "CQW",
+   "measure": "ndcg10",
+   "value": 0.398,
+   "spread": 0,
+   "unit": "",
+   "without": null,
+   "decimals": 3,
+   "setting": {
+    "split": "test"
+   }
+  },
+  {
+   "id": "R8",
+   "kind": "result",
+   "role": "background",
+   "questions": [],
+   "study": "S2",
+   "about": {
+    "baseline": "monoT5"
+   },
+   "dataset": "CQW",
+   "measure": "ndcg10",
+   "value": 0.517,
+   "spread": 0,
+   "unit": "",
+   "without": null,
+   "decimals": 3,
+   "setting": {
+    "split": "test"
+   }
+  },
+  {
+   "id": "F1",
+   "kind": "collection",
+   "role": "background",
+   "questions": [],
+   "paper": "P2",
+   "entity": "CQW",
+   "field": "documents",
+   "value": 1204388,
+   "unit": "documents",
+   "decimals": 0
+  },
+  {
+   "id": "F2",
+   "kind": "collection",
+   "role": "background",
+   "questions": [],
+   "paper": "P2",
+   "entity": "CQW",
+   "field": "queries",
+   "value": 1850,
+   "unit": "queries",
+   "decimals": 0
+  },
+  {
+   "id": "F3",
+   "kind": "collection",
+   "role": "background",
+   "questions": [],
+   "paper": "P2",
+   "entity": "CQW",
+   "field": "judgments",
+   "value": 41320,
+   "unit": "judgments",
+   "decimals": 0
+  },
+  {
+   "id": "F4",
+   "kind": "collection",
+   "role": "background",
+   "questions": [],
+   "paper": "P2",
+   "entity": "CQW",
+   "field": "judgment_depth",
+   "value": 20,
+   "unit": "documents per query",
+   "decimals": 0
+  },
+  {
+   "id": "F5",
+   "kind": "collection",
+   "role": "background",
+   "questions": [],
+   "paper": "P2",
+   "entity": "CQW",
+   "field": "agreement_kappa",
+   "value": 0.61,
+   "unit": "",
+   "decimals": 2
+  },
+  {
+   "id": "F6",
+   "kind": "collection",
+   "role": "background",
+   "questions": [],
+   "paper": "P2",
+   "entity": "CQW",
+   "field": "label_share",
+   "value": 0.18,
+   "unit": "",
+   "decimals": 2,
+   "setting": {
+    "label": "2"
+   }
+  }
+ ],
+ "questions": []
+}

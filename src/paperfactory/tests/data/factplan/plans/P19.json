@@ -1,0 +1,90 @@
+{
+ "format": "fact-plan-1",
+ "paper": "P19",
+ "type": "notebook",
+ "donor": "S-notebook-1",
+ "title": "Team Marlow Lab at the ArgSift-2026 Shared Task: Re-Ranking Runs with Neural Models",
+ "authors": [
+  "Felix Arndtsen",
+  "Jonas Thielke",
+  "Ruben Lindqvist"
+ ],
+ "team": {
+  "id": "marlow_lab",
+  "name": "Marlow Lab",
+  "runs": [
+   "marlow_run1",
+   "marlow_run2"
+  ]
+ },
+ "year": 2025,
+ "cites": [],
+ "questions": [
+  {
+   "id": "p01",
+   "split": "practice",
+   "type": "lookup"
+  }
+ ],
+ "facts": [
+  {
+   "id": "N1",
+   "kind": "count",
+   "role": "evidence",
+   "questions": [
+    "p01"
+   ],
+   "difficulty": "D1"
+  },
+  {
+   "id": "N2",
+   "kind": "count",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p01",
+   "differs_in": [
+    "about"
+   ]
+  },
+  {
+   "id": "N3",
+   "kind": "count",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p01",
+   "differs_in": [
+    "about"
+   ]
+  },
+  {
+   "id": "R1",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p01",
+   "differs_in": [
+    "measure"
+   ]
+  },
+  {
+   "id": "R2",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p01",
+   "differs_in": [
+    "about"
+   ]
+  },
+  {
+   "id": "R3",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p01",
+   "differs_in": [
+    "about"
+   ]
+  }
+ ]
+}

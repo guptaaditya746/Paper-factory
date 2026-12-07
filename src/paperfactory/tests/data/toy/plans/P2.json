@@ -1,0 +1,191 @@
+{
+ "format": "paperfactory.plan/1",
+ "paper": "P2",
+ "type": "collection",
+ "donor": "toy-collection-1",
+ "pages": 4,
+ "brief": "ClarQ-Web is a new test collection of web search queries that need a clarifying question, with pooled graded relevance judgments from trained assessors. The paper describes how queries were sampled, how the pool was built and judged, how much the assessors agree, and how standard rankers perform on it.",
+ "tables": [
+  "T3",
+  "T4"
+ ],
+ "equations": 1,
+ "algorithm": false,
+ "references": [
+  "r-msmarco",
+  "r-dl19",
+  "r-bm25",
+  "r-monot5",
+  "r-kappa",
+  "r-qulac",
+  "r-pool"
+ ],
+ "sections": [
+  {
+   "name": "abstract",
+   "title": "Abstract",
+   "kind": "abstract",
+   "words": 170,
+   "paragraphs": [
+    {
+     "id": "abstract",
+     "placements": [
+      {
+       "fact": "F2",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      },
+      {
+       "fact": "F3",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      }
+     ]
+    }
+   ],
+   "tables": [],
+   "discusses": []
+  },
+  {
+   "name": "s1_intro",
+   "title": "Introduction",
+   "kind": "intro",
+   "words": 325,
+   "paragraphs": [
+    {
+     "id": "s1_intro",
+     "placements": []
+    }
+   ],
+   "tables": [],
+   "discusses": []
+  },
+  {
+   "name": "s2_related",
+   "title": "Related Work",
+   "kind": "related",
+   "words": 284,
+   "paragraphs": [
+    {
+     "id": "s2_related",
+     "placements": []
+    }
+   ],
+   "tables": [],
+   "discusses": []
+  },
+  {
+   "name": "s3_collection",
+   "title": "Building the Collection",
+   "kind": "collection",
+   "words": 528,
+   "paragraphs": [
+    {
+     "id": "s3_collection",
+     "placements": [
+      {
+       "fact": "F1",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      },
+      {
+       "fact": "F4",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      }
+     ]
+    }
+   ],
+   "tables": [
+    "T3"
+   ],
+   "discusses": [],
+   "task": "Query sampling, pooling and judging; give the agreement measure (Cohen's kappa) as the one equation."
+  },
+  {
+   "name": "s4_analysis",
+   "title": "Collection Analysis",
+   "kind": "analysis",
+   "words": 325,
+   "paragraphs": [
+    {
+     "id": "s4_analysis",
+     "placements": [
+      {
+       "fact": "F5",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      },
+      {
+       "fact": "F6",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      }
+     ]
+    }
+   ],
+   "tables": [],
+   "discusses": [
+    "T3"
+   ]
+  },
+  {
+   "name": "s5_results",
+   "title": "Baseline Experiments",
+   "kind": "results",
+   "words": 325,
+   "paragraphs": [
+    {
+     "id": "s5_results",
+     "placements": [
+      {
+       "fact": "R8",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      }
+     ]
+    }
+   ],
+   "tables": [
+    "T4"
+   ],
+   "discusses": []
+  },
+  {
+   "name": "s6_limitations",
+   "title": "Limitations",
+   "kind": "limitations",
+   "words": 122,
+   "paragraphs": [
+    {
+     "id": "s6_limitations",
+     "placements": []
+    }
+   ],
+   "tables": [],
+   "discusses": []
+  },
+  {
+   "name": "s7_conclusion",
+   "title": "Conclusion",
+   "kind": "conclusion",
+   "words": 122,
+   "paragraphs": [
+    {
+     "id": "s7_conclusion",
+     "placements": []
+    }
+   ],
+   "tables": [],
+   "discusses": []
+  }
+ ],
+ "author_claims": []
+}

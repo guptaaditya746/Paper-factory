@@ -1,0 +1,165 @@
+{
+ "format": "fact-plan-1",
+ "paper": "P1",
+ "type": "method",
+ "donor": "schlatt-2024-investigating-effects-sparse",
+ "title": "QuillRank: A Data-Efficient Ranking Model for Question Answering Retrieval",
+ "authors": [
+  "Clara Thielke",
+  "Jonas Ebersold",
+  "Tobias Quast"
+ ],
+ "year": 2025,
+ "cites": [
+  "P16"
+ ],
+ "questions": [
+  {
+   "id": "p04",
+   "split": "practice",
+   "type": "best"
+  },
+  {
+   "id": "p05",
+   "split": "practice",
+   "type": "trend"
+  },
+  {
+   "id": "p08",
+   "split": "practice",
+   "type": "absent"
+  },
+  {
+   "id": "p09",
+   "split": "practice",
+   "type": "near_miss"
+  }
+ ],
+ "facts": [
+  {
+   "id": "R8",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p04"
+   ],
+   "difficulty": "D2",
+   "aliases": [
+    "QR"
+   ]
+  },
+  {
+   "id": "R12",
+   "kind": "result",
+   "role": "prior",
+   "questions": [],
+   "quotes": "R9"
+  },
+  {
+   "id": "R13",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p05"
+   ],
+   "difficulty": "D2",
+   "aliases": [
+    "QR"
+   ]
+  },
+  {
+   "id": "R14",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p05"
+   ],
+   "difficulty": "D2",
+   "aliases": [
+    "QR"
+   ]
+  },
+  {
+   "id": "R15",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p05"
+   ],
+   "difficulty": "D2",
+   "aliases": [
+    "QR"
+   ]
+  },
+  {
+   "id": "R16",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p05",
+   "differs_in": [
+    "dataset"
+   ]
+  },
+  {
+   "id": "R17",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p05",
+   "differs_in": [
+    "dataset"
+   ]
+  },
+  {
+   "id": "R18",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p05",
+   "differs_in": [
+    "dataset"
+   ]
+  },
+  {
+   "id": "R19",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p05",
+   "differs_in": [
+    "measure"
+   ]
+  },
+  {
+   "id": "R20",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p05",
+   "differs_in": [
+    "measure"
+   ]
+  },
+  {
+   "id": "R21",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p05",
+   "differs_in": [
+    "measure"
+   ]
+  },
+  {
+   "id": "R30",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p08",
+   "differs_in": [
+    "about"
+   ]
+  }
+ ]
+}

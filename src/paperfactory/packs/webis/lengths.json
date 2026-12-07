@@ -1,0 +1,1400 @@
+{
+ "format": "lengths-1",
+ "method": "share = words of a top-level section (with its subsections) / words of all top-level sections, pypdf text (paperfactory.webis_extract). Shares of several sections of one kind are summed per paper; stats over papers that have the kind (present_in = share of papers). Papers with fewer than 4 sections or without numbered headings are left out of the shares. Realism counts: words = body (first heading to references), tables/figures = distinct caption numbers before the references, equations = numbered display equations, references = parsed reference entries, pages = PDF pages (manifest).",
+ "shares": {
+  "all": {
+   "papers": 98,
+   "kinds": {
+    "intro": {
+     "n": 98,
+     "median": 0.114,
+     "p5": 0.067,
+     "p95": 0.187,
+     "present_in": 1.0
+    },
+    "related": {
+     "n": 89,
+     "median": 0.123,
+     "p5": 0.071,
+     "p95": 0.21,
+     "present_in": 0.908
+    },
+    "method": {
+     "n": 73,
+     "median": 0.296,
+     "p5": 0.106,
+     "p95": 0.684,
+     "present_in": 0.745
+    },
+    "setup": {
+     "n": 27,
+     "median": 0.147,
+     "p5": 0.062,
+     "p95": 0.277,
+     "present_in": 0.276
+    },
+    "results": {
+     "n": 73,
+     "median": 0.351,
+     "p5": 0.152,
+     "p95": 0.615,
+     "present_in": 0.745
+    },
+    "discussion": {
+     "n": 17,
+     "median": 0.127,
+     "p5": 0.054,
+     "p95": 0.229,
+     "present_in": 0.173
+    },
+    "limitations": {
+     "n": 17,
+     "median": 0.036,
+     "p5": 0.022,
+     "p95": 0.136,
+     "present_in": 0.173
+    },
+    "conclusion": {
+     "n": 97,
+     "median": 0.042,
+     "p5": 0.019,
+     "p95": 0.114,
+     "present_in": 0.99
+    },
+    "collection": {
+     "n": 25,
+     "median": 0.23,
+     "p5": 0.044,
+     "p95": 0.645,
+     "present_in": 0.255
+    },
+    "analysis": {
+     "n": 14,
+     "median": 0.188,
+     "p5": 0.045,
+     "p95": 0.366,
+     "present_in": 0.143
+    },
+    "other": {
+     "n": 14,
+     "median": 0.038,
+     "p5": 0.014,
+     "p95": 0.136,
+     "present_in": 0.143
+    }
+   }
+  },
+  "method": {
+   "papers": 30,
+   "kinds": {
+    "intro": {
+     "n": 30,
+     "median": 0.117,
+     "p5": 0.071,
+     "p95": 0.173,
+     "present_in": 1.0
+    },
+    "related": {
+     "n": 28,
+     "median": 0.123,
+     "p5": 0.069,
+     "p95": 0.172,
+     "present_in": 0.933
+    },
+    "method": {
+     "n": 28,
+     "median": 0.215,
+     "p5": 0.12,
+     "p95": 0.43,
+     "present_in": 0.933
+    },
+    "setup": {
+     "n": 14,
+     "median": 0.103,
+     "p5": 0.055,
+     "p95": 0.212,
+     "present_in": 0.467
+    },
+    "results": {
+     "n": 29,
+     "median": 0.437,
+     "p5": 0.258,
+     "p95": 0.602,
+     "present_in": 0.967
+    },
+    "discussion": {
+     "n": 4,
+     "median": 0.123,
+     "p5": 0.056,
+     "p95": 0.183,
+     "present_in": 0.133
+    },
+    "limitations": {
+     "n": 3,
+     "median": 0.036,
+     "p5": 0.034,
+     "p95": 0.121,
+     "present_in": 0.1
+    },
+    "conclusion": {
+     "n": 30,
+     "median": 0.038,
+     "p5": 0.018,
+     "p95": 0.101,
+     "present_in": 1.0
+    },
+    "analysis": {
+     "n": 1,
+     "median": 0.039,
+     "p5": 0.039,
+     "p95": 0.039,
+     "present_in": 0.033
+    },
+    "other": {
+     "n": 3,
+     "median": 0.044,
+     "p5": 0.021,
+     "p95": 0.077,
+     "present_in": 0.1
+    }
+   }
+  },
+  "collection": {
+   "papers": 12,
+   "kinds": {
+    "intro": {
+     "n": 12,
+     "median": 0.128,
+     "p5": 0.083,
+     "p95": 0.185,
+     "present_in": 1.0
+    },
+    "related": {
+     "n": 12,
+     "median": 0.128,
+     "p5": 0.076,
+     "p95": 0.204,
+     "present_in": 1.0
+    },
+    "method": {
+     "n": 1,
+     "median": 0.105,
+     "p5": 0.105,
+     "p95": 0.105,
+     "present_in": 0.083
+    },
+    "results": {
+     "n": 5,
+     "median": 0.283,
+     "p5": 0.184,
+     "p95": 0.447,
+     "present_in": 0.417
+    },
+    "discussion": {
+     "n": 2,
+     "median": 0.145,
+     "p5": 0.122,
+     "p95": 0.168,
+     "present_in": 0.167
+    },
+    "limitations": {
+     "n": 2,
+     "median": 0.097,
+     "p5": 0.043,
+     "p95": 0.15,
+     "present_in": 0.167
+    },
+    "conclusion": {
+     "n": 12,
+     "median": 0.049,
+     "p5": 0.032,
+     "p95": 0.229,
+     "present_in": 1.0
+    },
+    "collection": {
+     "n": 12,
+     "median": 0.359,
+     "p5": 0.2,
+     "p95": 0.727,
+     "present_in": 1.0
+    },
+    "analysis": {
+     "n": 4,
+     "median": 0.176,
+     "p5": 0.148,
+     "p95": 0.209,
+     "present_in": 0.333
+    },
+    "other": {
+     "n": 3,
+     "median": 0.025,
+     "p5": 0.015,
+     "p95": 0.039,
+     "present_in": 0.25
+    }
+   }
+  },
+  "other": {
+   "papers": 56,
+   "kinds": {
+    "intro": {
+     "n": 56,
+     "median": 0.113,
+     "p5": 0.06,
+     "p95": 0.197,
+     "present_in": 1.0
+    },
+    "related": {
+     "n": 49,
+     "median": 0.126,
+     "p5": 0.081,
+     "p95": 0.217,
+     "present_in": 0.875
+    },
+    "method": {
+     "n": 44,
+     "median": 0.346,
+     "p5": 0.107,
+     "p95": 0.739,
+     "present_in": 0.786
+    },
+    "setup": {
+     "n": 13,
+     "median": 0.202,
+     "p5": 0.116,
+     "p95": 0.33,
+     "present_in": 0.232
+    },
+    "results": {
+     "n": 39,
+     "median": 0.336,
+     "p5": 0.14,
+     "p95": 0.617,
+     "present_in": 0.696
+    },
+    "discussion": {
+     "n": 11,
+     "median": 0.127,
+     "p5": 0.06,
+     "p95": 0.252,
+     "present_in": 0.196
+    },
+    "limitations": {
+     "n": 12,
+     "median": 0.035,
+     "p5": 0.021,
+     "p95": 0.087,
+     "present_in": 0.214
+    },
+    "conclusion": {
+     "n": 55,
+     "median": 0.044,
+     "p5": 0.019,
+     "p95": 0.115,
+     "present_in": 0.982
+    },
+    "collection": {
+     "n": 13,
+     "median": 0.176,
+     "p5": 0.026,
+     "p95": 0.294,
+     "present_in": 0.232
+    },
+    "analysis": {
+     "n": 9,
+     "median": 0.191,
+     "p5": 0.087,
+     "p95": 0.383,
+     "present_in": 0.161
+    },
+    "other": {
+     "n": 8,
+     "median": 0.04,
+     "p5": 0.014,
+     "p95": 0.174,
+     "present_in": 0.143
+    }
+   }
+  }
+ },
+ "realism": {
+  "all": {
+   "words": {
+    "n": 100,
+    "median": 5912.5,
+    "p5": 2611.7,
+    "p95": 8906.0
+   },
+   "tables": {
+    "n": 100,
+    "median": 4.0,
+    "p5": 0.0,
+    "p95": 8.0
+   },
+   "figures": {
+    "n": 100,
+    "median": 2.0,
+    "p5": 0.0,
+    "p95": 6.0
+   },
+   "equations": {
+    "n": 100,
+    "median": 0.0,
+    "p5": 0.0,
+    "p95": 3.0
+   },
+   "references": {
+    "n": 100,
+    "median": 40.0,
+    "p5": 18.9,
+    "p95": 96.2
+   },
+   "pages": {
+    "n": 100,
+    "median": 12.0,
+    "p5": 6.0,
+    "p95": 20.1
+   },
+   "sections": {
+    "n": 100,
+    "median": 6.0,
+    "p5": 5.0,
+    "p95": 8.0
+   }
+  },
+  "method": {
+   "words": {
+    "n": 30,
+    "median": 5915.5,
+    "p5": 3209.1,
+    "p95": 8396.2
+   },
+   "tables": {
+    "n": 30,
+    "median": 4.0,
+    "p5": 3.0,
+    "p95": 8.6
+   },
+   "figures": {
+    "n": 30,
+    "median": 2.5,
+    "p5": 0.0,
+    "p95": 5.0
+   },
+   "equations": {
+    "n": 30,
+    "median": 0.0,
+    "p5": 0.0,
+    "p95": 2.1
+   },
+   "references": {
+    "n": 30,
+    "median": 44.0,
+    "p5": 21.4,
+    "p95": 78.4
+   },
+   "pages": {
+    "n": 30,
+    "median": 11.0,
+    "p5": 6.5,
+    "p95": 19.0
+   },
+   "sections": {
+    "n": 30,
+    "median": 6.0,
+    "p5": 5.0,
+    "p95": 8.0
+   }
+  },
+  "collection": {
+   "words": {
+    "n": 13,
+    "median": 6076.0,
+    "p5": 3504.8,
+    "p95": 7977.0
+   },
+   "tables": {
+    "n": 13,
+    "median": 5.0,
+    "p5": 1.2,
+    "p95": 8.4
+   },
+   "figures": {
+    "n": 13,
+    "median": 2.0,
+    "p5": 0.0,
+    "p95": 5.8
+   },
+   "equations": {
+    "n": 13,
+    "median": 0.0,
+    "p5": 0.0,
+    "p95": 3.4
+   },
+   "references": {
+    "n": 13,
+    "median": 48.0,
+    "p5": 15.2,
+    "p95": 92.6
+   },
+   "pages": {
+    "n": 13,
+    "median": 13.0,
+    "p5": 9.0,
+    "p95": 19.0
+   },
+   "sections": {
+    "n": 13,
+    "median": 6.0,
+    "p5": 5.0,
+    "p95": 8.4
+   }
+  },
+  "other": {
+   "words": {
+    "n": 57,
+    "median": 5876.0,
+    "p5": 2544.4,
+    "p95": 9790.4
+   },
+   "tables": {
+    "n": 57,
+    "median": 3.0,
+    "p5": 0.0,
+    "p95": 7.2
+   },
+   "figures": {
+    "n": 57,
+    "median": 2.0,
+    "p5": 0.0,
+    "p95": 6.0
+   },
+   "equations": {
+    "n": 57,
+    "median": 0.0,
+    "p5": 0.0,
+    "p95": 2.2
+   },
+   "references": {
+    "n": 57,
+    "median": 36.0,
+    "p5": 18.6,
+    "p95": 96.8
+   },
+   "pages": {
+    "n": 57,
+    "median": 12.0,
+    "p5": 5.8,
+    "p95": 21.2
+   },
+   "sections": {
+    "n": 57,
+    "median": 6.0,
+    "p5": 4.0,
+    "p95": 9.0
+   }
+  }
+ },
+ "per_paper": {
+  "abbasiantaeb-2026-trec-ikat-2025": {
+   "words": 5639,
+   "tables": 6,
+   "figures": 0,
+   "equations": 0,
+   "references": 53,
+   "pages": 9,
+   "sections": 5
+  },
+  "achkar-2025-ask-retrieve-summarize": {
+   "words": 5028,
+   "tables": 0,
+   "figures": 3,
+   "equations": 0,
+   "references": 24,
+   "pages": 17,
+   "sections": 6
+  },
+  "achkar-2026-pipeline-bootstrap-evaluation": {
+   "words": 2374,
+   "tables": 1,
+   "figures": 1,
+   "equations": 0,
+   "references": 29,
+   "pages": 6,
+   "sections": 6
+  },
+  "ajjour-2019-data-acquisition-argument": {
+   "words": 4358,
+   "tables": 4,
+   "figures": 3,
+   "equations": 0,
+   "references": 18,
+   "pages": 14,
+   "sections": 7
+  },
+  "alexander-2025-team-openwebsearch-longeval": {
+   "words": 2969,
+   "tables": 0,
+   "figures": 2,
+   "equations": 0,
+   "references": 46,
+   "pages": 10,
+   "sections": 5
+  },
+  "alshomary-2019-wikipedia-text-reuse": {
+   "words": 2864,
+   "tables": 2,
+   "figures": 0,
+   "equations": 0,
+   "references": 21,
+   "pages": 8,
+   "sections": 5
+  },
+  "alshomary-2020-target-inference-argument": {
+   "words": 5913,
+   "tables": 3,
+   "figures": 7,
+   "equations": 0,
+   "references": 36,
+   "pages": 12,
+   "sections": 7
+  },
+  "alshomary-2021-argument-undermining-counter": {
+   "words": 5755,
+   "tables": 6,
+   "figures": 4,
+   "equations": 0,
+   "references": 28,
+   "pages": 12,
+   "sections": 6
+  },
+  "alshomary-2021-key-point-analysis": {
+   "words": 3329,
+   "tables": 3,
+   "figures": 2,
+   "equations": 0,
+   "references": 20,
+   "pages": 7,
+   "sections": 6
+  },
+  "alshomary-2022-moral-debater-study": {
+   "words": 6355,
+   "tables": 10,
+   "figures": 2,
+   "equations": 0,
+   "references": 28,
+   "pages": 16,
+   "sections": 8
+  },
+  "baff-2024-improving-argument-effectiveness": {
+   "words": 6680,
+   "tables": 5,
+   "figures": 4,
+   "equations": 2,
+   "references": 47,
+   "pages": 19,
+   "sections": 9
+  },
+  "bevendorff-2023-empirical-comparison-web": {
+   "words": 7408,
+   "tables": 3,
+   "figures": 3,
+   "equations": 0,
+   "references": 39,
+   "pages": 10,
+   "sections": 5
+  },
+  "bevendorff-2024-google-getting-worse": {
+   "words": 5875,
+   "tables": 1,
+   "figures": 3,
+   "equations": 0,
+   "references": 32,
+   "pages": 16,
+   "sections": 6
+  },
+  "bevendorff-2025-two-paradigms-llm": {
+   "words": 6911,
+   "tables": 0,
+   "figures": 4,
+   "equations": 0,
+   "references": 106,
+   "pages": 26,
+   "sections": 9
+  },
+  "bondarenko-2020-comparative-web-search": {
+   "words": 7248,
+   "tables": 7,
+   "figures": 4,
+   "equations": 0,
+   "references": 46,
+   "pages": 9,
+   "sections": 7
+  },
+  "bondarenko-2022-axiomatic-retrieval-experimentation": {
+   "words": 7426,
+   "tables": 9,
+   "figures": 0,
+   "equations": 0,
+   "references": 48,
+   "pages": 10,
+   "sections": 5
+  },
+  "bondarenko-2022-towards-understanding-answering": {
+   "words": 7640,
+   "tables": 7,
+   "figures": 0,
+   "equations": 0,
+   "references": 47,
+   "pages": 9,
+   "sections": 6
+  },
+  "carnot-2023-stance-detection-image": {
+   "words": 6657,
+   "tables": 2,
+   "figures": 10,
+   "equations": 0,
+   "references": 23,
+   "pages": 10,
+   "sections": 7
+  },
+  "chen-2020-abstractive-snippet-generation": {
+   "words": 10050,
+   "tables": 6,
+   "figures": 3,
+   "equations": 0,
+   "references": 36,
+   "pages": 11,
+   "sections": 7
+  },
+  "chen-2021-controlled-neural-sentence": {
+   "words": 6863,
+   "tables": 9,
+   "figures": 1,
+   "equations": 1,
+   "references": 22,
+   "pages": 11,
+   "sections": 8
+  },
+  "deckers-2023-infinite-index-information": {
+   "words": 10136,
+   "tables": 1,
+   "figures": 5,
+   "equations": 3,
+   "references": 100,
+   "pages": 15,
+   "sections": 6
+  },
+  "faggioli-2023-perspectives-large-language": {
+   "words": 7841,
+   "tables": 5,
+   "figures": 3,
+   "equations": 0,
+   "references": 92,
+   "pages": 12,
+   "sections": 8
+  },
+  "fichtel-2025-investigating-co-constructive": {
+   "words": 6925,
+   "tables": 3,
+   "figures": 4,
+   "equations": 0,
+   "references": 51,
+   "pages": 20,
+   "sections": 10
+  },
+  "frobe-2022-how-train-test": {
+   "words": 5557,
+   "tables": 8,
+   "figures": 2,
+   "equations": 0,
+   "references": 48,
+   "pages": 15,
+   "sections": 5
+  },
+  "frobe-2022-noise-reduction-automatically": {
+   "words": 5491,
+   "tables": 5,
+   "figures": 2,
+   "equations": 0,
+   "references": 38,
+   "pages": 14,
+   "sections": 7
+  },
+  "frobe-2022-power-anchor-text": {
+   "words": 6484,
+   "tables": 5,
+   "figures": 2,
+   "equations": 0,
+   "references": 52,
+   "pages": 17,
+   "sections": 6
+  },
+  "frobe-2023-bootstrapped-ndcg-estimation": {
+   "words": 5876,
+   "tables": 7,
+   "figures": 1,
+   "equations": 0,
+   "references": 47,
+   "pages": 18,
+   "sections": 5
+  },
+  "frobe-2023-information-retrieval-experiment": {
+   "words": 8295,
+   "tables": 6,
+   "figures": 3,
+   "equations": 0,
+   "references": 104,
+   "pages": 11,
+   "sections": 6
+  },
+  "frobe-2024-webis-trec-2024": {
+   "words": 5802,
+   "tables": 7,
+   "figures": 1,
+   "equations": 0,
+   "references": 33,
+   "pages": 9,
+   "sections": 4
+  },
+  "frobe-2025-corpus-subsampling-estimating": {
+   "words": 5801,
+   "tables": 6,
+   "figures": 2,
+   "equations": 0,
+   "references": 77,
+   "pages": 22,
+   "sections": 5
+  },
+  "frobe-2025-how-child-friendly": {
+   "words": 2587,
+   "tables": 2,
+   "figures": 0,
+   "equations": 0,
+   "references": 28,
+   "pages": 9,
+   "sections": 5
+  },
+  "frobe-2025-large-language-model": {
+   "words": 3761,
+   "tables": 3,
+   "figures": 2,
+   "equations": 0,
+   "references": 39,
+   "pages": 6,
+   "sections": 5
+  },
+  "frobe-2026-evaluating-efficiency-effectiveness": {
+   "words": 4950,
+   "tables": 4,
+   "figures": 0,
+   "equations": 0,
+   "references": 54,
+   "pages": 16,
+   "sections": 5
+  },
+  "gienapp-2021-quality-aware-argument": {
+   "words": 2703,
+   "tables": 0,
+   "figures": 0,
+   "equations": 1,
+   "references": 20,
+   "pages": 8,
+   "sections": 5
+  },
+  "gienapp-2022-sparse-pairwise-re": {
+   "words": 6192,
+   "tables": 1,
+   "figures": 4,
+   "equations": 0,
+   "references": 45,
+   "pages": 9,
+   "sections": 6
+  },
+  "gienapp-2023-large-dataset-scientific": {
+   "words": 7833,
+   "tables": 6,
+   "figures": 0,
+   "equations": 0,
+   "references": 11,
+   "pages": 11,
+   "sections": 8
+  },
+  "gienapp-2024-evaluating-generative-ad": {
+   "words": 7979,
+   "tables": 1,
+   "figures": 6,
+   "equations": 0,
+   "references": 152,
+   "pages": 14,
+   "sections": 5
+  },
+  "gienapp-2025-learning-effective-representations": {
+   "words": 7689,
+   "tables": 5,
+   "figures": 5,
+   "equations": 5,
+   "references": 38,
+   "pages": 11,
+   "sections": 6
+  },
+  "gienapp-2025-viability-crowdsourcing-rag": {
+   "words": 7791,
+   "tables": 9,
+   "figures": 5,
+   "equations": 0,
+   "references": 53,
+   "pages": 11,
+   "sections": 6
+  },
+  "gienapp-2026-humans-llms-measures": {
+   "words": 3111,
+   "tables": 3,
+   "figures": 0,
+   "equations": 0,
+   "references": 27,
+   "pages": 5,
+   "sections": 6
+  },
+  "gienapp-2026-topic-specific-classifiers": {
+   "words": 7480,
+   "tables": 4,
+   "figures": 4,
+   "equations": 0,
+   "references": 48,
+   "pages": 11,
+   "sections": 7
+  },
+  "gohsen-2024-task-oriented-paraphrase": {
+   "words": 6216,
+   "tables": 1,
+   "figures": 4,
+   "equations": 0,
+   "references": 81,
+   "pages": 15,
+   "sections": 7
+  },
+  "gurcke-2021-assessing-sufficiency-arguments": {
+   "words": 6163,
+   "tables": 4,
+   "figures": 2,
+   "equations": 0,
+   "references": 21,
+   "pages": 11,
+   "sections": 8
+  },
+  "hagen-2022-clickbait-spoiling-question": {
+   "words": 7034,
+   "tables": 7,
+   "figures": 1,
+   "equations": 0,
+   "references": 43,
+   "pages": 12,
+   "sections": 8
+  },
+  "hagen-2024-revisiting-query-variation": {
+   "words": 5458,
+   "tables": 3,
+   "figures": 3,
+   "equations": 1,
+   "references": 42,
+   "pages": 14,
+   "sections": 7
+  },
+  "heineking-2025-ranking-generated-answers": {
+   "words": 2746,
+   "tables": 1,
+   "figures": 2,
+   "equations": 0,
+   "references": 21,
+   "pages": 10,
+   "sections": 6
+  },
+  "heineking-2026-detecting-rag-advertisements": {
+   "words": 8327,
+   "tables": 6,
+   "figures": 6,
+   "equations": 0,
+   "references": 45,
+   "pages": 11,
+   "sections": 7
+  },
+  "hendriksen-2024-open-web-index": {
+   "words": 4574,
+   "tables": 0,
+   "figures": 2,
+   "equations": 0,
+   "references": 19,
+   "pages": 14,
+   "sections": 5
+  },
+  "javadi-2023-opinionconv-conversational-product": {
+   "words": 5912,
+   "tables": 3,
+   "figures": 4,
+   "equations": 0,
+   "references": 35,
+   "pages": 11,
+   "sections": 7
+  },
+  "kiesel-2019-clarifying-false-memories": {
+   "words": 3138,
+   "tables": 0,
+   "figures": 5,
+   "equations": 0,
+   "references": 22,
+   "pages": 5,
+   "sections": 5
+  },
+  "kiesel-2020-investigating-expectations-voice": {
+   "words": 8864,
+   "tables": 4,
+   "figures": 5,
+   "equations": 0,
+   "references": 36,
+   "pages": 10,
+   "sections": 6
+  },
+  "kiesel-2021-empirical-comparison-web": {
+   "words": 5583,
+   "tables": 2,
+   "figures": 2,
+   "equations": 0,
+   "references": 17,
+   "pages": 14,
+   "sections": 6
+  },
+  "kiesel-2021-image-retrieval-arguments": {
+   "words": 4878,
+   "tables": 0,
+   "figures": 8,
+   "equations": 0,
+   "references": 34,
+   "pages": 10,
+   "sections": 7
+  },
+  "kiesel-2021-meant-said-understood": {
+   "words": 2613,
+   "tables": 1,
+   "figures": 3,
+   "equations": 0,
+   "references": 35,
+   "pages": 5,
+   "sections": 4
+  },
+  "kiesel-2021-meta-information-conversational": {
+   "words": 20929,
+   "tables": 5,
+   "figures": 4,
+   "equations": 1,
+   "references": 73,
+   "pages": 44,
+   "sections": 6
+  },
+  "kiesel-2021-toward-conversational-query": {
+   "words": 5446,
+   "tables": 0,
+   "figures": 2,
+   "equations": 0,
+   "references": 44,
+   "pages": 10,
+   "sections": 6
+  },
+  "kiesel-2022-identifying-human-values": {
+   "words": 6503,
+   "tables": 5,
+   "figures": 3,
+   "equations": 0,
+   "references": 33,
+   "pages": 13,
+   "sections": 7
+  },
+  "kiesel-2024-simulating-follow-up": {
+   "words": 5712,
+   "tables": 3,
+   "figures": 2,
+   "equations": 0,
+   "references": 41,
+   "pages": 17,
+   "sections": 8
+  },
+  "kiesel-2024-who-will-evaluate": {
+   "words": 1709,
+   "tables": 0,
+   "figures": 1,
+   "equations": 0,
+   "references": 15,
+   "pages": 6,
+   "sections": 4
+  },
+  "kolyada-2025-test-collection-dataset": {
+   "words": 2225,
+   "tables": 2,
+   "figures": 0,
+   "equations": 0,
+   "references": 28,
+   "pages": 9,
+   "sections": 6
+  },
+  "merker-2024-impact-web-search": {
+   "words": 4906,
+   "tables": 4,
+   "figures": 1,
+   "equations": 0,
+   "references": 36,
+   "pages": 12,
+   "sections": 5
+  },
+  "merker-2024-mibi-bioasq-2024": {
+   "words": 4913,
+   "tables": 0,
+   "figures": 0,
+   "equations": 0,
+   "references": 20,
+   "pages": 12,
+   "sections": 4
+  },
+  "merker-2025-axioms-retrieval-augmented": {
+   "words": 7017,
+   "tables": 4,
+   "figures": 3,
+   "equations": 11,
+   "references": 96,
+   "pages": 11,
+   "sections": 6
+  },
+  "merker-2025-web-scale-retrieval": {
+   "words": 1511,
+   "tables": 1,
+   "figures": 0,
+   "equations": 0,
+   "references": 35,
+   "pages": 9,
+   "sections": 5
+  },
+  "merker-2026-open-serp-mining": {
+   "words": 5618,
+   "tables": 2,
+   "figures": 2,
+   "equations": 3,
+   "references": 41,
+   "pages": 16,
+   "sections": 6
+  },
+  "mirzakhmedova-2023-unveiling-power-argument": {
+   "words": 6498,
+   "tables": 3,
+   "figures": 4,
+   "equations": 0,
+   "references": 22,
+   "pages": 13,
+   "sections": 8
+  },
+  "mirzakhmedova-2024-large-language-models": {
+   "words": 5968,
+   "tables": 4,
+   "figures": 5,
+   "equations": 0,
+   "references": 33,
+   "pages": 18,
+   "sections": 6
+  },
+  "mirzakhmedova-2026-do-simulated-users": {
+   "words": 7436,
+   "tables": 5,
+   "figures": 4,
+   "equations": 6,
+   "references": 57,
+   "pages": 12,
+   "sections": 6
+  },
+  "parry-2024-analyzing-adversarial-attacks": {
+   "words": 6720,
+   "tables": 7,
+   "figures": 0,
+   "equations": 0,
+   "references": 35,
+   "pages": 17,
+   "sections": 5
+  },
+  "parry-2025-variations-relevance-judgments": {
+   "words": 7738,
+   "tables": 6,
+   "figures": 5,
+   "equations": 0,
+   "references": 52,
+   "pages": 11,
+   "sections": 5
+  },
+  "potthast-2020-dilemma-direct-answer": {
+   "words": 4975,
+   "tables": 0,
+   "figures": 2,
+   "equations": 0,
+   "references": 17,
+   "pages": 12,
+   "sections": 5
+  },
+  "reimer-2022-grimjack-touche-2022": {
+   "words": 4831,
+   "tables": 0,
+   "figures": 1,
+   "equations": 0,
+   "references": 30,
+   "pages": 15,
+   "sections": 6
+  },
+  "reimer-2023-archive-query-log": {
+   "words": 8193,
+   "tables": 4,
+   "figures": 7,
+   "equations": 0,
+   "references": 116,
+   "pages": 12,
+   "sections": 6
+  },
+  "scells-2023-smooth-operators-effective": {
+   "words": 8479,
+   "tables": 3,
+   "figures": 3,
+   "equations": 0,
+   "references": 62,
+   "pages": 11,
+   "sections": 6
+  },
+  "schlatt-2024-investigating-effects-sparse": {
+   "words": 5736,
+   "tables": 3,
+   "figures": 2,
+   "equations": 3,
+   "references": 82,
+   "pages": 19,
+   "sections": 5
+  },
+  "schlatt-2025-rank-distillm-closing": {
+   "words": 2820,
+   "tables": 3,
+   "figures": 1,
+   "equations": 0,
+   "references": 71,
+   "pages": 12,
+   "sections": 5
+  },
+  "schlatt-2025-set-encoder-permutation": {
+   "words": 5668,
+   "tables": 4,
+   "figures": 3,
+   "equations": 0,
+   "references": 71,
+   "pages": 19,
+   "sections": 6
+  },
+  "schlatt-2025-tite-token-independent": {
+   "words": 8037,
+   "tables": 4,
+   "figures": 3,
+   "equations": 0,
+   "references": 68,
+   "pages": 11,
+   "sections": 5
+  },
+  "schlatt-2026-comparing-token-pruning": {
+   "words": 5452,
+   "tables": 3,
+   "figures": 3,
+   "equations": 0,
+   "references": 63,
+   "pages": 9,
+   "sections": 5
+  },
+  "schlatt-2026-lexical-bindings-important": {
+   "words": 4173,
+   "tables": 1,
+   "figures": 0,
+   "equations": 2,
+   "references": 19,
+   "pages": 13,
+   "sections": 6
+  },
+  "schmidt-2024-detecting-generated-native": {
+   "words": 3378,
+   "tables": 1,
+   "figures": 0,
+   "equations": 0,
+   "references": 21,
+   "pages": 4,
+   "sections": 7
+  },
+  "schmidt-2026-query-understanding-large": {
+   "words": 4916,
+   "tables": 8,
+   "figures": 2,
+   "equations": 0,
+   "references": 30,
+   "pages": 17,
+   "sections": 6
+  },
+  "stahl-2023-mind-gap-automated": {
+   "words": 5837,
+   "tables": 8,
+   "figures": 2,
+   "equations": 4,
+   "references": 48,
+   "pages": 15,
+   "sections": 9
+  },
+  "stahl-2024-exploring-llm-prompting": {
+   "words": 6329,
+   "tables": 12,
+   "figures": 2,
+   "equations": 0,
+   "references": 48,
+   "pages": 16,
+   "sections": 7
+  },
+  "syed-2020-news-editorials-towards": {
+   "words": 5804,
+   "tables": 5,
+   "figures": 1,
+   "equations": 0,
+   "references": 52,
+   "pages": 13,
+   "sections": 8
+  },
+  "syed-2021-generating-informative-conclusions": {
+   "words": 6076,
+   "tables": 6,
+   "figures": 1,
+   "equations": 0,
+   "references": 53,
+   "pages": 12,
+   "sections": 8
+  },
+  "syed-2023-citance-contextualized-summarization": {
+   "words": 5918,
+   "tables": 6,
+   "figures": 3,
+   "equations": 0,
+   "references": 38,
+   "pages": 18,
+   "sections": 7
+  },
+  "syed-2023-frame-oriented-summarization": {
+   "words": 5918,
+   "tables": 2,
+   "figures": 2,
+   "equations": 0,
+   "references": 44,
+   "pages": 16,
+   "sections": 6
+  },
+  "syed-2023-indicative-summarization-long": {
+   "words": 5620,
+   "tables": 4,
+   "figures": 4,
+   "equations": 0,
+   "references": 54,
+   "pages": 37,
+   "sections": 7
+  },
+  "thakur-2024-systematic-evaluation-neural": {
+   "words": 6981,
+   "tables": 8,
+   "figures": 5,
+   "equations": 0,
+   "references": 74,
+   "pages": 11,
+   "sections": 6
+  },
+  "vakkari-2019-modeling-usefulness-search": {
+   "words": 12173,
+   "tables": 4,
+   "figures": 4,
+   "equations": 2,
+   "references": 45,
+   "pages": 30,
+   "sections": 6
+  },
+  "volske-2021-towards-axiomatic-explanations": {
+   "words": 8603,
+   "tables": 5,
+   "figures": 2,
+   "equations": 1,
+   "references": 60,
+   "pages": 10,
+   "sections": 6
+  },
+  "wachsmuth-2020-intrinsic-quality-assessment": {
+   "words": 3443,
+   "tables": 3,
+   "figures": 1,
+   "equations": 0,
+   "references": 28,
+   "pages": 7,
+   "sections": 6
+  },
+  "wang-2023-generating-natural-language": {
+   "words": 7928,
+   "tables": 3,
+   "figures": 4,
+   "equations": 0,
+   "references": 73,
+   "pages": 11,
+   "sections": 7
+  },
+  "wang-2024-zero-shot-generative": {
+   "words": 6263,
+   "tables": 4,
+   "figures": 1,
+   "equations": 0,
+   "references": 65,
+   "pages": 18,
+   "sections": 7
+  },
+  "wiegmann-2024-mastodon-corpus-evaluate": {
+   "words": 6472,
+   "tables": 0,
+   "figures": 3,
+   "equations": 0,
+   "references": 34,
+   "pages": 13,
+   "sections": 5
+  },
+  "zelch-2023-commercialized-generative-ai": {
+   "words": 4877,
+   "tables": 4,
+   "figures": 1,
+   "equations": 0,
+   "references": 35,
+   "pages": 7,
+   "sections": 6
+  },
+  "zelch-2024-user-study-acceptance": {
+   "words": 9704,
+   "tables": 8,
+   "figures": 1,
+   "equations": 0,
+   "references": 43,
+   "pages": 11,
+   "sections": 6
+  },
+  "ziegenbein-2023-modeling-appropriate-language": {
+   "words": 7065,
+   "tables": 5,
+   "figures": 3,
+   "equations": 0,
+   "references": 24,
+   "pages": 20,
+   "sections": 9
+  },
+  "ziegenbein-2024-objective-argument-summarization": {
+   "words": 4622,
+   "tables": 4,
+   "figures": 1,
+   "equations": 0,
+   "references": 35,
+   "pages": 18,
+   "sections": 6
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "format": "table-1",
+ "id": "T4",
+ "paper": "P2",
+ "catalogue": "C5",
+ "caption": "Baseline runs on the ClarQ-Web test queries (nDCG@10).",
+ "columns": [
+  {
+   "name": "Run",
+   "align": "left"
+  },
+  {
+   "name": "nDCG@10",
+   "align": "right"
+  }
+ ],
+ "rows": [
+  [
+   {
+    "text": "BM25"
+   },
+   {
+    "fact": "R7",
+    "field": "value"
+   }
+  ],
+  [
+   {
+    "text": "monoT5"
+   },
+   {
+    "fact": "R8",
+    "field": "value"
+   }
+  ]
+ ],
+ "bold": [
+  [
+   1,
+   1
+  ]
+ ]
+}

@@ -1,0 +1,366 @@
+{
+ "format": "donors-1",
+ "rule": "Code score per paper: +4 typed as this type, +2 topic group 1-2, +1 5-8 sections, +1 related work, +1 setup/results (method) or collection section (collection), +1 two or more tables, +2 clean parse (minus one per parse problem), +1 at most 12 pages. Top 25 per type; Aditya confirms.",
+ "method": [
+  "bondarenko-2020-comparative-web-search",
+  "bondarenko-2022-towards-understanding-answering",
+  "chen-2020-abstractive-snippet-generation",
+  "frobe-2025-large-language-model",
+  "gienapp-2025-learning-effective-representations",
+  "gienapp-2026-humans-llms-measures",
+  "hagen-2022-clickbait-spoiling-question",
+  "scells-2023-smooth-operators-effective",
+  "schlatt-2025-rank-distillm-closing",
+  "schlatt-2025-tite-token-independent",
+  "thakur-2024-systematic-evaluation-neural",
+  "frobe-2022-how-train-test",
+  "frobe-2026-evaluating-efficiency-effectiveness",
+  "gienapp-2022-sparse-pairwise-re",
+  "schlatt-2024-investigating-effects-sparse",
+  "schlatt-2025-set-encoder-permutation",
+  "schlatt-2026-comparing-token-pruning",
+  "schmidt-2026-query-understanding-large",
+  "alshomary-2020-target-inference-argument",
+  "alshomary-2021-argument-undermining-counter",
+  "alshomary-2021-key-point-analysis",
+  "chen-2021-controlled-neural-sentence",
+  "gurcke-2021-assessing-sufficiency-arguments"
+ ],
+ "collection": [
+  "abbasiantaeb-2026-trec-ikat-2025",
+  "gienapp-2025-viability-crowdsourcing-rag",
+  "kolyada-2025-test-collection-dataset",
+  "reimer-2023-archive-query-log",
+  "ajjour-2019-data-acquisition-argument",
+  "frobe-2022-power-anchor-text",
+  "frobe-2025-corpus-subsampling-estimating",
+  "merker-2026-open-serp-mining",
+  "syed-2021-generating-informative-conclusions",
+  "wiegmann-2024-mastodon-corpus-evaluate",
+  "kiesel-2022-identifying-human-values",
+  "stahl-2023-mind-gap-automated",
+  "gienapp-2023-large-dataset-scientific"
+ ],
+ "reasons": {
+  "bondarenko-2020-comparative-web-search": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 2 (IR/RAG); 7 sections; has related work; has setup/results section; 7 tables; clean parse; 9 pages"
+  },
+  "bondarenko-2022-towards-understanding-answering": {
+   "method": "typed method (6 results-style table(s); title or abstract proposes an approach; an ablation table); topic group 2 (IR/RAG); 6 sections; has related work; has setup section; 7 tables; clean parse; 9 pages"
+  },
+  "chen-2020-abstractive-snippet-generation": {
+   "method": "typed method (1 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 2 (IR/RAG); 7 sections; has related work; has results section; 6 tables; clean parse; 11 pages"
+  },
+  "frobe-2023-information-retrieval-experiment": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 2 (IR/RAG); 6 sections; has related work; has results section; 6 tables; clean parse; 11 pages"
+  },
+  "frobe-2025-large-language-model": {
+   "method": "typed method (1 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 1 (IR/RAG); 5 sections; has related work; has results section; 3 tables; clean parse; 6 pages"
+  },
+  "gienapp-2025-learning-effective-representations": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 2 (IR/RAG); 6 sections; has related work; has setup/results section; 5 tables; clean parse; 11 pages"
+  },
+  "gienapp-2026-humans-llms-measures": {
+   "method": "typed method (1 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 1 (IR/RAG); 6 sections; has related work; has setup/results section; 3 tables; clean parse; 5 pages"
+  },
+  "hagen-2022-clickbait-spoiling-question": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 2 (IR/RAG); 8 sections; has related work; has results section; 7 tables; clean parse; 12 pages"
+  },
+  "scells-2023-smooth-operators-effective": {
+   "method": "typed method (1 results-style table(s); an experiments/results section; an ablation table); topic group 2 (IR/RAG); 6 sections; has related work; has setup/results section; 3 tables; clean parse; 11 pages"
+  },
+  "schlatt-2025-rank-distillm-closing": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 1 (IR/RAG); 5 sections; has related work; has results section; 3 tables; clean parse; 12 pages"
+  },
+  "schlatt-2025-tite-token-independent": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; title or abstract proposes an approach; an ablation table); topic group 2 (IR/RAG); 5 sections; has related work; has results section; 4 tables; clean parse; 11 pages"
+  },
+  "thakur-2024-systematic-evaluation-neural": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 2 (IR/RAG); 6 sections; has related work; has setup/results section; 8 tables; clean parse; 11 pages"
+  },
+  "bondarenko-2022-axiomatic-retrieval-experimentation": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 2 (IR/RAG); 5 sections; has results section; 9 tables; clean parse; 10 pages"
+  },
+  "frobe-2022-how-train-test": {
+   "method": "typed method (6 results-style table(s); an experiments/results section; title or abstract proposes an approach; an ablation table); topic group 2 (IR/RAG); 5 sections; has related work; has results section; 8 tables; clean parse"
+  },
+  "frobe-2026-evaluating-efficiency-effectiveness": {
+   "method": "typed method (4 results-style table(s); an experiments/results section; title or abstract proposes an approach; an ablation table); topic group 2 (IR/RAG); 5 sections; has related work; has results section; 4 tables; clean parse"
+  },
+  "gienapp-2022-sparse-pairwise-re": {
+   "method": "typed method (1 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 2 (IR/RAG); 6 sections; has related work; has setup/results section; clean parse; 9 pages"
+  },
+  "schlatt-2024-investigating-effects-sparse": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; an ablation table); topic group 2 (IR/RAG); 5 sections; has related work; has results section; 3 tables; clean parse"
+  },
+  "schlatt-2025-set-encoder-permutation": {
+   "method": "typed method (4 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 2 (IR/RAG); 6 sections; has related work; has results section; 4 tables; clean parse"
+  },
+  "schlatt-2026-comparing-token-pruning": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 2 (IR/RAG); 5 sections; has results section; 3 tables; clean parse; 9 pages"
+  },
+  "schmidt-2026-query-understanding-large": {
+   "method": "typed method (5 results-style table(s); an experiments/results section; title or abstract proposes an approach); topic group 1 (IR/RAG); 6 sections; has related work; has results section; 8 tables; clean parse"
+  },
+  "alshomary-2020-target-inference-argument": {
+   "method": "typed method (2 results-style table(s); an experiments/results section; title or abstract proposes an approach); 7 sections; has related work; has setup/results section; 3 tables; clean parse; 12 pages"
+  },
+  "alshomary-2021-argument-undermining-counter": {
+   "method": "typed method (4 results-style table(s); an experiments/results section; title or abstract proposes an approach); 6 sections; has related work; has setup/results section; 6 tables; clean parse; 12 pages"
+  },
+  "alshomary-2021-key-point-analysis": {
+   "method": "typed method (2 results-style table(s); an experiments/results section; title or abstract proposes an approach); 6 sections; has related work; has results section; 3 tables; clean parse; 7 pages"
+  },
+  "chen-2021-controlled-neural-sentence": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; title or abstract proposes an approach; an ablation table); 8 sections; has related work; has setup/results section; 9 tables; clean parse; 11 pages"
+  },
+  "gurcke-2021-assessing-sufficiency-arguments": {
+   "method": "typed method (3 results-style table(s); an experiments/results section; title or abstract proposes an approach); 8 sections; has related work; has setup/results section; 4 tables; clean parse; 11 pages"
+  },
+  "abbasiantaeb-2026-trec-ikat-2025": {
+   "collection": "typed collection (title names a test collection; collection-style tables (statistics, agreement or label distribution)); topic group 1 (IR/RAG); 5 sections; has related work; has collection section; 6 tables; clean parse; 9 pages"
+  },
+  "gienapp-2025-viability-crowdsourcing-rag": {
+   "collection": "typed collection (a heading builds or describes a collection; collection-style tables (statistics, agreement or label distribution)); topic group 1 (IR/RAG); 6 sections; has related work; has collection section; 9 tables; clean parse; 11 pages"
+  },
+  "kolyada-2025-test-collection-dataset": {
+   "collection": "typed collection (title names a test collection; a heading builds or describes a collection; collection-style tables (statistics, agreement or label distribution)); topic group 2 (IR/RAG); 6 sections; has related work; has collection section; 2 tables; clean parse; 9 pages"
+  },
+  "reimer-2023-archive-query-log": {
+   "collection": "typed collection (title names a query log; a heading builds or describes a collection); topic group 2 (IR/RAG); 6 sections; has related work; has collection section; 4 tables; clean parse; 12 pages"
+  },
+  "ajjour-2019-data-acquisition-argument": {
+   "collection": "typed collection (title names a corpus; a heading builds or describes a collection; collection-style tables (statistics, agreement or label distribution)); topic group 2 (IR/RAG); 7 sections; has related work; has collection section; 4 tables; clean parse"
+  },
+  "frobe-2022-power-anchor-text": {
+   "collection": "typed collection (a heading builds or describes a collection; collection-style tables (statistics, agreement or label distribution)); topic group 2 (IR/RAG); 6 sections; has related work; has collection section; 5 tables; clean parse"
+  },
+  "frobe-2025-corpus-subsampling-estimating": {
+   "collection": "typed collection (title names a corpus); topic group 2 (IR/RAG); 5 sections; has related work; has collection section; 6 tables; clean parse"
+  },
+  "merker-2026-open-serp-mining": {
+   "collection": "typed collection (title names a query log; a heading builds or describes a collection; collection-style tables (statistics, agreement or label distribution)); topic group 2 (IR/RAG); 6 sections; has related work; has collection section; 2 tables; clean parse"
+  },
+  "syed-2021-generating-informative-conclusions": {
+   "collection": "typed collection (a heading builds or describes a collection; collection-style tables (statistics, agreement or label distribution)); 8 sections; has related work; has collection section; 6 tables; clean parse; 12 pages"
+  },
+  "wiegmann-2024-mastodon-corpus-evaluate": {
+   "collection": "typed collection (title names a corpus; a heading builds or describes a collection); topic group 2 (IR/RAG); 5 sections; has related work; has collection section; clean parse"
+  },
+  "kiesel-2022-identifying-human-values": {
+   "collection": "typed collection (a heading builds or describes a collection; collection-style tables (statistics, agreement or label distribution)); 7 sections; has related work; has collection section; 5 tables; clean parse"
+  },
+  "stahl-2023-mind-gap-automated": {
+   "collection": "typed collection (title names a corpus; a heading builds or describes a collection); has related work; has collection section; 8 tables; clean parse"
+  },
+  "gienapp-2023-large-dataset-scientific": {
+   "collection": "typed collection (title names a dataset); 8 sections; has related work; has collection section; 6 tables; parse problems: no numbered headings (unnumbered reader used); no introduction section found; no conclusion section found; 11 pages"
+  },
+  "bevendorff-2023-empirical-comparison-web": {
+   "collection": "typed other, filler (neither clearly: collection signals 1 (collection-style tables (statistics, agreement or label distribution)), method signals 2 (1 results-style table(s); an experiments/results section)); topic group 2 (IR/RAG); 5 sections; has related work; has collection section; 3 tables; clean parse; 10 pages"
+  },
+  "carnot-2023-stance-detection-image": {
+   "collection": "typed other, filler (neither clearly: collection signals 0 (none), method signals 2 (1 results-style table(s); title or abstract proposes an approach)); topic group 2 (IR/RAG); 7 sections; has related work; has collection section; 2 tables; clean parse; 10 pages"
+  },
+  "faggioli-2023-perspectives-large-language": {
+   "collection": "typed other, filler (neither clearly: collection signals 1 (collection-style tables (statistics, agreement or label distribution)), method signals 0 (none)); topic group 1 (IR/RAG); 8 sections; has related work; has collection section; 5 tables; clean parse; 12 pages"
+  },
+  "parry-2025-variations-relevance-judgments": {
+   "collection": "typed other, filler (neither clearly: collection signals 1 (collection-style tables (statistics, agreement or label distribution)), method signals 1 (an experiments/results section)); topic group 1 (IR/RAG); 5 sections; has related work; has collection section; 6 tables; clean parse; 11 pages"
+  },
+  "achkar-2026-pipeline-bootstrap-evaluation": {
+   "collection": "typed other, filler (neither clearly: collection signals 1 (a heading builds or describes a collection), method signals 1 (title or abstract proposes an approach)); topic group 1 (IR/RAG); 6 sections; has related work; has collection section; clean parse; 6 pages"
+  },
+  "frobe-2025-how-child-friendly": {
+   "collection": "typed other, filler (neither clearly: collection signals 0 (none), method signals 2 (1 results-style table(s); an experiments/results section)); topic group 2 (IR/RAG); 5 sections; has related work; 2 tables; clean parse; 9 pages"
+  },
+  "gienapp-2026-topic-specific-classifiers": {
+   "collection": "typed other, filler (neither clearly: collection signals 0 (none), method signals 2 (an experiments/results section; title or abstract proposes an approach)); topic group 1 (IR/RAG); 7 sections; has related work; 4 tables; clean parse; 11 pages"
+  },
+  "heineking-2026-detecting-rag-advertisements": {
+   "collection": "typed other, filler (neither clearly: collection signals 0 (none), method signals 2 (3 results-style table(s); an experiments/results section)); topic group 1 (IR/RAG); 7 sections; has related work; 6 tables; clean parse; 11 pages"
+  },
+  "javadi-2023-opinionconv-conversational-product": {
+   "collection": "typed other, filler (neither clearly: collection signals 0 (none), method signals 2 (an experiments/results section; title or abstract proposes an approach)); topic group 1 (IR/RAG); 7 sections; has related work; 3 tables; clean parse; 11 pages"
+  },
+  "kiesel-2020-investigating-expectations-voice": {
+   "collection": "typed other, filler (neither clearly: collection signals 1 (collection-style tables (statistics, agreement or label distribution)), method signals 0 (none)); topic group 1 (IR/RAG); 6 sections; has related work; 4 tables; clean parse; 10 pages"
+  },
+  "kiesel-2021-image-retrieval-arguments": {
+   "collection": "typed other, filler (neither clearly: collection signals 0 (none), method signals 2 (an experiments/results section; title or abstract proposes an approach)); topic group 2 (IR/RAG); 7 sections; has related work; has collection section; clean parse; 10 pages"
+  },
+  "kiesel-2021-meta-information-conversational": {
+   "collection": "typed other, filler (neither clearly: collection signals 1 (collection-style tables (statistics, agreement or label distribution)), method signals 1 (1 results-style table(s))); topic group 1 (IR/RAG); 6 sections; has related work; has collection section; 5 tables; clean parse"
+  }
+ },
+ "scores": {
+  "bondarenko-2020-comparative-web-search": {
+   "method": 13
+  },
+  "bondarenko-2022-towards-understanding-answering": {
+   "method": 13
+  },
+  "chen-2020-abstractive-snippet-generation": {
+   "method": 13
+  },
+  "frobe-2023-information-retrieval-experiment": {
+   "method": 13
+  },
+  "frobe-2025-large-language-model": {
+   "method": 13
+  },
+  "gienapp-2025-learning-effective-representations": {
+   "method": 13
+  },
+  "gienapp-2026-humans-llms-measures": {
+   "method": 13
+  },
+  "hagen-2022-clickbait-spoiling-question": {
+   "method": 13
+  },
+  "scells-2023-smooth-operators-effective": {
+   "method": 13
+  },
+  "schlatt-2025-rank-distillm-closing": {
+   "method": 13
+  },
+  "schlatt-2025-tite-token-independent": {
+   "method": 13
+  },
+  "thakur-2024-systematic-evaluation-neural": {
+   "method": 13
+  },
+  "bondarenko-2022-axiomatic-retrieval-experimentation": {
+   "method": 12
+  },
+  "frobe-2022-how-train-test": {
+   "method": 12
+  },
+  "frobe-2026-evaluating-efficiency-effectiveness": {
+   "method": 12
+  },
+  "gienapp-2022-sparse-pairwise-re": {
+   "method": 12
+  },
+  "schlatt-2024-investigating-effects-sparse": {
+   "method": 12
+  },
+  "schlatt-2025-set-encoder-permutation": {
+   "method": 12
+  },
+  "schlatt-2026-comparing-token-pruning": {
+   "method": 12
+  },
+  "schmidt-2026-query-understanding-large": {
+   "method": 12
+  },
+  "alshomary-2020-target-inference-argument": {
+   "method": 11
+  },
+  "alshomary-2021-argument-undermining-counter": {
+   "method": 11
+  },
+  "alshomary-2021-key-point-analysis": {
+   "method": 11
+  },
+  "chen-2021-controlled-neural-sentence": {
+   "method": 11
+  },
+  "gurcke-2021-assessing-sufficiency-arguments": {
+   "method": 11
+  },
+  "abbasiantaeb-2026-trec-ikat-2025": {
+   "collection": 13
+  },
+  "gienapp-2025-viability-crowdsourcing-rag": {
+   "collection": 13
+  },
+  "kolyada-2025-test-collection-dataset": {
+   "collection": 13
+  },
+  "reimer-2023-archive-query-log": {
+   "collection": 13
+  },
+  "ajjour-2019-data-acquisition-argument": {
+   "collection": 12
+  },
+  "frobe-2022-power-anchor-text": {
+   "collection": 12
+  },
+  "frobe-2025-corpus-subsampling-estimating": {
+   "collection": 12
+  },
+  "merker-2026-open-serp-mining": {
+   "collection": 12
+  },
+  "syed-2021-generating-informative-conclusions": {
+   "collection": 11
+  },
+  "wiegmann-2024-mastodon-corpus-evaluate": {
+   "collection": 11
+  },
+  "kiesel-2022-identifying-human-values": {
+   "collection": 10
+  },
+  "stahl-2023-mind-gap-automated": {
+   "collection": 9
+  },
+  "gienapp-2023-large-dataset-scientific": {
+   "collection": 6
+  },
+  "bevendorff-2023-empirical-comparison-web": {
+   "collection": 9
+  },
+  "carnot-2023-stance-detection-image": {
+   "collection": 9
+  },
+  "faggioli-2023-perspectives-large-language": {
+   "collection": 9
+  },
+  "parry-2025-variations-relevance-judgments": {
+   "collection": 9
+  },
+  "achkar-2026-pipeline-bootstrap-evaluation": {
+   "collection": 8
+  },
+  "frobe-2025-how-child-friendly": {
+   "collection": 8
+  },
+  "gienapp-2026-topic-specific-classifiers": {
+   "collection": 8
+  },
+  "heineking-2026-detecting-rag-advertisements": {
+   "collection": 8
+  },
+  "javadi-2023-opinionconv-conversational-product": {
+   "collection": 8
+  },
+  "kiesel-2020-investigating-expectations-voice": {
+   "collection": 8
+  },
+  "kiesel-2021-image-retrieval-arguments": {
+   "collection": 8
+  },
+  "kiesel-2021-meta-information-conversational": {
+   "collection": 8
+  }
+ },
+ "method_typed_available": 30,
+ "collection_typed_available": 13,
+ "dropped_by_aditya": {
+  "frobe-2023-information-retrieval-experiment": "tool or platform paper, not a new method (7 Dec 2026)",
+  "bondarenko-2022-axiomatic-retrieval-experimentation": "tool or platform paper, not a new method (7 Dec 2026)",
+  "bevendorff-2023-empirical-comparison-web": "filler typed \"other\", not a test-collection paper (7 Dec 2026)",
+  "carnot-2023-stance-detection-image": "filler typed \"other\", not a test-collection paper (7 Dec 2026)",
+  "faggioli-2023-perspectives-large-language": "filler typed \"other\", not a test-collection paper (7 Dec 2026)",
+  "parry-2025-variations-relevance-judgments": "filler typed \"other\", not a test-collection paper (7 Dec 2026)",
+  "achkar-2026-pipeline-bootstrap-evaluation": "filler typed \"other\", not a test-collection paper (7 Dec 2026)",
+  "frobe-2025-how-child-friendly": "filler typed \"other\", not a test-collection paper (7 Dec 2026)",
+  "gienapp-2026-topic-specific-classifiers": "filler typed \"other\", not a test-collection paper (7 Dec 2026)",
+  "heineking-2026-detecting-rag-advertisements": "filler typed \"other\", not a test-collection paper (7 Dec 2026)",
+  "javadi-2023-opinionconv-conversational-product": "filler typed \"other\", not a test-collection paper (7 Dec 2026)",
+  "kiesel-2020-investigating-expectations-voice": "filler typed \"other\", not a test-collection paper (7 Dec 2026)",
+  "kiesel-2021-image-retrieval-arguments": "filler typed \"other\", not a test-collection paper (7 Dec 2026)",
+  "kiesel-2021-meta-information-conversational": "filler typed \"other\", not a test-collection paper (7 Dec 2026)"
+ }
+}

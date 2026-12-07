@@ -1,0 +1,21 @@
+{
+ "format": "settings-1",
+ "paper": "P2",
+ "significance_test": "paired t-test",
+ "alpha": 0.05,
+ "correction": null,
+ "encoder": "T5-base",
+ "first_stage": "BM25",
+ "datasets": [
+  "CQW"
+ ],
+ "measures": [
+  "ndcg10"
+ ],
+ "depths": [
+  1000
+ ],
+ "runs": null,
+ "hardware": null,
+ "ablations": []
+}

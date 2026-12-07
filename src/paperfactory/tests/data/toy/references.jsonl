@@ -1,0 +1,9 @@
+{"id": "r-bm25", "authors": "S. Robertson and H. Zaragoza", "year": 2009, "venue": "Foundations and Trends in Information Retrieval", "title": "The probabilistic relevance framework: BM25 and beyond", "source_paper": "toy"}
+{"id": "r-msmarco", "authors": "T. Nguyen et al.", "year": 2016, "venue": "CoCo@NIPS", "title": "MS MARCO: A human generated machine reading comprehension dataset", "source_paper": "toy"}
+{"id": "r-dl19", "authors": "N. Craswell, B. Mitra, E. Yilmaz, D. Campos and E. M. Voorhees", "year": 2020, "venue": "TREC", "title": "Overview of the TREC 2019 deep learning track", "source_paper": "toy"}
+{"id": "r-monot5", "authors": "R. Nogueira, Z. Jiang, R. Pradeep and J. Lin", "year": 2020, "venue": "Findings of EMNLP", "title": "Document ranking with a pretrained sequence-to-sequence model", "source_paper": "toy"}
+{"id": "r-bert", "authors": "J. Devlin, M. Chang, K. Lee and K. Toutanova", "year": 2019, "venue": "NAACL", "title": "BERT: Pre-training of deep bidirectional transformers for language understanding", "source_paper": "toy"}
+{"id": "r-colbert", "authors": "O. Khattab and M. Zaharia", "year": 2020, "venue": "SIGIR", "title": "ColBERT: Efficient and effective passage search via contextualized late interaction over BERT", "source_paper": "toy"}
+{"id": "r-kappa", "authors": "J. Cohen", "year": 1960, "venue": "Educational and Psychological Measurement", "title": "A coefficient of agreement for nominal scales", "source_paper": "toy"}
+{"id": "r-qulac", "authors": "M. Aliannejadi, H. Zamani, F. Crestani and W. B. Croft", "year": 2019, "venue": "SIGIR", "title": "Asking clarifying questions in open-domain information-seeking conversations", "source_paper": "toy"}
+{"id": "r-pool", "authors": "E. M. Voorhees", "year": 2001, "venue": "CLEF", "title": "The philosophy of information retrieval evaluation", "source_paper": "toy"}

@@ -3,13 +3,15 @@
 One normalization (`norm_text`) is used for paper text, QA quotes and gold spans, so offsets and matches agree.
 `normalize_paper` also cuts the paper into units (heading, paragraph, list item, table cell); a sentence never
 crosses a unit. Sentences come from pysbd, corrected by the field pack's abbreviations and allowed lowercase
-sentence starts (pack key "text")."""
+sentence starts (pack key "text"). Without a pack (`f=None`) the built-in IR rules `IR_TEXT` are used. Entities
+may be written either way: paperfactory's old worlds ("label", "alt") or the IR world ("name", "aliases")."""
 from __future__ import annotations
 
 import re
 import threading
 import warnings
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 with warnings.catch_warnings():               # pysbd 0.3.4 has invalid escape sequences (harmless SyntaxWarnings)
@@ -139,15 +141,38 @@ class SplitRules:
     lower_start: re.Pattern[str] | None  # a sentence may start with this although it is lower case
 
 
+IR_TEXT = {
+    "field": "ir",
+    "abbreviations": ["e.g.", "i.e.", "cf.", "et al.", "Fig.", "Figs.", "Tab.", "Eq.", "Eqs.", "Sec.", "Ref.", "App.",
+                      "vs.", "approx.", "resp.", "No.", "Inc.", "Alg."],
+    "lowercase_starts": [r"nDCG\b", r"tf\b", r"k\b"],
+    "name_variants": [],
+    "defined_terms": [r" ?\((?P<t>[A-Z][A-Za-z0-9-]*[A-Z0-9])\)"],
+}
+
+
+def _label(e: dict[str, Any]) -> str:
+    return e["label"] if "label" in e else e["name"]
+
+
+def _alt(e: dict[str, Any]) -> list[str]:
+    return list(e.get("alt", e.get("aliases", [])))
+
+
+def _text_rules(f: Any) -> dict[str, Any]:
+    return IR_TEXT if f is None else f.raw.get("text") or {}
+
+
 def split_rules(f: Any, w: dict[str, Any]) -> SplitRules:
-    """From the field pack ("text": abbreviations, lowercase_starts) and the world (names written in lower case)."""
-    t = f.raw.get("text")
+    """From the field pack ("text": abbreviations, lowercase_starts; None: IR_TEXT) and the world (names written in
+    lower case)."""
+    t = IR_TEXT if f is None else f.raw.get("text")
     if not t or "abbreviations" not in t or "lowercase_starts" not in t:
         raise KeyError(f"field pack {f.raw.get('field')!r} needs a 'text' section with 'abbreviations' and "
                        "'lowercase_starts'")
     abbrev = "|".join(re.escape(a) for a in sorted(t["abbreviations"], key=len, reverse=True))
     starts = list(t["lowercase_starts"]) + sorted(
-        {re.escape(n) + r"\b" for e in w.get("entities", {}).values() for n in [e["label"]] + e.get("alt", [])
+        {re.escape(n) + r"\b" for e in w.get("entities", {}).values() for n in [_label(e)] + _alt(e)
          if n[:1].islower()}, key=len, reverse=True)
     return SplitRules(re.compile(rf"(?:^|(?<=[\s(\[\"']))(?:{abbrev})$"),
                       re.compile("|".join(starts)) if starts else None)
@@ -233,7 +258,7 @@ def _key(name: str) -> str:
 def name_variants(f: Any, kind: str, label: str) -> list[str]:
     """Extra names from the pack's patterns ("text"."name_variants"), e.g. "s. 9" for "section 9 of the ... Act"."""
     out = []
-    for v in f.raw.get("text", {}).get("name_variants", []):
+    for v in _text_rules(f).get("name_variants", []):
         if v["kind"] == kind and (m := re.search(v["match"], label)):
             out += [x.format(**m.groupdict()) for x in v["variants"]]
     return out
@@ -241,7 +266,7 @@ def name_variants(f: Any, kind: str, label: str) -> list[str]:
 
 def all_names(w: dict[str, Any], f: Any, eid: str) -> list[str]:
     e = w["entities"][eid]
-    return list(dict.fromkeys([e["label"]] + e.get("alt", []) + name_variants(f, e["kind"], e["label"])))
+    return list(dict.fromkeys([_label(e)] + _alt(e) + name_variants(f, e["kind"], _label(e))))
 
 
 def alias_table(w: dict[str, Any], f: Any, extra: dict[str, str] | None = None) -> AliasTable:
@@ -271,7 +296,7 @@ def defined_terms(text: str, table: AliasTable, f: Any) -> dict[str, str]:
     """Short names a paper defines right after a full name, by the pack's patterns ("text"."defined_terms", group
     "t"): Workplace Monitoring Ordinance 2018 (the "Rules") / (WMO) / , hereinafter "the Rules". text is
     normalized."""
-    pats = [re.compile(p) for p in f.raw["text"]["defined_terms"]]
+    pats = [re.compile(p) for p in _text_rules(f).get("defined_terms", [])]
     out: dict[str, str] = {}
     for m in find_mentions(text, table):
         for p in pats:
@@ -296,4 +321,40 @@ def find_mentions(text: str, table: AliasTable) -> list[Mention]:
 
 def names(w: dict[str, Any], eid: str) -> list[str]:
     e = w["entities"][eid]
-    return [e["label"]] + e.get("alt", [])
+    return [_label(e)] + _alt(e)
+
+
+# ------------------------------------------------------------------ numbers (from the old numspans module)
+NUM = re.compile(r"(?<![\w.])(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)?(?:\.\d+)?(?![\w]|\.\d)")
+SIGN_BEFORE = set(" ([,:;=/\n")
+
+
+def canon(s: str | None) -> str | None:
+    """One form per number: no thousands commas, plain minus, no trailing zeros, leading zero. None if no number."""
+    if s is None:
+        return None
+    t = s.strip().replace("−", "-").replace("‒", "-").replace("–", "-").replace(",", "").lstrip("+")
+    try:
+        d = Decimal(t)
+    except InvalidOperation:
+        return None
+    out = format(d.normalize(), "f")
+    return "0" if out in ("-0", "0") else out
+
+
+def numbers_in(text: str) -> list[tuple[int, int, str]]:
+    """(start, end, canonical value) of each number in text. A "-" right before a number is a minus sign only at
+    the start or after a space or opening bracket (else it is a range dash: 7.3-10.8). A number joined to a word by
+    "-" is part of a name and skipped."""
+    out = []
+    for m in NUM.finditer(text):
+        if not m.group() or not any(c.isdigit() for c in m.group()):
+            continue
+        a = m.start()
+        if a > 1 and text[a - 1] in "-−" and text[a - 2].isalpha():     # part of a name: Stetrugel-6, Thipom-7B
+            continue
+        neg = a > 0 and text[a - 1] in "-−" and (a == 1 or text[a - 2] in SIGN_BEFORE)
+        v = canon(("-" if neg else "") + m.group())
+        if v is not None:
+            out.append((a - 1 if neg else a, m.end(), v))
+    return out

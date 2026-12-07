@@ -19,9 +19,19 @@ from pydantic_ai.profiles.openai import OpenAIModelProfile
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.settings import ModelSettings
 
-from .pins import ORCH_ALIAS, ORCH_MODEL, ORCHESTRATOR, SUB_ALIASES, SUB_MODEL, SUBAGENTS  # noqa: F401
+from .pins import CLAUDE, ORCH_ALIAS, ORCH_MODEL, ORCHESTRATOR, SUB_ALIASES, SUB_MODEL, SUBAGENTS  # noqa: F401
 
 DEFAULT_BASE_URL = "http://127.0.0.1:4000/v1"
+
+
+def claude_model(alias: str = CLAUDE["alias"], *, url: str | None = None) -> OpenAIChatModel:
+    """A model of the Claude gateway as a pydantic-ai model, for plain-text replies (`call.PlainTextReply`); the
+    gateway enforces no JSON schema. URL: `url`, else $CLAUDE_GATEWAY_URL, else the pinned 127.0.0.1:4199."""
+    if not alias.startswith("claude-"):
+        raise ValueError(f"the Claude gateway serves Claude models only, not {alias!r}")
+    profile = OpenAIModelProfile(supports_json_schema_output=False, supports_json_object_output=False)
+    base = url or os.environ.get("CLAUDE_GATEWAY_URL", CLAUDE["base_url"])
+    return OpenAIChatModel(alias, provider=OpenAIProvider(base_url=base, api_key="none"), profile=profile)
 
 
 def base_url() -> str:
@@ -79,6 +89,8 @@ def model_identity(models: list[Model]) -> str:
     names = sorted({model_name(m) for m in models})
     if set(names) <= set(SUB_ALIASES):
         return f"{SUB_MODEL['name']}@{SUB_MODEL['revision']}"
+    if set(names) == {CLAUDE["alias"]}:
+        return CLAUDE["name"]
     if set(names) == {ORCH_ALIAS}:
         return f"{ORCH_MODEL['name']}@{ORCH_MODEL['revision']}"
     return "+".join(names)

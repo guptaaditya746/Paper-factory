@@ -1,0 +1,1 @@
+{"dataset": "TREC DL 2019", "measure": "nDCG@10", "low": 0.45, "high": 0.75, "n": 3, "sources": [{"paper": "toy-real-1", "value": 0.506, "page": 6}, {"paper": "toy-real-2", "value": 0.714, "page": 7}, {"paper": "toy-real-3", "value": 0.4973, "page": 5}], "checked": true}

@@ -1,0 +1,7 @@
+{
+ "default": [
+  "Pre-trained transformers have ushered in a new era in information retrieval: with a sufficient amount of training data, transformer-based re-ranking models can significantly outperform traditional retrieval models [24]. Two classes of re-rankers are implemented using pre-trained transformers [25]: (1) pointwise re-rankers that predict the relevance of a document d to a query q, and (2) pairwise re-rankers that predict which of two documents is more relevant to q.",
+  "Learning to Rank. Since decades, machine learning has been applied to improve retrieval effectiveness [17, 25]. Traditional feature-based learning-to-rank models evolved from pointwise over pairwise to listwise approaches [26]. While feature-based models are still successful [35], the recent promising retrieval effectiveness results of pre-trained transformer models [25] has shifted the community's focus away from feature-based learning to rank.",
+  "We conduct two experiments to evaluate the suitability of sampling and aggregation methods for efficient pairwise re-ranking. The first experiment (Section 5.1) explores the properties of the comparison sets inferred for each of the three corpora. This supplies context to the ranking effectiveness evaluation in the second experiment (Section 5.2)."
+ ]
+}

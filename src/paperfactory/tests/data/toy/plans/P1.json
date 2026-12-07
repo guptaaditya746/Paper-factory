@@ -1,0 +1,169 @@
+{
+ "format": "paperfactory.plan/1",
+ "paper": "P1",
+ "type": "method",
+ "donor": "toy-method-1",
+ "pages": 4,
+ "brief": "DepthGate is a cross-encoder re-ranker over BM25 candidates that decides per query how many candidates to score. A small stopping head reads the scores seen so far and stops scoring when its calibrated stopping score passes a threshold. It is trained with a ranking loss plus a stopping loss. Main claim: adaptive depth keeps or improves effectiveness while scoring fewer candidates.",
+ "tables": [
+  "T1",
+  "T2"
+ ],
+ "equations": 2,
+ "algorithm": true,
+ "references": [
+  "P2",
+  "r-bm25",
+  "r-msmarco",
+  "r-dl19",
+  "r-monot5",
+  "r-bert",
+  "r-colbert"
+ ],
+ "sections": [
+  {
+   "name": "abstract",
+   "title": "Abstract",
+   "kind": "abstract",
+   "words": 170,
+   "paragraphs": [
+    {
+     "id": "abstract",
+     "placements": [
+      {
+       "fact": "R3",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      },
+      {
+       "fact": "R1",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      }
+     ]
+    }
+   ],
+   "tables": [],
+   "discusses": []
+  },
+  {
+   "name": "s1_intro",
+   "title": "Introduction",
+   "kind": "intro",
+   "words": 365,
+   "paragraphs": [
+    {
+     "id": "s1_intro",
+     "placements": []
+    }
+   ],
+   "tables": [],
+   "discusses": []
+  },
+  {
+   "name": "s2_related",
+   "title": "Related Work",
+   "kind": "related",
+   "words": 284,
+   "paragraphs": [
+    {
+     "id": "s2_related",
+     "placements": []
+    }
+   ],
+   "tables": [],
+   "discusses": []
+  },
+  {
+   "name": "s3_method",
+   "title": "Approach",
+   "kind": "method",
+   "words": 447,
+   "paragraphs": [
+    {
+     "id": "s3_method",
+     "placements": []
+    }
+   ],
+   "tables": [],
+   "discusses": [],
+   "task": "Give the scoring function and the stopping rule as the two equations, then the algorithm box."
+  },
+  {
+   "name": "s4_setup",
+   "title": "Experimental Setup",
+   "kind": "setup",
+   "words": 284,
+   "paragraphs": [
+    {
+     "id": "s4_setup",
+     "placements": []
+    }
+   ],
+   "tables": [],
+   "discusses": [],
+   "task": "Collections (TREC DL 2019 and the ClarQ-Web test queries), baselines, measure, significance testing and implementation, all from the settings sheet."
+  },
+  {
+   "name": "s5_results",
+   "title": "Results",
+   "kind": "results",
+   "words": 447,
+   "paragraphs": [
+    {
+     "id": "s5_results",
+     "placements": [
+      {
+       "fact": "R3",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      },
+      {
+       "fact": "R1",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      },
+      {
+       "fact": "R4",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      },
+      {
+       "fact": "R5",
+       "form": "sentence",
+       "level": "explicit",
+       "questions": []
+      }
+     ]
+    }
+   ],
+   "tables": [
+    "T1",
+    "T2"
+   ],
+   "discusses": []
+  },
+  {
+   "name": "s6_conclusion",
+   "title": "Conclusion",
+   "kind": "conclusion",
+   "words": 203,
+   "paragraphs": [
+    {
+     "id": "s6_conclusion",
+     "placements": []
+    }
+   ],
+   "tables": [],
+   "discusses": [
+    "T1"
+   ]
+  }
+ ],
+ "author_claims": []
+}

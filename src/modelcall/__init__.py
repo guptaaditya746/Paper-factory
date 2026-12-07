@@ -12,11 +12,12 @@ from typing import Any
 
 _EXPORTS = {
     "cache": ("KEY_LINE", "JsonlCache", "cache_key", "decode"),
-    "call": ("Answer", "CachedFailure", "ModelCallError", "ask", "ask_sync", "default_key", "redact"),
-    "gateway": ("DEFAULT_BASE_URL", "CallSettings", "Rotation", "base_url", "model_identity", "model_name",
-                "openai_model", "settings"),
+    "call": ("Answer", "CachedFailure", "ModelCallError", "PlainTextReply", "ask", "ask_sync", "default_key",
+             "redact"),
+    "gateway": ("DEFAULT_BASE_URL", "CallSettings", "Rotation", "base_url", "claude_model", "model_identity",
+                "model_name", "openai_model", "settings"),
     "loop": ("model_loop", "on_model_loop", "run_sync"),
-    "pins": ("ORCH_ALIAS", "ORCH_MODEL", "ORCHESTRATOR", "SUB_ALIASES", "SUB_MODEL", "SUBAGENTS"),
+    "pins": ("CLAUDE", "ORCH_ALIAS", "ORCH_MODEL", "ORCHESTRATOR", "SUB_ALIASES", "SUB_MODEL", "SUBAGENTS"),
     "prompt": ("Prompt", "load_prompt", "prompt_sha256"),
 }
 _MODULE_OF = {name: module for module, names in _EXPORTS.items() for name in names}

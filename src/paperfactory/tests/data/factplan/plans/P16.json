@@ -1,0 +1,101 @@
+{
+ "format": "fact-plan-1",
+ "paper": "P16",
+ "type": "comparison",
+ "donor": "S-comparison-2",
+ "title": "How Robust Are Retrieval Models? A Reproducible Comparison",
+ "authors": [
+  "Felix Fahrnau",
+  "Mira Brandauer",
+  "Malte Vellmar"
+ ],
+ "year": 2024,
+ "cites": [],
+ "questions": [
+  {
+   "id": "p04",
+   "split": "practice",
+   "type": "best"
+  },
+  {
+   "id": "p07",
+   "split": "practice",
+   "type": "conflict"
+  },
+  {
+   "id": "p10",
+   "split": "practice",
+   "type": "out_of_scope"
+  }
+ ],
+ "facts": [
+  {
+   "id": "R9",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p04"
+   ],
+   "difficulty": "D2",
+   "aliases": [
+    "LD"
+   ]
+  },
+  {
+   "id": "R10",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p04"
+   ],
+   "difficulty": "D4",
+   "aliases": [
+    "FT5"
+   ],
+   "relative_to": "R9"
+  },
+  {
+   "id": "R11",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p04",
+   "differs_in": [
+    "dataset"
+   ]
+  },
+  {
+   "id": "R28",
+   "kind": "result",
+   "role": "evidence",
+   "questions": [
+    "p07"
+   ],
+   "difficulty": "D2",
+   "aliases": [
+    "LD"
+   ]
+  },
+  {
+   "id": "R31",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p10",
+   "differs_in": [
+    "measure"
+   ]
+  },
+  {
+   "id": "R32",
+   "kind": "result",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p10",
+   "differs_in": [
+    "measure",
+    "dataset"
+   ]
+  }
+ ]
+}

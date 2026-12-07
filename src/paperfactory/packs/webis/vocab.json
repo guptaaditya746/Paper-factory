@@ -1,0 +1,2310 @@
+{
+ "format": "vocab-1",
+ "method": "Regex counts in body text only (first heading to the reference list). papers = papers naming it at least once; mentions = all matches. Patterns: packs/webis/vocab_patterns.py.",
+ "datasets": [
+  {
+   "name": "MS MARCO Passage",
+   "aliases": [
+    "MS[ -]?MARCO(?: v1)?(?!\\s*(?:v2|[Dd]oc))"
+   ],
+   "kind": "ad hoc passage ranking",
+   "papers": 31,
+   "mentions": 263,
+   "example_papers": [
+    "bondarenko-2020-comparative-web-search",
+    "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "bondarenko-2022-towards-understanding-answering",
+    "frobe-2022-how-train-test",
+    "frobe-2022-noise-reduction-automatically"
+   ]
+  },
+  {
+   "name": "Wikipedia",
+   "aliases": [
+    "\\bWikipedia\\b"
+   ],
+   "kind": "encyclopedia corpus",
+   "papers": 29,
+   "mentions": 123,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "ajjour-2019-data-acquisition-argument",
+    "alshomary-2019-wikipedia-text-reuse",
+    "alshomary-2020-target-inference-argument",
+    "alshomary-2022-moral-debater-study"
+   ]
+  },
+  {
+   "name": "Cranfield",
+   "aliases": [
+    "\\bCranfield\\b"
+   ],
+   "kind": "classic test collection",
+   "papers": 22,
+   "mentions": 37,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "carnot-2023-stance-detection-image",
+    "deckers-2023-infinite-index-information",
+    "faggioli-2023-perspectives-large-language",
+    "frobe-2023-bootstrapped-ndcg-estimation"
+   ]
+  },
+  {
+   "name": "TREC DL 2019",
+   "aliases": [
+    "(?:TREC[- ]?)?DL[- ]?(?:20)?19\\b|Deep Learning(?: Track)?(?: 20)?19\\b|TREC 2019 Deep Learning"
+   ],
+   "kind": "ad hoc passage/document ranking",
+   "papers": 18,
+   "mentions": 107,
+   "example_papers": [
+    "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "frobe-2022-how-train-test",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2022-power-anchor-text",
+    "frobe-2023-information-retrieval-experiment"
+   ]
+  },
+  {
+   "name": "ClueWeb09",
+   "aliases": [
+    "ClueWeb ?09"
+   ],
+   "kind": "web crawl",
+   "papers": 14,
+   "mentions": 61,
+   "example_papers": [
+    "alexander-2025-team-openwebsearch-longeval",
+    "chen-2020-abstractive-snippet-generation",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "frobe-2023-information-retrieval-experiment"
+   ]
+  },
+  {
+   "name": "Touché",
+   "aliases": [
+    "Touch[ée]"
+   ],
+   "kind": "argument retrieval",
+   "papers": 13,
+   "mentions": 168,
+   "example_papers": [
+    "carnot-2023-stance-detection-image",
+    "frobe-2023-information-retrieval-experiment",
+    "frobe-2025-corpus-subsampling-estimating",
+    "gienapp-2021-quality-aware-argument",
+    "gienapp-2025-learning-effective-representations"
+   ]
+  },
+  {
+   "name": "ClueWeb12",
+   "aliases": [
+    "ClueWeb ?12"
+   ],
+   "kind": "web crawl",
+   "papers": 12,
+   "mentions": 59,
+   "example_papers": [
+    "alexander-2025-team-openwebsearch-longeval",
+    "chen-2020-abstractive-snippet-generation",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "frobe-2023-information-retrieval-experiment"
+   ]
+  },
+  {
+   "name": "Reddit",
+   "aliases": [
+    "\\bReddit\\b"
+   ],
+   "kind": "social media corpus",
+   "papers": 12,
+   "mentions": 41,
+   "example_papers": [
+    "alshomary-2019-wikipedia-text-reuse",
+    "alshomary-2021-argument-undermining-counter",
+    "alshomary-2022-moral-debater-study",
+    "hagen-2022-clickbait-spoiling-question",
+    "heineking-2025-ranking-generated-answers"
+   ]
+  },
+  {
+   "name": "Robust04",
+   "aliases": [
+    "\\bRobust ?0?4\\b|TREC Robust"
+   ],
+   "kind": "ad hoc news ranking",
+   "papers": 12,
+   "mentions": 125,
+   "example_papers": [
+    "frobe-2022-how-train-test",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2022-power-anchor-text",
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "frobe-2023-information-retrieval-experiment"
+   ]
+  },
+  {
+   "name": "TREC Web Track",
+   "aliases": [
+    "TREC Web(?: Track)?\\b|Web tracks?"
+   ],
+   "kind": "ad hoc web ranking",
+   "papers": 12,
+   "mentions": 33,
+   "example_papers": [
+    "chen-2020-abstractive-snippet-generation",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2022-power-anchor-text",
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "frobe-2023-information-retrieval-experiment"
+   ]
+  },
+  {
+   "name": "TREC DL 2020",
+   "aliases": [
+    "(?:TREC[- ]?)?DL[- ]?(?:20)?20\\b|Deep Learning(?: Track)?(?: 20)?20\\b|TREC 2020 Deep Learning"
+   ],
+   "kind": "ad hoc passage/document ranking",
+   "papers": 10,
+   "mentions": 64,
+   "example_papers": [
+    "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "frobe-2022-power-anchor-text",
+    "frobe-2023-information-retrieval-experiment",
+    "frobe-2025-large-language-model",
+    "gienapp-2025-learning-effective-representations"
+   ]
+  },
+  {
+   "name": "BEIR",
+   "aliases": [
+    "\\bBEIR\\b"
+   ],
+   "kind": "zero-shot benchmark suite",
+   "papers": 8,
+   "mentions": 67,
+   "example_papers": [
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "frobe-2023-information-retrieval-experiment",
+    "frobe-2025-corpus-subsampling-estimating",
+    "gienapp-2025-learning-effective-representations",
+    "schlatt-2025-tite-token-independent"
+   ]
+  },
+  {
+   "name": "ClueWeb22",
+   "aliases": [
+    "ClueWeb ?22"
+   ],
+   "kind": "web crawl",
+   "papers": 8,
+   "mentions": 18,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "bevendorff-2024-google-getting-worse",
+    "frobe-2023-information-retrieval-experiment",
+    "frobe-2025-corpus-subsampling-estimating",
+    "hendriksen-2024-open-web-index"
+   ]
+  },
+  {
+   "name": "TREC CAsT",
+   "aliases": [
+    "\\bCAsT\\b"
+   ],
+   "kind": "conversational search",
+   "papers": 8,
+   "mentions": 56,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "faggioli-2023-perspectives-large-language",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2022-power-anchor-text",
+    "gienapp-2022-sparse-pairwise-re"
+   ]
+  },
+  {
+   "name": "args.me",
+   "aliases": [
+    "args\\.me"
+   ],
+   "kind": "argument corpus",
+   "papers": 8,
+   "mentions": 70,
+   "example_papers": [
+    "ajjour-2019-data-acquisition-argument",
+    "carnot-2023-stance-detection-image",
+    "gienapp-2021-quality-aware-argument",
+    "kiesel-2020-investigating-expectations-voice",
+    "kiesel-2021-image-retrieval-arguments"
+   ]
+  },
+  {
+   "name": "TREC-COVID",
+   "aliases": [
+    "TREC[- ]?COVID"
+   ],
+   "kind": "biomedical ranking",
+   "papers": 7,
+   "mentions": 22,
+   "example_papers": [
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "frobe-2023-information-retrieval-experiment",
+    "frobe-2025-corpus-subsampling-estimating",
+    "schlatt-2025-tite-token-independent",
+    "schlatt-2026-comparing-token-pruning"
+   ]
+  },
+  {
+   "name": "Common Crawl",
+   "aliases": [
+    "Common ?Crawl"
+   ],
+   "kind": "web crawl",
+   "papers": 6,
+   "mentions": 25,
+   "example_papers": [
+    "alshomary-2019-wikipedia-text-reuse",
+    "bevendorff-2023-empirical-comparison-web",
+    "deckers-2023-infinite-index-information",
+    "frobe-2022-power-anchor-text",
+    "heineking-2025-ranking-generated-answers"
+   ]
+  },
+  {
+   "name": "Quora",
+   "aliases": [
+    "\\bQuora\\b"
+   ],
+   "kind": "duplicate question retrieval",
+   "papers": 6,
+   "mentions": 9,
+   "example_papers": [
+    "bondarenko-2020-comparative-web-search",
+    "bondarenko-2022-towards-understanding-answering",
+    "gohsen-2024-task-oriented-paraphrase",
+    "kolyada-2025-test-collection-dataset",
+    "schlatt-2026-comparing-token-pruning"
+   ]
+  },
+  {
+   "name": "IBM ArgQ",
+   "aliases": [
+    "IBM[- ]?(?:ArgQ|Rank|Debater)"
+   ],
+   "kind": "argument quality",
+   "papers": 5,
+   "mentions": 15,
+   "example_papers": [
+    "ajjour-2019-data-acquisition-argument",
+    "bondarenko-2022-towards-understanding-answering",
+    "kiesel-2022-identifying-human-values",
+    "reimer-2022-grimjack-touche-2022",
+    "syed-2020-news-editorials-towards"
+   ]
+  },
+  {
+   "name": "MS MARCO Document",
+   "aliases": [
+    "MS[ -]?MARCO(?: v1)? [Dd]oc(?:ument)?s?"
+   ],
+   "kind": "ad hoc document ranking",
+   "papers": 5,
+   "mentions": 18,
+   "example_papers": [
+    "frobe-2022-how-train-test",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2022-power-anchor-text",
+    "schlatt-2024-investigating-effects-sparse",
+    "schlatt-2026-lexical-bindings-important"
+   ]
+  },
+  {
+   "name": "ORCAS",
+   "aliases": [
+    "\\bORCAS\\b"
+   ],
+   "kind": "click log",
+   "papers": 5,
+   "mentions": 65,
+   "example_papers": [
+    "frobe-2022-how-train-test",
+    "frobe-2022-power-anchor-text",
+    "merker-2026-open-serp-mining",
+    "reimer-2023-archive-query-log",
+    "schmidt-2026-query-understanding-large"
+   ]
+  },
+  {
+   "name": "TREC RAG 2024",
+   "aliases": [
+    "TREC[- ]RAG|RAG ?24\\b|RAG Track"
+   ],
+   "kind": "retrieval-augmented generation",
+   "papers": 5,
+   "mentions": 20,
+   "example_papers": [
+    "frobe-2024-webis-trec-2024",
+    "frobe-2025-large-language-model",
+    "frobe-2026-evaluating-efficiency-effectiveness",
+    "merker-2025-axioms-retrieval-augmented",
+    "merker-2025-web-scale-retrieval"
+   ]
+  },
+  {
+   "name": "CNN/DailyMail",
+   "aliases": [
+    "CNN ?/ ?Daily ?Mail|CNN-DM"
+   ],
+   "kind": "summarization",
+   "papers": 4,
+   "mentions": 28,
+   "example_papers": [
+    "chen-2020-abstractive-snippet-generation",
+    "syed-2020-news-editorials-towards",
+    "syed-2023-indicative-summarization-long",
+    "ziegenbein-2024-objective-argument-summarization"
+   ]
+  },
+  {
+   "name": "Natural Questions",
+   "aliases": [
+    "Natural Questions|\\bNQ\\b"
+   ],
+   "kind": "question answering",
+   "papers": 4,
+   "mentions": 5,
+   "example_papers": [
+    "bondarenko-2022-towards-understanding-answering",
+    "gienapp-2025-learning-effective-representations",
+    "schlatt-2026-lexical-bindings-important",
+    "thakur-2024-systematic-evaluation-neural"
+   ]
+  },
+  {
+   "name": "TREC DL 2021",
+   "aliases": [
+    "(?:TREC[- ]?)?DL[- ]?(?:20)?21\\b|TREC 2021 Deep Learning"
+   ],
+   "kind": "ad hoc passage/document ranking",
+   "papers": 4,
+   "mentions": 28,
+   "example_papers": [
+    "faggioli-2023-perspectives-large-language",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2022-power-anchor-text",
+    "parry-2025-variations-relevance-judgments"
+   ]
+  },
+  {
+   "name": "ArguAna",
+   "aliases": [
+    "\\bArguAna\\b"
+   ],
+   "kind": "argument retrieval",
+   "papers": 3,
+   "mentions": 3,
+   "example_papers": [
+    "schlatt-2025-tite-token-independent",
+    "schlatt-2026-comparing-token-pruning",
+    "schlatt-2026-lexical-bindings-important"
+   ]
+  },
+  {
+   "name": "Climate-FEVER",
+   "aliases": [
+    "Climate-?FEVER"
+   ],
+   "kind": "fact checking",
+   "papers": 3,
+   "mentions": 3,
+   "example_papers": [
+    "schlatt-2025-tite-token-independent",
+    "schlatt-2026-comparing-token-pruning",
+    "schlatt-2026-lexical-bindings-important"
+   ]
+  },
+  {
+   "name": "GOV2",
+   "aliases": [
+    "\\bGOV2\\b"
+   ],
+   "kind": "ad hoc web ranking",
+   "papers": 3,
+   "mentions": 5,
+   "example_papers": [
+    "frobe-2023-information-retrieval-experiment",
+    "schlatt-2024-investigating-effects-sparse",
+    "schmidt-2026-query-understanding-large"
+   ]
+  },
+  {
+   "name": "Kialo",
+   "aliases": [
+    "\\bKialo\\b"
+   ],
+   "kind": "argument corpus",
+   "papers": 3,
+   "mentions": 5,
+   "example_papers": [
+    "kiesel-2020-investigating-expectations-voice",
+    "kiesel-2021-meant-said-understood",
+    "syed-2021-generating-informative-conclusions"
+   ]
+  },
+  {
+   "name": "MS MARCO v2",
+   "aliases": [
+    "MS[ -]?MARCO v2"
+   ],
+   "kind": "ad hoc passage/document ranking",
+   "papers": 3,
+   "mentions": 6,
+   "example_papers": [
+    "frobe-2024-webis-trec-2024",
+    "frobe-2025-corpus-subsampling-estimating",
+    "merker-2025-web-scale-retrieval"
+   ]
+  },
+  {
+   "name": "TREC iKAT",
+   "aliases": [
+    "\\biKAT\\b"
+   ],
+   "kind": "conversational search",
+   "papers": 3,
+   "mentions": 57,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "kiesel-2024-who-will-evaluate",
+    "mirzakhmedova-2026-do-simulated-users"
+   ]
+  },
+  {
+   "name": "Archive Query Log",
+   "aliases": [
+    "Archive Query Log|\\bAQL\\b"
+   ],
+   "kind": "query log",
+   "papers": 2,
+   "mentions": 162,
+   "example_papers": [
+    "merker-2026-open-serp-mining",
+    "reimer-2023-archive-query-log"
+   ]
+  },
+  {
+   "name": "BioASQ",
+   "aliases": [
+    "\\bBioASQ\\b"
+   ],
+   "kind": "biomedical question answering",
+   "papers": 2,
+   "mentions": 17,
+   "example_papers": [
+    "frobe-2024-webis-trec-2024",
+    "merker-2024-mibi-bioasq-2024"
+   ]
+  },
+  {
+   "name": "CLEF eHealth",
+   "aliases": [
+    "CLEF eHealth"
+   ],
+   "kind": "health search",
+   "papers": 2,
+   "mentions": 2,
+   "example_papers": [
+    "heineking-2025-ranking-generated-answers",
+    "merker-2025-web-scale-retrieval"
+   ]
+  },
+  {
+   "name": "Core18",
+   "aliases": [
+    "\\bCore ?(?:20)?18\\b"
+   ],
+   "kind": "ad hoc news ranking",
+   "papers": 2,
+   "mentions": 9,
+   "example_papers": [
+    "frobe-2022-how-train-test",
+    "frobe-2023-information-retrieval-experiment"
+   ]
+  },
+  {
+   "name": "FiQA",
+   "aliases": [
+    "\\bFiQA\\b"
+   ],
+   "kind": "financial question answering",
+   "papers": 2,
+   "mentions": 2,
+   "example_papers": [
+    "gienapp-2025-learning-effective-representations",
+    "schlatt-2025-tite-token-independent"
+   ]
+  },
+  {
+   "name": "NFCorpus",
+   "aliases": [
+    "\\bNFCorpus\\b"
+   ],
+   "kind": "biomedical ranking",
+   "papers": 2,
+   "mentions": 5,
+   "example_papers": [
+    "frobe-2023-information-retrieval-experiment",
+    "schlatt-2024-investigating-effects-sparse"
+   ]
+  },
+  {
+   "name": "SurveySum",
+   "aliases": [
+    "\\bSurveySum\\b"
+   ],
+   "kind": "multi-document summarization",
+   "papers": 2,
+   "mentions": 14,
+   "example_papers": [
+    "achkar-2025-ask-retrieve-summarize",
+    "achkar-2026-pipeline-bootstrap-evaluation"
+   ]
+  },
+  {
+   "name": "ANTIQUE",
+   "aliases": [
+    "\\bANTIQUE\\b"
+   ],
+   "kind": "non-factoid question answering",
+   "papers": 1,
+   "mentions": 27,
+   "example_papers": [
+    "hagen-2024-revisiting-query-variation"
+   ]
+  },
+  {
+   "name": "Core17",
+   "aliases": [
+    "\\bCore ?(?:20)?17\\b"
+   ],
+   "kind": "ad hoc news ranking",
+   "papers": 1,
+   "mentions": 9,
+   "example_papers": [
+    "frobe-2022-how-train-test"
+   ]
+  },
+  {
+   "name": "ELI5",
+   "aliases": [
+    "\\bELI5\\b"
+   ],
+   "kind": "long-form question answering",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "frobe-2022-how-train-test"
+   ]
+  },
+  {
+   "name": "HotpotQA",
+   "aliases": [
+    "\\bHotpotQA\\b"
+   ],
+   "kind": "question answering",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "bondarenko-2022-towards-understanding-answering"
+   ]
+  },
+  {
+   "name": "LongEval",
+   "aliases": [
+    "\\bLongEval\\b"
+   ],
+   "kind": "temporal web ranking",
+   "papers": 1,
+   "mentions": 7,
+   "example_papers": [
+    "alexander-2025-team-openwebsearch-longeval"
+   ]
+  },
+  {
+   "name": "MIRACL",
+   "aliases": [
+    "\\bMIRACL\\b"
+   ],
+   "kind": "multilingual ranking",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "frobe-2023-information-retrieval-experiment"
+   ]
+  },
+  {
+   "name": "SCIDOCS",
+   "aliases": [
+    "\\bSCIDOCS\\b|\\bSciDocs\\b"
+   ],
+   "kind": "citation prediction",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "schlatt-2026-lexical-bindings-important"
+   ]
+  },
+  {
+   "name": "SciFact",
+   "aliases": [
+    "\\bSciFact\\b"
+   ],
+   "kind": "fact checking",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "schlatt-2026-lexical-bindings-important"
+   ]
+  },
+  {
+   "name": "TREC Tip-of-the-Tongue",
+   "aliases": [
+    "Tip-of-the-Tongue|\\bToT\\b"
+   ],
+   "kind": "known-item search",
+   "papers": 1,
+   "mentions": 8,
+   "example_papers": [
+    "frobe-2024-webis-trec-2024"
+   ]
+  },
+  {
+   "name": "TriviaQA",
+   "aliases": [
+    "\\bTriviaQA\\b"
+   ],
+   "kind": "question answering",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "hagen-2022-clickbait-spoiling-question"
+   ]
+  },
+  {
+   "name": "Webis-ArgValues-22",
+   "aliases": [
+    "Webis-ArgValues-22"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "kiesel-2022-identifying-human-values"
+   ]
+  },
+  {
+   "name": "Webis-Clickbait-17",
+   "aliases": [
+    "Webis-Clickbait-17"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "hagen-2022-clickbait-spoiling-question"
+   ]
+  },
+  {
+   "name": "Webis-Clickbait-22",
+   "aliases": [
+    "Webis-Clickbait-22"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 3,
+   "example_papers": [
+    "hagen-2022-clickbait-spoiling-question"
+   ]
+  },
+  {
+   "name": "Webis-CompQuestions-22",
+   "aliases": [
+    "Webis-CompQuestions-22"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 3,
+   "example_papers": [
+    "bondarenko-2022-towards-understanding-answering"
+   ]
+  },
+  {
+   "name": "Webis-ConcluGen-21",
+   "aliases": [
+    "Webis-ConcluGen-21"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 5,
+   "example_papers": [
+    "syed-2021-generating-informative-conclusions"
+   ]
+  },
+  {
+   "name": "Webis-CrowdRAG-25",
+   "aliases": [
+    "Webis-CrowdRAG-25"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 15,
+   "example_papers": [
+    "merker-2025-axioms-retrieval-augmented"
+   ]
+  },
+  {
+   "name": "Webis-Exhibition-Questions-21",
+   "aliases": [
+    "Webis-Exhibition-Questions-21"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "kiesel-2024-simulating-follow-up"
+   ]
+  },
+  {
+   "name": "Webis-Nudged-Questions-23",
+   "aliases": [
+    "Webis-Nudged-Questions-23"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 9,
+   "example_papers": [
+    "kiesel-2024-simulating-follow-up"
+   ]
+  },
+  {
+   "name": "Webis-QInC-22",
+   "aliases": [
+    "Webis-QInC-22"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "schmidt-2026-query-understanding-large"
+   ]
+  },
+  {
+   "name": "Webis-QSeC-10",
+   "aliases": [
+    "Webis-QSeC-10"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "schmidt-2026-query-understanding-large"
+   ]
+  },
+  {
+   "name": "Webis-STEREO-21",
+   "aliases": [
+    "Webis-STEREO-21"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 6,
+   "example_papers": [
+    "gienapp-2023-large-dataset-scientific"
+   ]
+  },
+  {
+   "name": "Webis-TRC-12",
+   "aliases": [
+    "Webis-TRC-12"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "vakkari-2019-modeling-usefulness-search"
+   ]
+  },
+  {
+   "name": "Webis-WebSeg-20",
+   "aliases": [
+    "Webis-WebSeg-20"
+   ],
+   "kind": "Webis corpus",
+   "papers": 1,
+   "mentions": 6,
+   "example_papers": [
+    "kiesel-2021-empirical-comparison-web"
+   ]
+  }
+ ],
+ "measures": [
+  {
+   "name": "Precision",
+   "aliases": [
+    "\\b[Pp]recision\\b(?!\\s?@)"
+   ],
+   "kind": "classification / retrieval",
+   "papers": 48,
+   "mentions": 278,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "achkar-2025-ask-retrieve-summarize",
+    "achkar-2026-pipeline-bootstrap-evaluation",
+    "ajjour-2019-data-acquisition-argument",
+    "alshomary-2019-wikipedia-text-reuse"
+   ]
+  },
+  {
+   "name": "Recall",
+   "aliases": [
+    "\\b[Rr]ecall\\b(?!\\s?@)"
+   ],
+   "kind": "classification / retrieval",
+   "papers": 44,
+   "mentions": 329,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "achkar-2025-ask-retrieve-summarize",
+    "achkar-2026-pipeline-bootstrap-evaluation",
+    "ajjour-2019-data-acquisition-argument",
+    "alexander-2025-team-openwebsearch-longeval"
+   ]
+  },
+  {
+   "name": "Accuracy",
+   "aliases": [
+    "\\b[Aa]ccuracy\\b"
+   ],
+   "kind": "classification",
+   "papers": 39,
+   "mentions": 143,
+   "example_papers": [
+    "achkar-2025-ask-retrieve-summarize",
+    "alshomary-2020-target-inference-argument",
+    "alshomary-2021-argument-undermining-counter",
+    "bevendorff-2023-empirical-comparison-web",
+    "bevendorff-2024-google-getting-worse"
+   ]
+  },
+  {
+   "name": "F1",
+   "aliases": [
+    "\\bF1\\b|F1-score|F-score|\\bF-measure"
+   ],
+   "kind": "classification",
+   "papers": 30,
+   "mentions": 218,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "achkar-2025-ask-retrieve-summarize",
+    "alshomary-2020-target-inference-argument",
+    "alshomary-2022-moral-debater-study",
+    "baff-2024-improving-argument-effectiveness"
+   ]
+  },
+  {
+   "name": "nDCG@10",
+   "aliases": [
+    "nDCG@10"
+   ],
+   "kind": "cutoff measure",
+   "papers": 28,
+   "mentions": 288,
+   "example_papers": [
+    "alexander-2025-team-openwebsearch-longeval",
+    "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "carnot-2023-stance-detection-image",
+    "faggioli-2023-perspectives-large-language",
+    "frobe-2022-how-train-test"
+   ]
+  },
+  {
+   "name": "Kendall's tau",
+   "aliases": [
+    "Kendall(?:'s|’s)?(?: ?(?:τ|tau))?"
+   ],
+   "kind": "ranking correlation",
+   "papers": 21,
+   "mentions": 50,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "alshomary-2021-argument-undermining-counter",
+    "alshomary-2022-moral-debater-study",
+    "faggioli-2023-perspectives-large-language",
+    "fichtel-2025-investigating-co-constructive"
+   ]
+  },
+  {
+   "name": "nDCG",
+   "aliases": [
+    "\\bn?DCG\\b(?!\\s?@)|\\bnDCG\\b(?!\\s?@)"
+   ],
+   "kind": "graded ranking effectiveness",
+   "papers": 20,
+   "mentions": 146,
+   "example_papers": [
+    "alexander-2025-team-openwebsearch-longeval",
+    "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "deckers-2023-infinite-index-information",
+    "frobe-2022-how-train-test",
+    "frobe-2023-bootstrapped-ndcg-estimation"
+   ]
+  },
+  {
+   "name": "Spearman's rho",
+   "aliases": [
+    "Spearman(?:'s|’s)?(?: ?(?:ρ|rho))?"
+   ],
+   "kind": "correlation",
+   "papers": 13,
+   "mentions": 32,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "frobe-2025-large-language-model",
+    "gienapp-2025-viability-crowdsourcing-rag",
+    "gienapp-2026-humans-llms-measures"
+   ]
+  },
+  {
+   "name": "BERTScore",
+   "aliases": [
+    "\\bBERTScore\\b"
+   ],
+   "kind": "generation similarity",
+   "papers": 11,
+   "mentions": 57,
+   "example_papers": [
+    "achkar-2025-ask-retrieve-summarize",
+    "alshomary-2021-key-point-analysis",
+    "gienapp-2025-viability-crowdsourcing-rag",
+    "gienapp-2026-humans-llms-measures",
+    "gurcke-2021-assessing-sufficiency-arguments"
+   ]
+  },
+  {
+   "name": "Krippendorff's alpha",
+   "aliases": [
+    "Krippendorff(?:'s|’s)?(?: ?(?:α|alpha))?"
+   ],
+   "kind": "agreement",
+   "papers": 11,
+   "mentions": 22,
+   "example_papers": [
+    "alshomary-2021-argument-undermining-counter",
+    "gienapp-2025-viability-crowdsourcing-rag",
+    "gienapp-2026-humans-llms-measures",
+    "gienapp-2026-topic-specific-classifiers",
+    "gurcke-2021-assessing-sufficiency-arguments"
+   ]
+  },
+  {
+   "name": "Pearson's r",
+   "aliases": [
+    "\\bPearson(?:'s|’s)?(?: r)?\\b"
+   ],
+   "kind": "correlation",
+   "papers": 10,
+   "mentions": 16,
+   "example_papers": [
+    "bevendorff-2024-google-getting-worse",
+    "frobe-2022-power-anchor-text",
+    "gienapp-2022-sparse-pairwise-re",
+    "gienapp-2026-humans-llms-measures",
+    "kiesel-2019-clarifying-false-memories"
+   ]
+  },
+  {
+   "name": "ROUGE-1",
+   "aliases": [
+    "ROUGE-?1\\b|R-1\\b"
+   ],
+   "kind": "summary overlap",
+   "papers": 10,
+   "mentions": 18,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "achkar-2025-ask-retrieve-summarize",
+    "alshomary-2021-key-point-analysis",
+    "frobe-2024-webis-trec-2024",
+    "gohsen-2024-task-oriented-paraphrase"
+   ]
+  },
+  {
+   "name": "ROUGE-L",
+   "aliases": [
+    "ROUGE-?L(?:Sum)?\\b|R-L\\b"
+   ],
+   "kind": "summary overlap",
+   "papers": 10,
+   "mentions": 36,
+   "example_papers": [
+    "achkar-2025-ask-retrieve-summarize",
+    "alshomary-2021-key-point-analysis",
+    "bevendorff-2023-empirical-comparison-web",
+    "chen-2020-abstractive-snippet-generation",
+    "frobe-2024-webis-trec-2024"
+   ]
+  },
+  {
+   "name": "BLEU",
+   "aliases": [
+    "\\bBLEU(?:-\\d)?\\b"
+   ],
+   "kind": "generation overlap",
+   "papers": 9,
+   "mentions": 70,
+   "example_papers": [
+    "alshomary-2020-target-inference-argument",
+    "alshomary-2021-argument-undermining-counter",
+    "gienapp-2024-evaluating-generative-ad",
+    "gienapp-2025-viability-crowdsourcing-rag",
+    "gienapp-2026-humans-llms-measures"
+   ]
+  },
+  {
+   "name": "nDCG@5",
+   "aliases": [
+    "nDCG@5"
+   ],
+   "kind": "cutoff measure",
+   "papers": 8,
+   "mentions": 33,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "gienapp-2021-quality-aware-argument",
+    "gienapp-2026-topic-specific-classifiers",
+    "merker-2025-web-scale-retrieval"
+   ]
+  },
+  {
+   "name": "MAP",
+   "aliases": [
+    "\\bMAP\\b(?!\\s?@)"
+   ],
+   "kind": "binary ranking effectiveness",
+   "papers": 7,
+   "mentions": 30,
+   "example_papers": [
+    "faggioli-2023-perspectives-large-language",
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "gienapp-2026-topic-specific-classifiers",
+    "merker-2024-mibi-bioasq-2024",
+    "parry-2025-variations-relevance-judgments"
+   ]
+  },
+  {
+   "name": "MRR",
+   "aliases": [
+    "\\bMRR\\b(?!\\s?@)"
+   ],
+   "kind": "first relevant rank",
+   "papers": 7,
+   "mentions": 19,
+   "example_papers": [
+    "deckers-2023-infinite-index-information",
+    "frobe-2022-how-train-test",
+    "frobe-2022-power-anchor-text",
+    "frobe-2023-information-retrieval-experiment",
+    "kolyada-2025-test-collection-dataset"
+   ]
+  },
+  {
+   "name": "P@10",
+   "aliases": [
+    "P@10"
+   ],
+   "kind": "cutoff measure",
+   "papers": 7,
+   "mentions": 25,
+   "example_papers": [
+    "carnot-2023-stance-detection-image",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2025-how-child-friendly",
+    "frobe-2026-evaluating-efficiency-effectiveness",
+    "kiesel-2021-image-retrieval-arguments"
+   ]
+  },
+  {
+   "name": "ROUGE-2",
+   "aliases": [
+    "ROUGE-?2\\b|R-2\\b"
+   ],
+   "kind": "summary overlap",
+   "papers": 6,
+   "mentions": 15,
+   "example_papers": [
+    "achkar-2025-ask-retrieve-summarize",
+    "alshomary-2021-key-point-analysis",
+    "gurcke-2021-assessing-sufficiency-arguments",
+    "merker-2024-mibi-bioasq-2024",
+    "syed-2023-citance-contextualized-summarization"
+   ]
+  },
+  {
+   "name": "Fleiss' kappa",
+   "aliases": [
+    "Fleiss(?:'|’)?(?:s)? ?(?:κ|kappa)"
+   ],
+   "kind": "agreement",
+   "papers": 5,
+   "mentions": 8,
+   "example_papers": [
+    "alshomary-2020-target-inference-argument",
+    "bondarenko-2020-comparative-web-search",
+    "kiesel-2021-image-retrieval-arguments",
+    "kiesel-2024-simulating-follow-up",
+    "merker-2024-impact-web-search"
+   ]
+  },
+  {
+   "name": "METEOR",
+   "aliases": [
+    "\\bMETEOR\\b"
+   ],
+   "kind": "generation overlap",
+   "papers": 5,
+   "mentions": 28,
+   "example_papers": [
+    "alshomary-2020-target-inference-argument",
+    "alshomary-2021-argument-undermining-counter",
+    "gienapp-2024-evaluating-generative-ad",
+    "hagen-2022-clickbait-spoiling-question",
+    "syed-2023-citance-contextualized-summarization"
+   ]
+  },
+  {
+   "name": "Cohen's kappa",
+   "aliases": [
+    "Cohen(?:'s|’s)? ?(?:κ|kappa)"
+   ],
+   "kind": "agreement",
+   "papers": 4,
+   "mentions": 5,
+   "example_papers": [
+    "alshomary-2022-moral-debater-study",
+    "baff-2024-improving-argument-effectiveness",
+    "bevendorff-2024-google-getting-worse",
+    "frobe-2022-how-train-test"
+   ]
+  },
+  {
+   "name": "Recall@1000",
+   "aliases": [
+    "Recall@1000"
+   ],
+   "kind": "cutoff measure",
+   "papers": 4,
+   "mentions": 15,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "frobe-2024-webis-trec-2024",
+    "gienapp-2025-learning-effective-representations",
+    "scells-2023-smooth-operators-effective"
+   ]
+  },
+  {
+   "name": "P@1",
+   "aliases": [
+    "P@1"
+   ],
+   "kind": "cutoff measure",
+   "papers": 3,
+   "mentions": 29,
+   "example_papers": [
+    "alshomary-2021-argument-undermining-counter",
+    "frobe-2022-how-train-test",
+    "hagen-2022-clickbait-spoiling-question"
+   ]
+  },
+  {
+   "name": "Recall@100",
+   "aliases": [
+    "Recall@100"
+   ],
+   "kind": "cutoff measure",
+   "papers": 3,
+   "mentions": 3,
+   "example_papers": [
+    "frobe-2024-webis-trec-2024",
+    "parry-2025-variations-relevance-judgments",
+    "scells-2023-smooth-operators-effective"
+   ]
+  },
+  {
+   "name": "RBO",
+   "aliases": [
+    "\\bRBO\\b|rank-biased overlap"
+   ],
+   "kind": "ranking similarity",
+   "papers": 2,
+   "mentions": 5,
+   "example_papers": [
+    "frobe-2025-corpus-subsampling-estimating",
+    "parry-2025-variations-relevance-judgments"
+   ]
+  },
+  {
+   "name": "Recall@5",
+   "aliases": [
+    "Recall@5"
+   ],
+   "kind": "cutoff measure",
+   "papers": 2,
+   "mentions": 5,
+   "example_papers": [
+    "kolyada-2025-test-collection-dataset",
+    "wang-2023-generating-natural-language"
+   ]
+  },
+  {
+   "name": "AUC",
+   "aliases": [
+    "\\bAUC\\b|ROC-AUC|AUROC"
+   ],
+   "kind": "classification",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "bevendorff-2025-two-paradigms-llm"
+   ]
+  },
+  {
+   "name": "Hits@100",
+   "aliases": [
+    "Hits@100"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 11,
+   "example_papers": [
+    "gienapp-2025-learning-effective-representations"
+   ]
+  },
+  {
+   "name": "MRR@10",
+   "aliases": [
+    "MRR@10"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "parry-2025-variations-relevance-judgments"
+   ]
+  },
+  {
+   "name": "P@20",
+   "aliases": [
+    "P@20"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025"
+   ]
+  },
+  {
+   "name": "P@3",
+   "aliases": [
+    "P@3"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "frobe-2025-how-child-friendly"
+   ]
+  },
+  {
+   "name": "RR@10",
+   "aliases": [
+    "RR@10"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "gienapp-2026-topic-specific-classifiers"
+   ]
+  },
+  {
+   "name": "Recall@1",
+   "aliases": [
+    "Recall@1"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "wang-2023-generating-natural-language"
+   ]
+  },
+  {
+   "name": "Recall@10",
+   "aliases": [
+    "Recall@10"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 7,
+   "example_papers": [
+    "frobe-2022-power-anchor-text"
+   ]
+  },
+  {
+   "name": "Recall@20",
+   "aliases": [
+    "Recall@20"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025"
+   ]
+  },
+  {
+   "name": "Recall@3",
+   "aliases": [
+    "Recall@3"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 5,
+   "example_papers": [
+    "frobe-2022-power-anchor-text"
+   ]
+  },
+  {
+   "name": "Recall@75",
+   "aliases": [
+    "Recall@75"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "frobe-2023-bootstrapped-ndcg-estimation"
+   ]
+  },
+  {
+   "name": "Recall@90",
+   "aliases": [
+    "Recall@90"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "frobe-2023-bootstrapped-ndcg-estimation"
+   ]
+  },
+  {
+   "name": "Recall@95",
+   "aliases": [
+    "Recall@95"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 3,
+   "example_papers": [
+    "frobe-2023-bootstrapped-ndcg-estimation"
+   ]
+  },
+  {
+   "name": "bpref",
+   "aliases": [
+    "\\bbpref\\b"
+   ],
+   "kind": "incomplete judgments",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "frobe-2023-bootstrapped-ndcg-estimation"
+   ]
+  },
+  {
+   "name": "nDCG@100",
+   "aliases": [
+    "nDCG@100"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "scells-2023-smooth-operators-effective"
+   ]
+  },
+  {
+   "name": "nDCG@1000",
+   "aliases": [
+    "nDCG@1000"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "scells-2023-smooth-operators-effective"
+   ]
+  },
+  {
+   "name": "nDCG@2",
+   "aliases": [
+    "nDCG@2"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "frobe-2023-bootstrapped-ndcg-estimation"
+   ]
+  },
+  {
+   "name": "nDCG@20",
+   "aliases": [
+    "nDCG@20"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "frobe-2022-power-anchor-text"
+   ]
+  },
+  {
+   "name": "nDCG@50",
+   "aliases": [
+    "nDCG@50"
+   ],
+   "kind": "cutoff measure",
+   "papers": 1,
+   "mentions": 5,
+   "example_papers": [
+    "gienapp-2026-topic-specific-classifiers"
+   ]
+  }
+ ],
+ "baselines": [
+  {
+   "name": "BM25",
+   "aliases": [
+    "\\bBM25\\b"
+   ],
+   "kind": "lexical",
+   "papers": 41,
+   "mentions": 396,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "alexander-2025-team-openwebsearch-longeval",
+    "bevendorff-2024-google-getting-worse",
+    "bondarenko-2020-comparative-web-search",
+    "bondarenko-2022-axiomatic-retrieval-experimentation"
+   ]
+  },
+  {
+   "name": "GPT-3.5 / ChatGPT",
+   "aliases": [
+    "\\bChatGPT\\b|GPT-3\\.5"
+   ],
+   "kind": "LLM",
+   "papers": 22,
+   "mentions": 207,
+   "example_papers": [
+    "alexander-2025-team-openwebsearch-longeval",
+    "baff-2024-improving-argument-effectiveness",
+    "bevendorff-2025-two-paradigms-llm",
+    "deckers-2023-infinite-index-information",
+    "faggioli-2023-perspectives-large-language"
+   ]
+  },
+  {
+   "name": "GPT-4",
+   "aliases": [
+    "\\bGPT-4(?:o|\\.1)?\\b"
+   ],
+   "kind": "LLM",
+   "papers": 20,
+   "mentions": 185,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "achkar-2025-ask-retrieve-summarize",
+    "bevendorff-2025-two-paradigms-llm",
+    "fichtel-2025-investigating-co-constructive",
+    "frobe-2024-webis-trec-2024"
+   ]
+  },
+  {
+   "name": "Llama",
+   "aliases": [
+    "\\bL[Ll]a[Mm][Aa](?:[- ]?[23](?:\\.\\d)?)?\\b"
+   ],
+   "kind": "LLM",
+   "papers": 18,
+   "mentions": 264,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "baff-2024-improving-argument-effectiveness",
+    "bevendorff-2025-two-paradigms-llm",
+    "fichtel-2025-investigating-co-constructive",
+    "frobe-2024-webis-trec-2024"
+   ]
+  },
+  {
+   "name": "monoT5",
+   "aliases": [
+    "\\bmonoT5\\b"
+   ],
+   "kind": "cross-encoder",
+   "papers": 17,
+   "mentions": 165,
+   "example_papers": [
+    "achkar-2025-ask-retrieve-summarize",
+    "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "frobe-2022-how-train-test",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2023-information-retrieval-experiment"
+   ]
+  },
+  {
+   "name": "ColBERT",
+   "aliases": [
+    "\\bColBERT\\b(?!v2)"
+   ],
+   "kind": "late interaction",
+   "papers": 15,
+   "mentions": 92,
+   "example_papers": [
+    "achkar-2025-ask-retrieve-summarize",
+    "alexander-2025-team-openwebsearch-longeval",
+    "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "frobe-2023-information-retrieval-experiment"
+   ]
+  },
+  {
+   "name": "TF-IDF",
+   "aliases": [
+    "\\bTF-?IDF\\b|\\btf-?idf\\b"
+   ],
+   "kind": "lexical",
+   "papers": 12,
+   "mentions": 26,
+   "example_papers": [
+    "bevendorff-2025-two-paradigms-llm",
+    "bondarenko-2022-towards-understanding-answering",
+    "chen-2020-abstractive-snippet-generation",
+    "chen-2021-controlled-neural-sentence",
+    "frobe-2022-how-train-test"
+   ]
+  },
+  {
+   "name": "ANCE",
+   "aliases": [
+    "\\bANCE\\b"
+   ],
+   "kind": "dense bi-encoder",
+   "papers": 8,
+   "mentions": 17,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "alexander-2025-team-openwebsearch-longeval",
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "frobe-2023-information-retrieval-experiment",
+    "frobe-2024-webis-trec-2024"
+   ]
+  },
+  {
+   "name": "Query likelihood",
+   "aliases": [
+    "\\bQL\\b|[Qq]uery [Ll]ikelihood|Dirichlet ?LM"
+   ],
+   "kind": "lexical",
+   "papers": 8,
+   "mentions": 26,
+   "example_papers": [
+    "alexander-2025-team-openwebsearch-longeval",
+    "frobe-2022-power-anchor-text",
+    "frobe-2025-corpus-subsampling-estimating",
+    "gienapp-2021-quality-aware-argument",
+    "hagen-2022-clickbait-spoiling-question"
+   ]
+  },
+  {
+   "name": "SPLADE",
+   "aliases": [
+    "\\bSPLADE(?:\\+\\+|v2|v3)?\\b"
+   ],
+   "kind": "learned sparse",
+   "papers": 8,
+   "mentions": 126,
+   "example_papers": [
+    "abbasiantaeb-2026-trec-ikat-2025",
+    "frobe-2026-evaluating-efficiency-effectiveness",
+    "gienapp-2025-learning-effective-representations",
+    "parry-2025-variations-relevance-judgments",
+    "schlatt-2025-rank-distillm-closing"
+   ]
+  },
+  {
+   "name": "TAS-B",
+   "aliases": [
+    "\\bTAS-?B\\b"
+   ],
+   "kind": "dense bi-encoder",
+   "papers": 8,
+   "mentions": 87,
+   "example_papers": [
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "frobe-2023-information-retrieval-experiment",
+    "frobe-2024-webis-trec-2024",
+    "frobe-2025-corpus-subsampling-estimating",
+    "gienapp-2025-learning-effective-representations"
+   ]
+  },
+  {
+   "name": "duoT5",
+   "aliases": [
+    "\\bduoT5\\b"
+   ],
+   "kind": "pairwise cross-encoder",
+   "papers": 8,
+   "mentions": 66,
+   "example_papers": [
+    "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "frobe-2023-information-retrieval-experiment",
+    "frobe-2024-webis-trec-2024",
+    "frobe-2025-corpus-subsampling-estimating",
+    "gienapp-2022-sparse-pairwise-re"
+   ]
+  },
+  {
+   "name": "Mistral",
+   "aliases": [
+    "\\bMistral\\b"
+   ],
+   "kind": "LLM",
+   "papers": 7,
+   "mentions": 57,
+   "example_papers": [
+    "bevendorff-2025-two-paradigms-llm",
+    "frobe-2024-webis-trec-2024",
+    "hagen-2024-revisiting-query-variation",
+    "kolyada-2025-test-collection-dataset",
+    "mirzakhmedova-2026-do-simulated-users"
+   ]
+  },
+  {
+   "name": "ColBERTv2",
+   "aliases": [
+    "\\bColBERTv2\\b"
+   ],
+   "kind": "late interaction",
+   "papers": 6,
+   "mentions": 29,
+   "example_papers": [
+    "frobe-2025-corpus-subsampling-estimating",
+    "heineking-2025-ranking-generated-answers",
+    "schlatt-2025-rank-distillm-closing",
+    "schlatt-2025-set-encoder-permutation",
+    "schlatt-2025-tite-token-independent"
+   ]
+  },
+  {
+   "name": "monoBERT",
+   "aliases": [
+    "\\bmonoBERT\\b"
+   ],
+   "kind": "cross-encoder",
+   "papers": 6,
+   "mentions": 26,
+   "example_papers": [
+    "frobe-2022-how-train-test",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2023-information-retrieval-experiment",
+    "gienapp-2022-sparse-pairwise-re",
+    "hagen-2024-revisiting-query-variation"
+   ]
+  },
+  {
+   "name": "BART",
+   "aliases": [
+    "\\bBART\\b"
+   ],
+   "kind": "seq2seq",
+   "papers": 5,
+   "mentions": 78,
+   "example_papers": [
+    "bondarenko-2022-towards-understanding-answering",
+    "gurcke-2021-assessing-sufficiency-arguments",
+    "stahl-2023-mind-gap-automated",
+    "syed-2021-generating-informative-conclusions",
+    "ziegenbein-2024-objective-argument-summarization"
+   ]
+  },
+  {
+   "name": "RankZephyr",
+   "aliases": [
+    "\\bRankZephyr\\b"
+   ],
+   "kind": "LLM listwise reranker",
+   "papers": 5,
+   "mentions": 50,
+   "example_papers": [
+    "alexander-2025-team-openwebsearch-longeval",
+    "frobe-2024-webis-trec-2024",
+    "parry-2025-variations-relevance-judgments",
+    "schlatt-2025-rank-distillm-closing",
+    "schlatt-2025-set-encoder-permutation"
+   ]
+  },
+  {
+   "name": "DPH",
+   "aliases": [
+    "\\bDPH\\b"
+   ],
+   "kind": "lexical",
+   "papers": 4,
+   "mentions": 5,
+   "example_papers": [
+    "frobe-2025-corpus-subsampling-estimating",
+    "heineking-2025-ranking-generated-answers",
+    "thakur-2024-systematic-evaluation-neural",
+    "volske-2021-towards-axiomatic-explanations"
+   ]
+  },
+  {
+   "name": "DPR",
+   "aliases": [
+    "\\bDPR\\b"
+   ],
+   "kind": "dense bi-encoder",
+   "papers": 4,
+   "mentions": 10,
+   "example_papers": [
+    "frobe-2023-bootstrapped-ndcg-estimation",
+    "frobe-2023-information-retrieval-experiment",
+    "gienapp-2025-learning-effective-representations",
+    "kolyada-2025-test-collection-dataset"
+   ]
+  },
+  {
+   "name": "RM3",
+   "aliases": [
+    "\\bRM3\\b"
+   ],
+   "kind": "query expansion",
+   "papers": 4,
+   "mentions": 8,
+   "example_papers": [
+    "alexander-2025-team-openwebsearch-longeval",
+    "deckers-2023-infinite-index-information",
+    "hagen-2022-clickbait-spoiling-question",
+    "parry-2025-variations-relevance-judgments"
+   ]
+  },
+  {
+   "name": "Mixtral",
+   "aliases": [
+    "\\bMixtral\\b"
+   ],
+   "kind": "LLM",
+   "papers": 3,
+   "mentions": 41,
+   "example_papers": [
+    "baff-2024-improving-argument-effectiveness",
+    "bevendorff-2025-two-paradigms-llm",
+    "merker-2024-mibi-bioasq-2024"
+   ]
+  },
+  {
+   "name": "PEGASUS",
+   "aliases": [
+    "\\bPEGASUS\\b|\\bPegasus\\b"
+   ],
+   "kind": "seq2seq",
+   "papers": 3,
+   "mentions": 3,
+   "example_papers": [
+    "achkar-2025-ask-retrieve-summarize",
+    "kiesel-2024-simulating-follow-up",
+    "syed-2021-generating-informative-conclusions"
+   ]
+  },
+  {
+   "name": "Qwen",
+   "aliases": [
+    "\\bQwen\\d?(?:\\.\\d)?\\b"
+   ],
+   "kind": "LLM",
+   "papers": 3,
+   "mentions": 21,
+   "example_papers": [
+    "bevendorff-2025-two-paradigms-llm",
+    "gienapp-2026-topic-specific-classifiers",
+    "merker-2025-axioms-retrieval-augmented"
+   ]
+  },
+  {
+   "name": "RankGPT",
+   "aliases": [
+    "\\bRankGPT\\b"
+   ],
+   "kind": "LLM listwise reranker",
+   "papers": 3,
+   "mentions": 44,
+   "example_papers": [
+    "parry-2025-variations-relevance-judgments",
+    "schlatt-2025-rank-distillm-closing",
+    "schlatt-2025-set-encoder-permutation"
+   ]
+  },
+  {
+   "name": "Contriever",
+   "aliases": [
+    "\\bContriever\\b"
+   ],
+   "kind": "dense bi-encoder",
+   "papers": 2,
+   "mentions": 15,
+   "example_papers": [
+    "gienapp-2025-learning-effective-representations",
+    "thakur-2024-systematic-evaluation-neural"
+   ]
+  },
+  {
+   "name": "LiT5",
+   "aliases": [
+    "\\bLiT5\\b"
+   ],
+   "kind": "listwise reranker",
+   "papers": 2,
+   "mentions": 12,
+   "example_papers": [
+    "alexander-2025-team-openwebsearch-longeval",
+    "schlatt-2025-set-encoder-permutation"
+   ]
+  },
+  {
+   "name": "Set-Encoder",
+   "aliases": [
+    "Set-Encoder"
+   ],
+   "kind": "listwise cross-encoder",
+   "papers": 2,
+   "mentions": 65,
+   "example_papers": [
+    "schlatt-2025-set-encoder-permutation",
+    "schlatt-2026-comparing-token-pruning"
+   ]
+  },
+  {
+   "name": "Flan-T5",
+   "aliases": [
+    "Flan-?T5"
+   ],
+   "kind": "LLM",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "frobe-2023-information-retrieval-experiment"
+   ]
+  },
+  {
+   "name": "TCT-ColBERT",
+   "aliases": [
+    "TCT-ColBERT"
+   ],
+   "kind": "dense bi-encoder",
+   "papers": 1,
+   "mentions": 2,
+   "example_papers": [
+    "frobe-2024-webis-trec-2024"
+   ]
+  },
+  {
+   "name": "docT5query",
+   "aliases": [
+    "doc(?:T5|2)query"
+   ],
+   "kind": "document expansion",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "schlatt-2026-lexical-bindings-important"
+   ]
+  }
+ ],
+ "encoders": [
+  {
+   "name": "BERT",
+   "aliases": [
+    "\\bBERT\\b"
+   ],
+   "kind": "encoder",
+   "papers": 46,
+   "mentions": 312,
+   "example_papers": [
+    "achkar-2025-ask-retrieve-summarize",
+    "alshomary-2021-argument-undermining-counter",
+    "alshomary-2021-key-point-analysis",
+    "alshomary-2022-moral-debater-study",
+    "bevendorff-2025-two-paradigms-llm"
+   ]
+  },
+  {
+   "name": "Sentence-BERT",
+   "aliases": [
+    "Sentence-?BERT|\\bSBERT\\b|sentence-transformers"
+   ],
+   "kind": "bi-encoder",
+   "papers": 18,
+   "mentions": 61,
+   "example_papers": [
+    "achkar-2025-ask-retrieve-summarize",
+    "alexander-2025-team-openwebsearch-longeval",
+    "alshomary-2021-key-point-analysis",
+    "bondarenko-2022-towards-understanding-answering",
+    "frobe-2022-how-train-test"
+   ]
+  },
+  {
+   "name": "T5",
+   "aliases": [
+    "\\bT5\\b"
+   ],
+   "kind": "encoder-decoder",
+   "papers": 13,
+   "mentions": 28,
+   "example_papers": [
+    "bevendorff-2025-two-paradigms-llm",
+    "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "chen-2021-controlled-neural-sentence",
+    "frobe-2022-how-train-test",
+    "frobe-2022-noise-reduction-automatically"
+   ]
+  },
+  {
+   "name": "MPNet",
+   "aliases": [
+    "\\bMPNet\\b|\\bmpnet\\b"
+   ],
+   "kind": "encoder",
+   "papers": 8,
+   "mentions": 42,
+   "example_papers": [
+    "frobe-2024-webis-trec-2024",
+    "gienapp-2025-learning-effective-representations",
+    "hagen-2022-clickbait-spoiling-question",
+    "heineking-2026-detecting-rag-advertisements",
+    "merker-2024-mibi-bioasq-2024"
+   ]
+  },
+  {
+   "name": "MiniLM",
+   "aliases": [
+    "\\bMiniLM\\b"
+   ],
+   "kind": "encoder",
+   "papers": 7,
+   "mentions": 34,
+   "example_papers": [
+    "frobe-2022-how-train-test",
+    "frobe-2025-corpus-subsampling-estimating",
+    "gienapp-2026-topic-specific-classifiers",
+    "heineking-2026-detecting-rag-advertisements",
+    "merker-2024-mibi-bioasq-2024"
+   ]
+  },
+  {
+   "name": "RoBERTa",
+   "aliases": [
+    "\\bRoBERTa\\b"
+   ],
+   "kind": "encoder",
+   "papers": 7,
+   "mentions": 112,
+   "example_papers": [
+    "alshomary-2021-key-point-analysis",
+    "bevendorff-2025-two-paradigms-llm",
+    "bondarenko-2022-towards-understanding-answering",
+    "gienapp-2025-learning-effective-representations",
+    "gurcke-2021-assessing-sufficiency-arguments"
+   ]
+  },
+  {
+   "name": "ELECTRA",
+   "aliases": [
+    "\\bELECTRA\\b"
+   ],
+   "kind": "encoder",
+   "papers": 5,
+   "mentions": 8,
+   "example_papers": [
+    "bondarenko-2022-towards-understanding-answering",
+    "hagen-2022-clickbait-spoiling-question",
+    "mirzakhmedova-2023-unveiling-power-argument",
+    "parry-2025-variations-relevance-judgments",
+    "schlatt-2025-set-encoder-permutation"
+   ]
+  },
+  {
+   "name": "DeBERTa",
+   "aliases": [
+    "\\bDeBERTa(?:-?v3)?\\b"
+   ],
+   "kind": "encoder",
+   "papers": 4,
+   "mentions": 38,
+   "example_papers": [
+    "hagen-2022-clickbait-spoiling-question",
+    "heineking-2026-detecting-rag-advertisements",
+    "stahl-2023-mind-gap-automated",
+    "ziegenbein-2023-modeling-appropriate-language"
+   ]
+  },
+  {
+   "name": "DistilBERT",
+   "aliases": [
+    "\\bDistilBERT\\b"
+   ],
+   "kind": "encoder",
+   "papers": 4,
+   "mentions": 26,
+   "example_papers": [
+    "frobe-2025-corpus-subsampling-estimating",
+    "scells-2023-smooth-operators-effective",
+    "schlatt-2025-tite-token-independent",
+    "syed-2020-news-editorials-towards"
+   ]
+  },
+  {
+   "name": "Longformer",
+   "aliases": [
+    "\\bLongformer\\b"
+   ],
+   "kind": "encoder",
+   "papers": 4,
+   "mentions": 39,
+   "example_papers": [
+    "baff-2024-improving-argument-effectiveness",
+    "bondarenko-2022-towards-understanding-answering",
+    "schlatt-2024-investigating-effects-sparse",
+    "stahl-2023-mind-gap-automated"
+   ]
+  },
+  {
+   "name": "BGE",
+   "aliases": [
+    "\\bBGE\\b|\\bbge\\b"
+   ],
+   "kind": "bi-encoder",
+   "papers": 3,
+   "mentions": 7,
+   "example_papers": [
+    "baff-2024-improving-argument-effectiveness",
+    "frobe-2026-evaluating-efficiency-effectiveness",
+    "thakur-2024-systematic-evaluation-neural"
+   ]
+  },
+  {
+   "name": "ModernBERT",
+   "aliases": [
+    "\\bModernBERT\\b"
+   ],
+   "kind": "encoder",
+   "papers": 2,
+   "mentions": 23,
+   "example_papers": [
+    "heineking-2026-detecting-rag-advertisements",
+    "schlatt-2025-tite-token-independent"
+   ]
+  },
+  {
+   "name": "E5",
+   "aliases": [
+    "\\bE5\\b"
+   ],
+   "kind": "bi-encoder",
+   "papers": 1,
+   "mentions": 29,
+   "example_papers": [
+    "hagen-2024-revisiting-query-variation"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "name": "Bonferroni correction",
+   "aliases": [
+    "Bonferroni"
+   ],
+   "kind": "multiple-comparison correction",
+   "papers": 26,
+   "mentions": 54,
+   "example_papers": [
+    "bevendorff-2025-two-paradigms-llm",
+    "carnot-2023-stance-detection-image",
+    "frobe-2022-how-train-test",
+    "frobe-2022-noise-reduction-automatically",
+    "frobe-2022-power-anchor-text"
+   ]
+  },
+  {
+   "name": "t-test",
+   "aliases": [
+    "(?<!paired )\\b(?:Student'?s |Welch'?s )?t-?test\\b"
+   ],
+   "kind": "parametric",
+   "papers": 16,
+   "mentions": 27,
+   "example_papers": [
+    "alshomary-2020-target-inference-argument",
+    "alshomary-2021-argument-undermining-counter",
+    "alshomary-2022-moral-debater-study",
+    "carnot-2023-stance-detection-image",
+    "chen-2020-abstractive-snippet-generation"
+   ]
+  },
+  {
+   "name": "Wilcoxon signed-rank test",
+   "aliases": [
+    "Wilcoxon"
+   ],
+   "kind": "non-parametric",
+   "papers": 7,
+   "mentions": 9,
+   "example_papers": [
+    "gienapp-2025-viability-crowdsourcing-rag",
+    "gurcke-2021-assessing-sufficiency-arguments",
+    "kiesel-2020-investigating-expectations-voice",
+    "kiesel-2022-identifying-human-values",
+    "mirzakhmedova-2026-do-simulated-users"
+   ]
+  },
+  {
+   "name": "paired t-test",
+   "aliases": [
+    "paired (?:two-sided |two-tailed )?(?:Student'?s )?t-?test"
+   ],
+   "kind": "parametric",
+   "papers": 6,
+   "mentions": 9,
+   "example_papers": [
+    "faggioli-2023-perspectives-large-language",
+    "parry-2025-variations-relevance-judgments",
+    "schlatt-2025-set-encoder-permutation",
+    "schlatt-2025-tite-token-independent",
+    "wang-2023-generating-natural-language"
+   ]
+  },
+  {
+   "name": "Holm correction",
+   "aliases": [
+    "\\bHolm\\b"
+   ],
+   "kind": "multiple-comparison correction",
+   "papers": 5,
+   "mentions": 15,
+   "example_papers": [
+    "mirzakhmedova-2026-do-simulated-users",
+    "schlatt-2025-rank-distillm-closing",
+    "schlatt-2025-set-encoder-permutation",
+    "schlatt-2025-tite-token-independent",
+    "schlatt-2026-comparing-token-pruning"
+   ]
+  },
+  {
+   "name": "TOST equivalence test",
+   "aliases": [
+    "\\bTOST\\b|equivalence test"
+   ],
+   "kind": "equivalence",
+   "papers": 3,
+   "mentions": 9,
+   "example_papers": [
+    "gienapp-2025-learning-effective-representations",
+    "schlatt-2024-investigating-effects-sparse",
+    "schlatt-2026-comparing-token-pruning"
+   ]
+  },
+  {
+   "name": "Benjamini-Hochberg correction",
+   "aliases": [
+    "Benjamini"
+   ],
+   "kind": "multiple-comparison correction",
+   "papers": 2,
+   "mentions": 3,
+   "example_papers": [
+    "gienapp-2025-viability-crowdsourcing-rag",
+    "heineking-2026-detecting-rag-advertisements"
+   ]
+  },
+  {
+   "name": "chi-squared test",
+   "aliases": [
+    "χ2|χ\\^?2 test|chi-?squared?"
+   ],
+   "kind": "nominal",
+   "papers": 2,
+   "mentions": 27,
+   "example_papers": [
+    "hagen-2022-clickbait-spoiling-question",
+    "merker-2024-impact-web-search"
+   ]
+  },
+  {
+   "name": "ANOVA",
+   "aliases": [
+    "\\bANOVA\\b"
+   ],
+   "kind": "parametric",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "vakkari-2019-modeling-usefulness-search"
+   ]
+  },
+  {
+   "name": "Fisher's exact test",
+   "aliases": [
+    "Fisher(?:'s|’s)? exact"
+   ],
+   "kind": "nominal",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "kiesel-2019-clarifying-false-memories"
+   ]
+  },
+  {
+   "name": "Mann-Whitney U test",
+   "aliases": [
+    "Mann-?Whitney"
+   ],
+   "kind": "non-parametric",
+   "papers": 1,
+   "mentions": 1,
+   "example_papers": [
+    "fichtel-2025-investigating-co-constructive"
+   ]
+  }
+ ]
+}

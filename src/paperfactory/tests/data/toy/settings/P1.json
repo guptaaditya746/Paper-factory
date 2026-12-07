@@ -1,0 +1,24 @@
+{
+ "format": "settings-1",
+ "paper": "P1",
+ "significance_test": "paired t-test",
+ "alpha": 0.05,
+ "correction": "Bonferroni",
+ "encoder": "T5-base",
+ "first_stage": "BM25",
+ "datasets": [
+  "DL19",
+  "CQW"
+ ],
+ "measures": [
+  "ndcg10"
+ ],
+ "depths": [
+  100
+ ],
+ "runs": 5,
+ "hardware": "one NVIDIA A100 GPU",
+ "ablations": [
+  "– stopping loss"
+ ]
+}

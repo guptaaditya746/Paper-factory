@@ -1,0 +1,751 @@
+{
+ "format": "catalogue-1",
+ "method": "Each real table caption (before the references) is sorted by the first matching rule in order C2 C7 C3 C6 C4 C1 C5 M2 M5 M6 M4 M3 M1; count = captions sorted into the entry; examples prefer papers of the entry's type.",
+ "C1": {
+  "name": "collection statistics",
+  "type": "collection",
+  "columns_pattern": [
+   "Statistic",
+   "Value"
+  ],
+  "row_kinds": [
+   "documents",
+   "queries / topics",
+   "judgments",
+   "judgment depth",
+   "mean judgments per query",
+   "optional: split rows (train / test)"
+  ],
+  "notes_pattern": "Counts after deduplication.",
+  "caption_patterns": [
+   {
+    "source": "abbasiantaeb-2026-trec-ikat-2025",
+    "page": 3,
+    "caption": "TREC iKAT collection statistics (2023-2025) for manually constructed conversational data."
+   },
+   {
+    "source": "ajjour-2019-data-acquisition-argument",
+    "page": 6,
+    "caption": "Statistics of the arguments in the args.me corpus, the arguments whose premise is pro and con towards the conclusion respectively, and the debates from each covered debate portal."
+   },
+   {
+    "source": "frobe-2022-power-anchor-text",
+    "page": 9,
+    "caption": "(a) Characteristics of the train/test leakage filtered term importance datasets for DeepCT: MS MARCO training data (MARCO), ORCAS data (ORCAS), and the combined anchor texts from the Common Crawls (Anchor)."
+   },
+   {
+    "source": "kolyada-2025-test-collection-dataset",
+    "page": 2,
+    "caption": "Statistics of the original Reddit r/datasets snapshot (left), and the subset suitable for our dataset retrieval benchmark (right)."
+   },
+   {
+    "source": "merker-2026-open-serp-mining",
+    "page": 10,
+    "caption": "Statistics of the AQL corpus as of October 2025."
+   },
+   {
+    "source": "alshomary-2019-wikipedia-text-reuse",
+    "page": 4,
+    "caption": "Overview of the input dataset characteristics (left), the source retrieval performance (middle), and the retrieved text reuse cases (right)."
+   },
+   {
+    "source": "bevendorff-2023-empirical-comparison-web",
+    "page": 3,
+    "caption": "Page counts of all datasets in total and split by extraction complexity quartile ranges (see Section 3.3)."
+   },
+   {
+    "source": "bevendorff-2024-google-getting-worse",
+    "page": 9,
+    "caption": "Number of websites per review content category for all search engine scrapes (top 20 websites for Startpage, Bing, DuckDuckGo, top 30 for ChatNoir)."
+   }
+  ],
+  "facts_needed": "collection facts: documents, queries, judgments, judgment_depth",
+  "count": 30,
+  "papers": 27
+ },
+ "C2": {
+  "name": "comparison with older collections",
+  "type": "collection",
+  "columns_pattern": [
+   "Collection",
+   "Year",
+   "Documents",
+   "Queries",
+   "Judgments",
+   "Task"
+  ],
+  "row_kinds": [
+   "older real collections (named, counts from vocab only)",
+   "the new collection (last row, bold)"
+  ],
+  "notes_pattern": "Counts as reported by the original papers.",
+  "caption_patterns": [
+   {
+    "source": "reimer-2023-archive-query-log",
+    "page": 2,
+    "caption": "Overview of large-scale query logs used in previous work."
+   },
+   {
+    "source": "achkar-2026-pipeline-bootstrap-evaluation",
+    "page": 3,
+    "caption": "Representative related work by domain and benchmark coverage."
+   },
+   {
+    "source": "merker-2025-axioms-retrieval-augmented",
+    "page": 3,
+    "caption": "Our eleven new RAG-oriented axioms with their intuitions; grouped by the targeted utility dimensions [31]: coherence, coverage, consistency, correctness, and clarity."
+   },
+   {
+    "source": "mirzakhmedova-2026-do-simulated-users",
+    "page": 7,
+    "caption": "Rankings of the conversational search systems based on EXAM++ coverage scores across different user simulators and runs."
+   },
+   {
+    "source": "syed-2023-citance-contextualized-summarization",
+    "page": 4,
+    "caption": "Comparison of our WEBIS-CONTEXT-SCISUMM-2023 corpus with existing corpora for summarizing scientific papers."
+   }
+  ],
+  "facts_needed": "collection facts for the new collection; older collections only by name and task (no real counts printed)",
+  "count": 6,
+  "papers": 5
+ },
+ "C3": {
+  "name": "assessor agreement",
+  "type": "collection",
+  "columns_pattern": [
+   "Assessor pair / Label set",
+   "Cohen's kappa",
+   "Krippendorff's alpha",
+   "optional: % agree"
+  ],
+  "row_kinds": [
+   "per assessor pair or per label granularity",
+   "overall row"
+  ],
+  "notes_pattern": "Agreement on the doubly judged subset.",
+  "caption_patterns": [
+   {
+    "source": "gienapp-2025-viability-crowdsourcing-rag",
+    "page": 7,
+    "caption": "Krippendorff’s 𝛼 agreement for pairwise RAG utility judgment."
+   },
+   {
+    "source": "syed-2021-generating-informative-conclusions",
+    "page": 8,
+    "caption": "Full agreement percentages of two annotators on 300 examples, grouped by the example type (posts, debates, comments)."
+   },
+   {
+    "source": "alshomary-2020-target-inference-argument",
+    "page": 8,
+    "caption": "Majority agreement for how adequate (fully, somewhat, not) are the conclusion targets of baseline b2, our approaches, and the ground truth."
+   },
+   {
+    "source": "alshomary-2021-argument-undermining-counter",
+    "page": 7,
+    "caption": "Premise attack generation: Percentage of cases where each given approach was seen as more relevant and more appropriate, respectively, according to majority vote and the full agreement in the manual evaluation"
+   },
+   {
+    "source": "baff-2024-improving-argument-effectiveness",
+    "page": 9,
+    "caption": "Inter-annotator agreement for conservatives and liberals: full agreement and average pairwise Cohen’s κ on the binary answers, where answers < 3 are seen as ineffective ≥ 3 as effective."
+   },
+   {
+    "source": "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "page": 7,
+    "caption": "Consistency (in percent) of some selected axioms’ positive preferences with the preferences in the top-10 results of the best submitted run based on neural networks (NN) or on neural networks and large language models (N..."
+   },
+   {
+    "source": "chen-2021-controlled-neural-sentence",
+    "page": 8,
+    "caption": "Manual evaluation: The topic consistency, coherence, framing, and average scores (avg) in intraand inter-frame generation for the model varations with highest coherence (SFN), framing (SA), and balanced"
+   },
+   {
+    "source": "faggioli-2023-perspectives-large-language",
+    "page": 6,
+    "caption": "Judgment agreement on TREC-8 between TREC assessors and the LLMs; 1000 topic–document pairs for GPT-3.5 and 100 for each grade (relevant, non-relevant) for YouChat."
+   }
+  ],
+  "facts_needed": "collection facts: agreement_kappa (per setting)",
+  "count": 24,
+  "papers": 18
+ },
+ "C4": {
+  "name": "label distribution",
+  "type": "collection",
+  "columns_pattern": [
+   "Label",
+   "Count",
+   "Share (%)"
+  ],
+  "row_kinds": [
+   "one row per label level (0, 1, 2, 3)",
+   "total"
+  ],
+  "notes_pattern": "Labels: 0 = not relevant ... 3 = perfectly relevant.",
+  "caption_patterns": [
+   {
+    "source": "ajjour-2019-data-acquisition-argument",
+    "page": 11,
+    "caption": "(a) Top ten queries found in the args.me query log, and (b) top ten conclusions of arguments in the args.me corpus, each with their absolute and relative frequencies."
+   },
+   {
+    "source": "kiesel-2022-identifying-human-values",
+    "page": 4,
+    "caption": "The 54 values of the taxonomy with sources and dataset frequency."
+   },
+   {
+    "source": "syed-2021-generating-informative-conclusions",
+    "page": 4,
+    "caption": "Different types of conclusions in 200 CMV samples, and their relative proportion."
+   },
+   {
+    "source": "alshomary-2022-moral-debater-study",
+    "page": 3,
+    "caption": "Distribution of the five moral foundations across the eight topics in the constructed Reddit dataset."
+   },
+   {
+    "source": "baff-2024-improving-argument-effectiveness",
+    "page": 5,
+    "caption": "Proportions of debates having at least one effective or ineffective vote, or majority votes, given the number of voters (1-3 or All) per debate."
+   },
+   {
+    "source": "bondarenko-2020-comparative-web-search",
+    "page": 3,
+    "caption": "Absolute and relative frequencies of the comparative question subclasses (percentages for subclasses are relative to the number of comparative questions)."
+   },
+   {
+    "source": "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "page": 4,
+    "caption": "Operators in ir_axioms that allow to combine, modify, and cache preferences of retrieval axioms."
+   },
+   {
+    "source": "chen-2021-controlled-neural-sentence",
+    "page": 8,
+    "caption": "Proportion of word overlaps between the reframed texts and the top-100 TF-IDF words of all four frames for each model variation and the GPT-2 baselines."
+   }
+  ],
+  "facts_needed": "collection facts: label_levels, label_share per label",
+  "count": 17,
+  "papers": 13
+ },
+ "C5": {
+  "name": "baseline runs on the new collection",
+  "type": "collection",
+  "columns_pattern": [
+   "Run / System",
+   "<measure>@<k>",
+   "optional: second measure",
+   "optional: judged@<k>"
+  ],
+  "row_kinds": [
+   "lexical baseline",
+   "neural baselines",
+   "optional: LLM run"
+  ],
+  "notes_pattern": "Runs evaluated on the new collection's judgments.",
+  "caption_patterns": [
+   {
+    "source": "alshomary-2022-moral-debater-study",
+    "page": 5,
+    "caption": "Moral foundation classification: Precision (Pre), recall (Rec), and F1-score (F1) of our approach and the baselines for each moral foundation as well as the macro averages."
+   },
+   {
+    "source": "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "page": 6,
+    "caption": "Absolute numbers of how often an axiom had no preference (A = 0) or returned a preference matching (A = ORIG) or not matching (A ≠ ORIG) the ranking preference of the pairs in the top-10 results of the runs submitted to..."
+   },
+   {
+    "source": "frobe-2024-webis-trec-2024",
+    "page": 4,
+    "caption": "Answer generation and retrieval effectiveness results of our runs submitted to the BioGen track, compared to the track’s best, mean, and worst results per measure."
+   },
+   {
+    "source": "frobe-2026-evaluating-efficiency-effectiveness",
+    "page": 11,
+    "caption": "The nDCG@10 and P@10 of eleven LSR models and two lexical BM25 baselines on all test collections with the energy in Joules for the embeddings."
+   },
+   {
+    "source": "wachsmuth-2020-intrinsic-quality-assessment",
+    "page": 4,
+    "caption": "Q1. Mean absolute error of each feature type, feature ablation, all features, and the mean baseline for all 15 quality dimensions, averaged over all 16 test sets. The best value in a column is bold. For all features, sig..."
+   }
+  ],
+  "facts_needed": "one result fact per (run, new dataset, measure)",
+  "count": 6,
+  "papers": 5
+ },
+ "C6": {
+  "name": "system-ranking correlation",
+  "type": "collection",
+  "columns_pattern": [
+   "Condition (e.g. judgment subset, assessor)",
+   "Kendall's tau",
+   "optional: Spearman"
+  ],
+  "row_kinds": [
+   "one row per alternative judgment set or depth"
+  ],
+  "notes_pattern": "Correlation of system rankings with the official ranking.",
+  "caption_patterns": [
+   {
+    "source": "abbasiantaeb-2026-trec-ikat-2025",
+    "page": 6,
+    "caption": "Correlation of system ranking using LLM and NIST assessment for interactive evaluation on rubric-level (RX) and conversation-level critera (CX) introduced in Section 3.8."
+   },
+   {
+    "source": "frobe-2025-corpus-subsampling-estimating",
+    "page": 10,
+    "caption": "Overview of the reliability of system rankings measured as τAP without post-judgments (τ), with condensed evaluation (τC), and with post judgments (τPJ) for comparing systems of a non-participating group with participati..."
+   },
+   {
+    "source": "gienapp-2025-viability-crowdsourcing-rag",
+    "page": 5,
+    "caption": "Mean and 95% CI of Jaccard coefficient and Spearmans’ 𝜌 correlation, for different pairings of citation sets."
+   },
+   {
+    "source": "frobe-2023-bootstrapped-ndcg-estimation",
+    "page": 11,
+    "caption": "Overview of the correlation between system rankings obtained via predicted nDCG@10 scores on incompletely judged runs to those runs with complete judgments."
+   },
+   {
+    "source": "gienapp-2026-humans-llms-measures",
+    "page": 3,
+    "caption": "Spearmans 𝜌 and Pearsons 𝑟 correlation coefficients between system scores inferred from reference-based evaluation measures under different ground truths sources."
+   },
+   {
+    "source": "gienapp-2026-topic-specific-classifiers",
+    "page": 8,
+    "caption": "Significance level for comparing system correlations between adapter judges and best-performing LLM-as-ajudge approach per archetype and prompt for NDCG@10 and NDCG@50; paired one-sided 𝑡-test, 𝑛 = 54."
+   },
+   {
+    "source": "heineking-2025-ranking-generated-answers",
+    "page": 6,
+    "caption": "Correlation between the expert ( ) and monoT5 ( )."
+   },
+   {
+    "source": "parry-2025-variations-relevance-judgments",
+    "page": 7,
+    "caption": "System ranking correlation over different annotator groups measuring Kendall’s𝜏, Spearmans’s 𝜌 and rank-biased overlap."
+   }
+  ],
+  "facts_needed": "result facts with measure Kendall's tau and a setting per condition",
+  "count": 16,
+  "papers": 11
+ },
+ "C7": {
+  "name": "example entry",
+  "type": "collection",
+  "columns_pattern": [
+   "Field",
+   "Content"
+  ],
+  "row_kinds": [
+   "query / topic text",
+   "description / narrative",
+   "judged document excerpt",
+   "label"
+  ],
+  "notes_pattern": "One topic from the collection.",
+  "caption_patterns": [
+   {
+    "source": "ajjour-2019-data-acquisition-argument",
+    "page": 5,
+    "caption": "Example from the args.me corpus (context and meta information omitted for brevity)."
+   },
+   {
+    "source": "frobe-2022-power-anchor-text",
+    "page": 6,
+    "caption": "Homogeneity of anchor text and content-based search results: (a) mean JensenShannon (JS) distance, (b) result excerpts for query with largest distance (a) Distributions of mean JS distance."
+   },
+   {
+    "source": "kiesel-2022-identifying-human-values",
+    "page": 6,
+    "caption": "Four example arguments (stance, conclusion, and premise) and their annotated values."
+   },
+   {
+    "source": "stahl-2023-mind-gap-automated",
+    "page": 8,
+    "caption": "Illustration of the output from our detection model (DeBERTa) and our reconstruction model (BARTaugmented): Application to each potential position in an example learner argument from the ICLEv3 (Granger"
+   },
+   {
+    "source": "syed-2021-generating-informative-conclusions",
+    "page": 6,
+    "caption": "Example argument-conclusion pair along with topic, targets, and aspects."
+   },
+   {
+    "source": "alshomary-2019-wikipedia-text-reuse",
+    "page": 6,
+    "caption": "Examples of the two types of text reuse within Wikipedia—structure reuse (top) and content reuse (bottom)—and corresponding ontological article relations (right)."
+   },
+   {
+    "source": "alshomary-2021-argument-undermining-counter",
+    "page": 1,
+    "caption": "An example argument (claim + premises) and a counter-argument in response to it, taken from Reddit changemyview."
+   },
+   {
+    "source": "alshomary-2021-key-point-analysis",
+    "page": 5,
+    "caption": "Examples of keypoints from our proposed approaches."
+   }
+  ],
+  "facts_needed": "invented example text only; no numbers except the label",
+  "count": 31,
+  "papers": 25
+ },
+ "M1": {
+  "name": "main results",
+  "type": "method",
+  "columns_pattern": [
+   "Model / Run",
+   "<measure>@<k> per <dataset> (one column each)"
+  ],
+  "row_kinds": [
+   "lexical baseline (e.g. BM25)",
+   "neural baselines",
+   "proposed <method> (best value bold)",
+   "optional: <method> variants below a rule"
+  ],
+  "notes_pattern": "Best value per column bold; daggers/asterisks mark significant differences to a named baseline (<test>, p < <alpha>).",
+  "caption_patterns": [
+   {
+    "source": "alshomary-2020-target-inference-argument",
+    "page": 7,
+    "caption": "Effectiveness of the evaluated target inference approaches in terms of BLEU, METEOR, and accuracy on the test sets of the iDebate dataset and the two essay datasets."
+   },
+   {
+    "source": "alshomary-2021-argument-undermining-counter",
+    "page": 5,
+    "caption": "Weak-premise ranking: Precision of ranking a weak premise highest (P@1) and accuracy for the top three (A@3) of all evaluated approaches."
+   },
+   {
+    "source": "alshomary-2021-key-point-analysis",
+    "page": 4,
+    "caption": "ROUGE scores on the test set for our two approaches to key point generation."
+   },
+   {
+    "source": "bondarenko-2020-comparative-web-search",
+    "page": 5,
+    "caption": "Classification results of a ten-fold cross-validation on the training set aiming for the maximal recall at a precision of 1.0 on the comparative class (decision threshold in brackets)."
+   },
+   {
+    "source": "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "page": 7,
+    "caption": "A pair from a ranking of the most effective run that participated in the TREC 2019 Deep Learning passage retrieval task."
+   },
+   {
+    "source": "bondarenko-2022-towards-understanding-answering",
+    "page": 4,
+    "caption": "Effectiveness of classifying questions as comparative or not."
+   },
+   {
+    "source": "chen-2020-abstractive-snippet-generation",
+    "page": 8,
+    "caption": "Evaluation results: (a) Snippet overlap with the ground truth."
+   },
+   {
+    "source": "chen-2021-controlled-neural-sentence",
+    "page": 6,
+    "caption": "The pilot study rankings by the two annotators (A1, A2) along with the average of their scores from the eight model variations, resulting from the three training strategies SF , SN , and SA."
+   }
+  ],
+  "facts_needed": "one result fact per (row model, dataset, measure); the settings sheet names the test, alpha and the baseline the marks refer to",
+  "count": 121,
+  "papers": 59
+ },
+ "M2": {
+  "name": "ablation",
+  "type": "method",
+  "columns_pattern": [
+   "Variant",
+   "<measure>@<k> (one or two datasets)",
+   "optional: delta to full model"
+  ],
+  "row_kinds": [
+   "<method> (full)",
+   "- <component> (one row per removed component)",
+   "optional: base model"
+  ],
+  "notes_pattern": "Rows remove one component each; delta relative to the full model.",
+  "caption_patterns": [
+   {
+    "source": "bondarenko-2022-towards-understanding-answering",
+    "page": 6,
+    "caption": "Effectiveness of classifying comparative questions as with or without aspects."
+   },
+   {
+    "source": "chen-2021-controlled-neural-sentence",
+    "page": 7,
+    "caption": "Rouge-1, Rouge-2, and Rouge-L F1-scores (a) with and (b) without considering named entities of all model variations (based on our strategies SF, SN, and SA) compared to the GPT-2 baselines."
+   },
+   {
+    "source": "frobe-2022-how-train-test",
+    "page": 10,
+    "caption": "Meanrankofthe(leaked)relevanttrainingdocuments(± standarddeviation) for models trained with and without leakage from MS MARCO / ORCAS (MSM leakage) or from the test data (test leakage)."
+   },
+   {
+    "source": "frobe-2026-evaluating-efficiency-effectiveness",
+    "page": 2,
+    "caption": "The datasets in the lsr_benchmark together with the embeddings that we release publicly for retrieval experiments without access to the corpus."
+   },
+   {
+    "source": "scells-2023-smooth-operators-effective",
+    "page": 6,
+    "caption": "Results of the ablation study, oracle, predictor, and neural methods."
+   },
+   {
+    "source": "schlatt-2024-investigating-effects-sparse",
+    "page": 12,
+    "caption": "Time and space efficiency of cross-encoder models, including our sparse cross-encoder without our kernel and independent query contextualization."
+   },
+   {
+    "source": "schlatt-2025-tite-token-independent",
+    "page": 8,
+    "caption": "Ablation results over model architecture and pretraining objectives."
+   },
+   {
+    "source": "ziegenbein-2024-objective-argument-summarization",
+    "page": 7,
+    "caption": "Evaluation of the snippet generation approaches without neutralization: (a) ROUGE-1 (R1), ROUGE-2 (R2), ROUGE-L (RL), and BERTScore (Sim.), computed between the source argument and the generated snippet, perplexity (PPL)..."
+   }
+  ],
+  "facts_needed": "one result fact per variant and dataset, with setting {variant}; variants listed in the settings sheet's ablations",
+  "count": 10,
+  "papers": 9
+ },
+ "M3": {
+  "name": "per-dataset results",
+  "type": "method",
+  "columns_pattern": [
+   "Dataset",
+   "<baseline>",
+   "<method>",
+   "optional: delta"
+  ],
+  "row_kinds": [
+   "one row per dataset (e.g. BEIR subsets)",
+   "mean row at the bottom"
+  ],
+  "notes_pattern": "Mean over all datasets in the last row.",
+  "caption_patterns": [
+   {
+    "source": "gienapp-2025-learning-effective-representations",
+    "page": 9,
+    "caption": "Individual zero-shot nDCG@10 across public BEIR datasets and average nDCG@10 scores in-domain (I.-D.) on MSMARCO and zero-shot (Z.-S.)."
+   },
+   {
+    "source": "schlatt-2025-tite-token-independent",
+    "page": 7,
+    "caption": "Effectiveness in nDCG@10 on TREC Deep Learning 2019 and 2020 and BEIR."
+   },
+   {
+    "source": "thakur-2024-systematic-evaluation-neural",
+    "page": 2,
+    "caption": "The motivation of our work: dense (left), multi-vector (top right), and sparse retrieval models (bottom right) are less effective than BM25 on the BEIR subset Touché 2020; nDCG@10 scores taken from the referenced publica..."
+   },
+   {
+    "source": "schlatt-2026-lexical-bindings-important",
+    "page": 10,
+    "caption": "Effectiveness (nDCG@10) of different SPLADE variants on the TREC Deep Learning and the BEIR data."
+   }
+  ],
+  "facts_needed": "one result fact per (model, dataset, measure); the mean row is computed by code",
+  "count": 5,
+  "papers": 4
+ },
+ "M4": {
+  "name": "setup",
+  "type": "method",
+  "columns_pattern": [
+   "Component / Model",
+   "Setting",
+   "Value"
+  ],
+  "row_kinds": [
+   "first stage",
+   "re-ranker / encoder",
+   "training (epochs, lr, batch)",
+   "depth <k>"
+  ],
+  "notes_pattern": "Settings shared by all runs unless stated.",
+  "caption_patterns": [
+   {
+    "source": "bondarenko-2020-comparative-web-search",
+    "page": 6,
+    "caption": "Extended set of comparative Yandex questions with merged subclasses (6,250 questions in total)."
+   },
+   {
+    "source": "bondarenko-2022-axiomatic-retrieval-experimentation",
+    "page": 2,
+    "caption": "Selected axioms from previous studies (intuition, pre(in gray) and filter conditions, concluded ranking preference)."
+   },
+   {
+    "source": "gienapp-2025-learning-effective-representations",
+    "page": 5,
+    "caption": "Overview of pre-trained models used for fine-tuning."
+   },
+   {
+    "source": "hagen-2022-clickbait-spoiling-question",
+    "page": 5,
+    "caption": "Effectiveness of spoiler type classification in the multi-class (first column) and one-vs-rest settings on 1000 test posts (training: 3200; validation: 800)."
+   },
+   {
+    "source": "scells-2023-smooth-operators-effective",
+    "page": 4,
+    "caption": "Equivalents to the Boolean operators as expressed in the smooth operator model."
+   },
+   {
+    "source": "syed-2023-indicative-summarization-long",
+    "page": 7,
+    "caption": "Results of an automatic evaluation of 19 LLMs (sorted alphabetically) for frame assignment, indicating the five best models in each setting."
+   },
+   {
+    "source": "wachsmuth-2020-intrinsic-quality-assessment",
+    "page": 5,
+    "caption": "Q3. Mean absolute error of each expert and the SVM with all features, for all quality dimensions on all test sets, based on majority scores. The best value for each dimension is bold. Gray expert values are worse than th..."
+   },
+   {
+    "source": "bevendorff-2023-empirical-comparison-web",
+    "page": 5,
+    "caption": "Overview of the employed extractors."
+   }
+  ],
+  "facts_needed": "values from the settings sheet only (encoder, first stage, depths, runs, hardware)",
+  "count": 38,
+  "papers": 24
+ },
+ "M5": {
+  "name": "efficiency",
+  "type": "method",
+  "columns_pattern": [
+   "Model",
+   "Latency (ms/query)",
+   "Index size (GB)",
+   "optional: <measure>@<k>"
+  ],
+  "row_kinds": [
+   "baselines",
+   "<method>",
+   "optional: <method> variants"
+  ],
+  "notes_pattern": "Measured on <hardware>; mean over all queries.",
+  "caption_patterns": [
+   {
+    "source": "frobe-2026-evaluating-efficiency-effectiveness",
+    "page": 9,
+    "caption": "The efficiency of six LSR and two lexical retrieval engines measured as wallclock runtime in milliseconds (50%, 90%, and 99% percentiles) and consumed energy in Joules (average and total) for indexing (runtime per 1000 d..."
+   },
+   {
+    "source": "gienapp-2025-learning-effective-representations",
+    "page": 7,
+    "caption": "Comparison of effectiveness per pre-trained model (M), target variant (T), in-batch negatives (IB), and total training time."
+   },
+   {
+    "source": "schlatt-2025-rank-distillm-closing",
+    "page": 7,
+    "caption": "Time in seconds and memory consumption in gigabytes for re-ranking 100 passages."
+   },
+   {
+    "source": "schlatt-2025-set-encoder-permutation",
+    "page": 12,
+    "caption": "Time (sec.) and memory footprint (GB) for re-ranking 100 passages."
+   },
+   {
+    "source": "schlatt-2026-comparing-token-pruning",
+    "page": 5,
+    "caption": "Effectiveness as nDCG@10 of ColBERT models using pruning approaches with index size reduction set to about 50% on the TREC Deep Learning 2019 and 2020 data (TREC-DL) and on the 14 publicly available BEIR datasets."
+   },
+   {
+    "source": "schmidt-2026-query-understanding-large",
+    "page": 12,
+    "caption": "LLM efficiency comparison for query intent prediction, segmentation, and interpretation tasks on Robust04."
+   },
+   {
+    "source": "merker-2025-web-scale-retrieval",
+    "page": 2,
+    "caption": "Datasets available via chatnoir-pyterrier, (compressed) dataset size, index size, and link to the ChatNoir UI."
+   },
+   {
+    "source": "mirzakhmedova-2026-do-simulated-users",
+    "page": 5,
+    "caption": "Memory modeling capabilities of the tested simulators; STM/LTM: short-/long-term memory."
+   }
+  ],
+  "facts_needed": "efficiency facts (latency, size) per model; hardware from the settings sheet",
+  "count": 11,
+  "papers": 8
+ },
+ "M6": {
+  "name": "datasets used",
+  "type": "method",
+  "columns_pattern": [
+   "Dataset",
+   "Documents",
+   "Queries",
+   "Judgments / query"
+  ],
+  "row_kinds": [
+   "one row per dataset in the settings sheet"
+  ],
+  "notes_pattern": "Counts for the test split.",
+  "caption_patterns": [],
+  "facts_needed": "collection facts (documents, queries, judgments) per dataset; same values in every paper",
+  "count": 0,
+  "papers": 0
+ },
+ "unclassified": {
+  "count": 68,
+  "examples": [
+   {
+    "source": "ajjour-2019-data-acquisition-argument",
+    "page": 8,
+    "caption": "Argument search tasks enabled by the args.me corpus along with their input and output."
+   },
+   {
+    "source": "bondarenko-2020-comparative-web-search",
+    "page": 7,
+    "caption": "The ten most frequently asked comparative questions in the Yandex log."
+   },
+   {
+    "source": "chen-2021-controlled-neural-sentence",
+    "page": 7,
+    "caption": "The top-10 words having the highest TF-IDF values for each of the four frame in F = {e, l, p, c}."
+   },
+   {
+    "source": "faggioli-2023-perspectives-large-language",
+    "page": 3,
+    "caption": "A spectrum of collaborative human – machine task organization to produce relevance judgments."
+   },
+   {
+    "source": "faggioli-2023-perspectives-large-language",
+    "page": 4,
+    "caption": "Abilities of different types of assessors to handle various types of judgments."
+   },
+   {
+    "source": "faggioli-2023-perspectives-large-language",
+    "page": 7,
+    "caption": "Confusion matrices comparing all official TREC question–passage judgments with GPT-3.5 judgments on TREC-DL 2021 question–passage pairs."
+   },
+   {
+    "source": "frobe-2022-noise-reduction-automatically",
+    "page": 9,
+    "caption": "Overview of our manual review of the relevance of positive documents for our datasets."
+   },
+   {
+    "source": "frobe-2022-power-anchor-text",
+    "page": 4,
+    "caption": "The Webis MS MARCO Anchor Text 2022 dataset at a glance."
+   },
+   {
+    "source": "frobe-2023-bootstrapped-ndcg-estimation",
+    "page": 9,
+    "caption": "The prevalence of each relevance label in the judgment pool and the unjudged documents, respectively."
+   },
+   {
+    "source": "frobe-2023-information-retrieval-experiment",
+    "page": 6,
+    "caption": "Overview of variables available for software in TIRA."
+   }
+  ]
+ }
+}

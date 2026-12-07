@@ -1,0 +1,60 @@
+{
+ "format": "table-1",
+ "id": "T3",
+ "paper": "P2",
+ "catalogue": "C1",
+ "caption": "Statistics of ClarQ-Web.",
+ "columns": [
+  {
+   "name": "Collection",
+   "align": "left"
+  },
+  {
+   "name": "Documents",
+   "align": "right"
+  },
+  {
+   "name": "Queries",
+   "align": "right"
+  },
+  {
+   "name": "Judgments",
+   "align": "right"
+  },
+  {
+   "name": "Pool depth",
+   "align": "right"
+  },
+  {
+   "name": "Cohen's κ",
+   "align": "right"
+  }
+ ],
+ "rows": [
+  [
+   {
+    "text": "ClarQ-Web"
+   },
+   {
+    "fact": "F1",
+    "field": "value"
+   },
+   {
+    "fact": "F2",
+    "field": "value"
+   },
+   {
+    "fact": "F3",
+    "field": "value"
+   },
+   {
+    "fact": "F4",
+    "field": "value"
+   },
+   {
+    "fact": "F5",
+    "field": "value"
+   }
+  ]
+ ]
+}

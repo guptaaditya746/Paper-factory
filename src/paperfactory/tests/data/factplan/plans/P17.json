@@ -1,0 +1,55 @@
+{
+ "format": "fact-plan-1",
+ "paper": "P17",
+ "type": "user_study",
+ "donor": "S-user_study-1",
+ "title": "Do Users Benefit? A User Study of Search Interfaces",
+ "authors": [
+  "Anouk Brandauer",
+  "Felix Thielke",
+  "Sanna Ebersold"
+ ],
+ "year": 2025,
+ "cites": [],
+ "questions": [
+  {
+   "id": "p02",
+   "split": "practice",
+   "type": "lookup"
+  }
+ ],
+ "facts": [
+  {
+   "id": "N4",
+   "kind": "count",
+   "role": "evidence",
+   "questions": [
+    "p02"
+   ],
+   "difficulty": "D2",
+   "aliases": [
+    "analysed participants"
+   ]
+  },
+  {
+   "id": "N5",
+   "kind": "count",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p02",
+   "differs_in": [
+    "field"
+   ]
+  },
+  {
+   "id": "N6",
+   "kind": "count",
+   "role": "distractor",
+   "questions": [],
+   "near_miss_of": "p02",
+   "differs_in": [
+    "field"
+   ]
+  }
+ ]
+}

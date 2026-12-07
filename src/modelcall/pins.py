@@ -13,3 +13,6 @@ SUB_ALIASES = tuple(s["alias"] for s in SUBAGENTS)  # sub-model-1, sub-model-2
 SUB_MODEL = {"name": SUBAGENTS[0]["name"], "revision": SUBAGENTS[0].get("revision")}
 ORCH_ALIAS = ORCHESTRATOR["alias"]  # orch-model: the one model of every extractor and both baselines
 ORCH_MODEL = {"name": ORCHESTRATOR["name"], "revision": ORCHESTRATOR.get("revision")}
+# The Claude gateway (thesis repo backend/evqa/claude_gateway.py: OpenAI-compatible, the Claude CLI behind it). The only
+# model of the paper writer (paperfactory.writer). It passes no temperature or seed on, so replies are cached.
+CLAUDE = {"alias": "claude-haiku-5-5", "name": "claude-haiku-5-5", "base_url": "http://127.0.0.1:4199/v1"}

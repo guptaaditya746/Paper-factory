@@ -4,8 +4,7 @@ from __future__ import annotations
 import json
 import random
 
-from paperfactory import forms, materials, packs, plan, style
-from paperfactory.tests.test_plan import _world
+from paperfactory import forms
 
 SENT = "We measured the response in every group and compared it with the control. The difference was small. "
 TOPIC_WORDS = ("zanzibar", "pemphigoid", "rituximab", "tocilizumab", "appendix")
@@ -75,42 +74,3 @@ def test_a_card_keeps_the_layout_and_none_of_the_donors_words(tmp_path) -> None:
     assert heads[0] == "Abstract" and "Introduction" in heads and "References" not in heads
     assert abs(sum(x.get("share", 0) for x in c["outline"]) - 1) < 0.02
     assert c["we_share"] > 0.3 and 5 < c["sentence_words"] < 15
-
-
-def test_donor_layouts_become_the_papers_templates(tmp_path, monkeypatch) -> None:
-    prof = forms.profile(_folder(tmp_path), tmp_path / "donors" / "manifest.jsonl")
-    monkeypatch.setattr(forms, "FORMS", tmp_path / "forms")
-    forms.write("medicine", prof)
-    f, g = packs.field("medicine"), packs.genre("synthesis")
-    donors = forms.load(f, g)
-    assert len(donors) == 20                                        # the genre's donor_types: reviews only
-    w = _world(f, g, 20)
-    cards = style.cards(list(w["papers"]), f, g, 1, donors)
-    assert len({c["donor"] for c in cards.values()}) == 20          # every donor once before any twice
-    layouts = set()
-    for pid, c in cards.items():
-        c["template_text"] = forms.template_text({"outline": c.pop("outline")}, w, f, pid, 1)
-        t = c["template_text"]
-        assert t.startswith("# {TITLE}\n\n## Abstract") and t.count("## Abstract") == 1
-        heads = [x for x in t.splitlines() if x.startswith("#")]
-        assert len(heads) == len(set(heads))
-        assert not any(wd in t.lower() for wd in TOPIC_WORDS)
-        layouts.add(tuple(heads[1:]))
-        assert 4 <= c["pages"] <= 8 and "words per sentence" in c["rhythm"]
-        # the content plan and the writer's notes work on a donor layout as on a template file
-        cp = plan.make(w, f, g, pid, packs.card_template(g, c), 1)
-        assert cp["sections"] == plan.leaves(t)
-        _, log = materials.materials_v3(w, f, g, pid, c, cp)
-        assert all(x["section"] in log for x in cp["placement"])
-        d = packs.render_paper_template(f, g, c, tmp_path / "t" / pid)
-        assert (d / "template.md").read_text(encoding="utf-8") == t
-        assert "words per sentence" in (d / "guidelines.md").read_text(encoding="utf-8")
-    assert len(layouts) >= 15                                       # the hand-written templates: 3 per field
-
-
-def test_without_form_cards_the_genre_templates_are_used(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(forms, "FORMS", tmp_path / "none")
-    f, g = packs.field("law"), packs.genre("argument")
-    assert forms.load(f, g) == []
-    cards = style.cards(["A", "B"], f, g, 1, [])
-    assert "donor" not in cards["A"] and packs.card_template(g, cards["A"]).startswith("# {TITLE}")

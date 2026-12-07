@@ -1,0 +1,73 @@
+{
+ "format": "table-1",
+ "id": "T1",
+ "paper": "P1",
+ "catalogue": "M1",
+ "caption": "Effectiveness of re-rankers on BM25 candidates (nDCG@10; mean ± standard deviation over 5 runs for DepthGate). † marks a significant improvement over monoT5 (paired t-test, Bonferroni-corrected).",
+ "columns": [
+  {
+   "name": "Method",
+   "align": "left"
+  },
+  {
+   "name": "TREC DL 2019",
+   "align": "right"
+  },
+  {
+   "name": "ClarQ-Web (test)",
+   "align": "right"
+  }
+ ],
+ "rows": [
+  [
+   {
+    "text": "BM25"
+   },
+   {
+    "fact": "R1",
+    "field": "value"
+   },
+   {
+    "fact": "R6",
+    "field": "value"
+   }
+  ],
+  [
+   {
+    "text": "monoT5"
+   },
+   {
+    "fact": "R2",
+    "field": "value"
+   },
+   {
+    "text": "–"
+   }
+  ],
+  [
+   {
+    "text": "DepthGate (ours)"
+   },
+   {
+    "fact": "R3",
+    "field": "value_sd",
+    "mark": "†"
+   },
+   {
+    "fact": "R4",
+    "field": "value_sd"
+   }
+  ]
+ ],
+ "notes": "Best value per column in bold.",
+ "bold": [
+  [
+   2,
+   1
+  ],
+  [
+   2,
+   2
+  ]
+ ]
+}
