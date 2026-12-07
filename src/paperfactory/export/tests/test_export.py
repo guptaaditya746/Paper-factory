@@ -101,7 +101,7 @@ def test_best_trend_list_conflict_and_ties() -> None:
     assert any("tie" in p for p in probs)
     w["facts"][3]["value"] = 0.700                                   # P2's BM25 now beats FlexRank: 1 gain, 1 loss
     _, probs = answer_for(_q("Q2", "effect", ["R1", "R2", "R3", "R4"], method="E1"), w)
-    assert any("verdicts tie" in p for p in probs)
+    assert any("directions tie" in p for p in probs)
     _, probs = answer_for(_q("Q5", "trend", ["R6", "R1", "R4"], by="depth"), w)
     assert any("differ in subject" in p for p in probs)
     w["facts"][2]["value"] = 0.600                                   # 0.672, 0.600, 0.701: not one way
@@ -112,10 +112,12 @@ def test_best_trend_list_conflict_and_ties() -> None:
 def test_effect_margin_and_lower_is_better() -> None:
     w = fixture.world()
     got, probs = answer_for(_q("Q2", "effect", ["R1", "R2", "R3", "R4"], method="E1", margin=0.17), w)
-    assert got["counts"] == {"improves": 1, "worsens": 0, "no_difference": 1} and any("tie" in p for p in probs)
+    # the margin only shapes the convenience verdict; both studies are higher, so the gold has no problem
+    assert got["counts"] == {"improves": 1, "worsens": 0, "no_difference": 1} and not probs
+    assert got["direction"] == "higher" and got["significant"] is None
     w["entities"]["E5"]["fields"]["higher_is_better"] = False
     got, _ = answer_for(_q("Q2", "effect", ["R1", "R2", "R3", "R4"], method="E1"), w)
-    assert got["verdict"] == "worsens"
+    assert got["verdict"] == "worsens" and got["direction"] == "higher"      # raw values, not "better"
 
 
 def test_cli_writes_the_export(tmp_path: Path, capsys) -> None:

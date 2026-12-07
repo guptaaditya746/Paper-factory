@@ -6,9 +6,11 @@ A question (questions input, see __init__) names its type, its fact ids and, whe
   lookup        facts: one result, collection or count fact         -> {value, unit, measure, dataset, about}
                 (a count: measure = its field, dataset = about = its `of`)
   effect        spec.method (entity id); facts: per study one fact of the method and one of its comparator, same
-                measure and dataset                                 -> {verdict, delta, counts, studies}
-                (+ a test fact among the facts: significant, test, p when stated; a test that is not significant makes
-                its study's verdict no_difference)
+                measure and dataset, and optionally a test fact between the two
+                    -> {direction, significant, delta, studies, verdict, counts} (+ test, p with one test)
+                per study {direction: higher|lower|equal (method vs comparator by the printed values), delta,
+                significant: true|false from its test fact, null without one, test?, p?}. The answer keeps both parts
+                (Aditya, 8 Dec): "slightly higher, not significant" is direction higher + significant false.
                 effect of a setting on one system: spec.by (setting name) and spec.base (its reference value); per
                 study two facts of spec.method whose settings differ only in `by`, one at `base`; delta = the other
                 minus the base one, same verdict rule                -> + differs_in: [by], studies[].setting
@@ -24,10 +26,13 @@ Rules (code, so a gold value never depends on a model):
   - a fact's subject is about["method"], else about["baseline"], else its one about value that is not the dataset;
     its dataset is fact["dataset"], else about["dataset"]. Ids are entity ids (names live in world.json).
   - direction of a measure: entity field `higher_is_better` (default true).
-  - effect, per study: delta = method - comparator; "no_difference" when |delta| <= spec.margin, or without a margin
-    <= the larger of the two spreads; else improves/worsens by the measure's direction. The question's verdict is the
-    most common study verdict (a tie is a problem: the question must be changed); delta is the plain mean of the
-    study deltas; counts = studies per verdict (the "study counts" the scorer checks).
+  - effect, per study: delta = method - comparator at the facts' precision; direction higher (delta > 0), lower
+    (< 0) or equal. The question's direction is the most common study direction (a tie is a problem: change the
+    question); significant is the studies' common value (studies that disagree are a problem); delta is the plain
+    mean of the study deltas. Convenience only (scoring uses direction and significant): verdict per study is
+    "no_difference" when |delta| <= spec.margin, or without a margin <= the larger of the two spreads, else
+    improves/worsens by the measure's direction; the question's verdict is the most common one; counts = studies
+    per verdict.
   - best: a tie for first place is a problem. trend: points sorted by the setting value; "up"/"down" when every step
     rises/falls by more than spec.margin (default 0), "flat" when no step moves more than it; anything else is a
     problem (the question is not a trend).
@@ -173,40 +178,47 @@ def effect(q: dict[str, Any], world: dict[str, Any], facts: dict[str, dict[str, 
             verdict = "no_difference"
         else:
             verdict = "improves" if (delta > 0) == up else "worsens"
+        direction = "higher" if delta > 0 else "lower" if delta < 0 else "equal"
         studies.append({"study": sid, "paper": paper_of(a, world), "method_fact": a["id"], "comparator_fact": b["id"],
-                        "comparator": subject_of(b), "delta": num(delta), "verdict": verdict, "_d": d,
-                        "_delta": delta})
+                        "comparator": subject_of(b), "delta": num(delta), "direction": direction,
+                        "significant": None, "verdict": verdict, "_d": d, "_delta": delta})
         if by:
             studies[-1]["setting"] = {by: [(b.get("setting") or {}).get(by), (a.get("setting") or {}).get(by)]}
     if not studies:
         if not any("study" in p for p in probs):
             probs.append(f"{q['id']}: no study to compare")
         return {}
-    for t in tests:      # a test between a study's two facts decides it: not significant -> no_difference
-        for s in studies:
-            if {s["method_fact"], s["comparator_fact"]} == set(t.get("between") or []) and not t.get("significant"):
-                s["verdict"] = "no_difference"
+    for t in tests:      # a test between a study's two facts gives that study's significance (and p)
+        hit = [s for s in studies if {s["method_fact"], s["comparator_fact"]} == set(t.get("between") or [])]
+        if not hit:
+            probs.append(f"{q['id']}: test {t['id']} is not between the two facts of one study")
+        for s in hit:
+            s["significant"] = bool(t.get("significant"))
+            s["test"] = t.get("test")
+            if t.get("p") is not None:
+                s["p"] = t["p"]
+    dirs = Counter(s["direction"] for s in studies).most_common()
+    if len(dirs) > 1 and dirs[0][1] == dirs[1][1]:
+        probs.append(f"{q['id']}: the study directions tie ({dict(dirs)}); change the question or its studies")
+    sig = {s["significant"] for s in studies}
+    if len(sig) > 1:
+        probs.append(f"{q['id']}: the studies disagree on significance ({sorted(map(str, sig))})")
     counts = Counter(s["verdict"] for s in studies)
     top = counts.most_common()
-    if len(top) > 1 and top[0][1] == top[1][1]:
-        probs.append(f"{q['id']}: the study verdicts tie ({dict(counts)}); change the question or its studies")
     d = max(s["_d"] for s in studies)
     mean = rounded(sum((s["_delta"] for s in studies), Decimal(0)) / len(studies), d)
     for s in studies:
         del s["_d"], s["_delta"]
-    out = {"verdict": top[0][0], "delta": num(mean),
+    out = {"direction": dirs[0][0], "significant": next(iter(sig)) if len(sig) == 1 else None,
+           "delta": num(mean), "verdict": top[0][0],
            "counts": {k: counts.get(k, 0) for k in ("improves", "worsens", "no_difference")},
            "studies": sorted(studies, key=lambda s: (s["paper"] or "", s["study"]))}
     if by:
         out["differs_in"] = [by]
-    if len(tests) > 1:
-        probs.append(f"{q['id']}: an effect question takes at most one test fact")
-    elif tests:
-        t = tests[0]
-        out["significant"] = bool(t.get("significant"))
-        out["test"] = t.get("test")
-        if t.get("p") is not None:
-            out["p"] = t["p"]
+    if len(tests) == 1:
+        out["test"] = tests[0].get("test")
+        if tests[0].get("p") is not None:
+            out["p"] = tests[0]["p"]
     return out
 
 

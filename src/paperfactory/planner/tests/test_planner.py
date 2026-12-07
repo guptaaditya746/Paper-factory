@@ -281,20 +281,25 @@ def test_listed_baseline_must_be_declared_a_baseline():
     assert any("declare it as a baseline" in e for e in check(PROPOSALS["Q1"], qq, KNOWN))
 
 
-def test_not_significant_test_means_no_difference():
+def test_effect_keeps_direction_and_significance_apart():
     from paperfactory.export.gold import answer_for as af
     w = {"entities": {}, "studies": {"S1": {"paper": "P1"}}, "facts": [
         {"id": "R1", "kind": "result", "study": "S1", "about": {"baseline": "x"}, "dataset": "d", "measure": "m",
          "value": 0.500, "spread": 0, "decimals": 3, "setting": {"tuning": "default"}},
         {"id": "R2", "kind": "result", "study": "S1", "about": {"baseline": "x"}, "dataset": "d", "measure": "m",
          "value": 0.505, "spread": 0, "decimals": 3, "setting": {"tuning": "tuned"}},
-        {"id": "H1", "kind": "test", "paper": "P1", "between": ["R2", "R1"], "test": "t", "significant": False}]}
+        {"id": "H1", "kind": "test", "paper": "P1", "between": ["R2", "R1"], "test": "t", "significant": False,
+         "p": 0.41}]}
     q = {"id": "e", "type": "effect", "facts": ["R1", "R2", "H1"],
          "spec": {"method": "x", "by": "tuning", "base": "default"}}
-    a, p = af(q, w)
-    assert not p and a["verdict"] == "no_difference" and a["significant"] is False
-    w["facts"][2]["significant"] = True
-    assert af(q, w)[0]["verdict"] == "improves"
+    a, p = af(q, w)                         # slightly higher, not significant: both parts kept
+    assert not p and a["direction"] == "higher" and a["significant"] is False and a["p"] == 0.41
+    assert a["studies"][0]["direction"] == "higher" and a["studies"][0]["significant"] is False
+    assert a["verdict"] == "improves"       # convenience field: the margin rule only, no test override
+    a, p = af(dict(q, facts=["R1", "R2"]), w)
+    assert not p and a["significant"] is None and "p" not in a
+    w["facts"][1]["value"] = 0.500
+    assert af(q, w)[0]["direction"] == "equal"
 
 
 def test_same_paper_same_result_is_one_fact(tmp_path):
