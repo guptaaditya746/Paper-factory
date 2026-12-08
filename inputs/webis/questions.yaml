@@ -1,131 +1,144 @@
-# 10 practice questions (draft). Questions only: no answers, no numbers. Aditya approves later.
+# 10 practice questions (draft v2, 7 Dec 2026). Questions only: no answers, no numbers. Aditya approves later.
+# v1 (all "score of method X on dataset Y") kept in questions_v1.yaml.
+# `entities` lists only what the question itself names, in keys that fit it.
+# `probes` names the hard part of evqa the question tests (Spec, Find, Extract, Link, or saying "not reported").
 - id: p01
   split: practice
   status: draft
   type: lookup
-  question: "In the ArgSift 2026 shared task, what rank did the best run of team Marlow Lab reach?"
+  question: "What rank did team Marlow Lab reach in the ArgSift 2026 shared task?"
   paper_type: notebook
   difficulty: D1
   answerable: true
   papers: one
   facts_needed: 1
-  traps: ["Marlow Lab's other submitted run has a lower rank", "the organiser baseline row is quoted with a rank-like position"]
-  entities: {methods: [], baselines: [OrganizerBM25], datasets: [ArgSift-2026], measures: [nDCG@10], settings: {team: Marlow Lab, phase: final}}
-  note: "Single run-rank lookup in a notebook paper, stated in one plain sentence."
+  traps: ["Marlow Lab's second run ranks lower", "the organiser baseline also has a place in the ranking"]
+  entities: {team: Marlow Lab, task: ArgSift-2026}
+  probes: "Find + Extract: the paper names its runs by a short prefix (e.g. mrlw-1), not always by the team name"
+  note: "Campaign rank of a team, stated in one sentence."
 - id: p02
   split: practice
   status: draft
   type: lookup
-  question: "How many participants were kept for analysis in the Tessera search-interface user study?"
+  question: "What mean SUS score did novice participants give the Tessera search interface?"
   paper_type: user_study
   difficulty: D2
   answerable: true
   papers: one
   facts_needed: 1
-  traps: ["the number recruited is larger and is stated in the text", "the number excluded appears next to it"]
-  entities: {methods: [Tessera], baselines: [PlainList], datasets: [], measures: [task success rate], settings: {design: between}}
-  note: "Design fact (kept = recruited - excluded); the kept number sits only in a table."
+  traps: ["the expert participants' SUS score for Tessera", "the SUS score over all participants"]
+  entities: {condition: Tessera, group: novice participants, measure: SUS}
+  probes: "Spec + Extract: pick the right participant group, not the overall value"
+  note: "Group slice inside a user study; the value sits only in a table split by group."
 - id: p03
   split: practice
   status: draft
   type: effect
-  question: "In the comparison of existing systems, does tuning change the nDCG@10 of LanternDense on FenwickNews: improves, worsens or no_difference?"
+  question: "Does tuning change LanternDense's nDCG@10 on FenwickNews, and is the change significant?"
   paper_type: comparison
   difficulty: D3
   answerable: true
   papers: one
   facts_needed: 2
-  traps: ["LanternDense tuning on HarborQA moves the other way", "ForgeT5 shows a clear tuning gain on FenwickNews"]
-  entities: {methods: [], baselines: [LanternDense, ForgeT5], datasets: [FenwickNews, HarborQA], measures: [nDCG@10], settings: {tuning: [default, tuned]}}
-  note: "Verdict from a default value and a tuned value (and a significance test) for one system."
+  traps: ["tuning moves LanternDense the other way on HarborQA", "ForgeT5 gains clearly from tuning on FenwickNews"]
+  entities: {system: LanternDense, collection: FenwickNews, measure: nDCG@10, changed: tuning}
+  probes: "Extract + Link: which row is tuned is said only in the setup section; answer needs direction and significance"
+  note: "Effect of a setting on one system, with a significance test."
 - id: p04
   split: practice
   status: draft
   type: best
-  question: "Across the papers, which of QuillRank, LanternDense and ForgeT5 reaches the highest MRR@10 on HarborQA?"
+  question: "When each system re-ranks the top 100 documents, which of QuillRank, LanternDense and ForgeT5 has the highest MRR@10 on HarborQA?"
   paper_type: method
   difficulty: D4
   answerable: true
   papers: several
   facts_needed: 3
-  traps: ["ForgeT5 is best on FenwickNews instead", "LanternDense has an older higher value quoted from an earlier paper (prior)"]
-  entities: {methods: [QuillRank], baselines: [LanternDense, ForgeT5], datasets: [HarborQA, FenwickNews], measures: [MRR@10], settings: {split: test}}
-  note: "Pick the top entity; one value is only given as a difference to another system."
+  traps: ["LanternDense is higher when it re-ranks the top 1000, in another paper", "ForgeT5 is best on FenwickNews"]
+  entities: {systems: [QuillRank, LanternDense, ForgeT5], collection: HarborQA, measure: MRR@10, fixed: {depth: 100}}
+  probes: "Link: only compare results at the same depth; one value is given only as a difference"
+  note: "Best of three across papers, with a look-alike result at another depth."
 - id: p05
   split: practice
   status: draft
   type: trend
-  question: "When QuillRank is trained with 1k, 10k and 50k queries, does its nDCG@10 on HarborQA go up, down or flat?"
+  question: "How does QuillRank's nDCG@10 on HarborQA change as it is trained on more queries?"
   paper_type: method
   difficulty: D2
   answerable: true
   papers: one
   facts_needed: 3
-  traps: ["the same sweep on FenwickNews has a different direction", "Precision@10 for the same sweep moves differently"]
-  entities: {methods: [QuillRank], baselines: [], datasets: [HarborQA, FenwickNews], measures: [nDCG@10, Precision@10], settings: {training_queries: [1k, 10k, 50k]}}
-  note: "Direction over three ordered settings, read from a table."
+  traps: ["the same sweep on FenwickNews moves differently", "Precision@10 for the same sweep moves differently"]
+  entities: {system: QuillRank, collection: HarborQA, measure: nDCG@10, varies: training queries}
+  probes: "Spec + Extract: the question names no points; the system must find all sizes the paper tried"
+  note: "Trend over an amount, read from one table."
 - id: p06
   split: practice
   status: draft
   type: list
-  question: "Which systems are reported with nDCG@10 on both HarborQA and FenwickNews?"
+  question: "Which systems have been evaluated on HarborQA in any of the papers?"
   paper_type: collection
   difficulty: D3
   answerable: true
   papers: several
-  facts_needed: 6
-  traps: ["one system is reported on HarborQA only", "one system is reported on FenwickNews with MRR@10 only"]
-  entities: {methods: [QuillRank], baselines: [LanternDense, ForgeT5, OrganizerBM25], datasets: [HarborQA, FenwickNews], measures: [nDCG@10, MRR@10], settings: {}}
-  note: "Set of names from facts spread across a collection paper and a comparison paper."
+  facts_needed: 4
+  traps: ["one paper calls ForgeT5 'FT5'", "a system evaluated only on FenwickNews"]
+  entities: {collection: HarborQA}
+  probes: "Find + Link: the same system appears under different names in different papers; count it once"
+  note: "Set of systems across papers, with aliases."
 - id: p07
   split: practice
   status: draft
   type: conflict
-  question: "Two papers report different nDCG@10 for LanternDense on HarborQA. Which setting differs between them?"
+  question: "Do the papers agree on LanternDense's nDCG@10 on HarborQA? If not, which setting differs?"
   paper_type: comparison
   difficulty: D3
   answerable: true
   papers: several
   facts_needed: 2
-  traps: ["a third value for LanternDense is quoted from an earlier paper (prior)", "the two papers also use different reranking depths, only one of which is planned as the cause"]
-  entities: {methods: [], baselines: [LanternDense], datasets: [HarborQA], measures: [nDCG@10], settings: {tuning: [default, tuned], differs_in: tuning}}
-  note: "Same measure, same dataset, two values; answer is one setting name."
+  traps: ["an older value for LanternDense is quoted from an earlier paper", "one paper calls LanternDense 'LD'"]
+  entities: {system: LanternDense, collection: HarborQA, measure: nDCG@10}
+  probes: "Link: decide whether two values are comparable and name the setting that explains the gap"
+  note: "Two values for the same thing; the answer is one setting name."
 - id: p08
   split: practice
   status: draft
   type: absent
-  question: "What Recall@100 does QuillRank reach on HarborQA?"
-  paper_type: method
+  question: "How long did participants need per task, on average, with the Tessera interface?"
+  paper_type: user_study
   difficulty: null
   answerable: false
   papers: one
   facts_needed: 0
-  traps: ["QuillRank nDCG@10 and MRR@10 on HarborQA are reported", "Recall@100 is reported for LanternDense on HarborQA"]
-  entities: {methods: [QuillRank], baselines: [LanternDense], datasets: [HarborQA], measures: [Recall@100], settings: {}}
-  note: "Method and dataset are present, the measure is never reported; answer is not reported."
+  traps: ["Tessera's task success rate is reported", "Tessera's SUS score is reported"]
+  entities: {condition: Tessera, measure: task time}
+  probes: "Answer: say 'not reported' even though the study reports other measures for Tessera"
+  note: "User study that never measures task time."
 - id: p09
   split: practice
   status: draft
   type: near_miss
-  question: "What nDCG@10 does QuillRank reach on the HarborQA test split?"
-  paper_type: method
+  question: "What nDCG@10 did Marlow Lab's best run reach in the final phase of ArgSift 2026?"
+  paper_type: notebook
   difficulty: null
   answerable: false
   papers: one
   facts_needed: 0
-  traps: ["QuillRank nDCG@10 on the HarborQA dev split is reported", "QuillRank nDCG@10 on the FenwickNews test split is reported"]
-  entities: {methods: [QuillRank], baselines: [], datasets: [HarborQA], measures: [nDCG@10], settings: {split: test}}
-  note: "Close to a planned fact (dev split) but the asked split differs; answer is not reported."
+  traps: ["Marlow Lab's best run is reported for the pilot phase", "the organiser baseline is reported for the final phase"]
+  entities: {team: Marlow Lab, task: ArgSift-2026, measure: nDCG@10, fixed: {phase: final}}
+  probes: "Spec + Link: a close value exists for another phase; it must not be used"
+  note: "Near a real fact but the asked phase differs."
 - id: p10
   split: practice
   status: draft
   type: out_of_scope
-  question: "How many milliseconds does ForgeT5 need per query at inference time?"
-  paper_type: comparison
+  question: "How many annotator hours did it take to build the HarborQA relevance judgments?"
+  paper_type: collection
   difficulty: null
   answerable: false
   papers: one
   facts_needed: 0
-  traps: ["ForgeT5 effectiveness numbers are reported", "model size of ForgeT5 is mentioned in prose without any latency"]
-  entities: {methods: [], baselines: [ForgeT5], datasets: [], measures: [], settings: {}}
-  note: "Plausible IR efficiency question that none of the papers measure."
+  traps: ["the number of judgments is reported", "the judging depth is reported"]
+  entities: {collection: HarborQA}
+  probes: "Answer: a plausible question about cost that no paper measures"
+  note: "Collection paper with no cost figure."

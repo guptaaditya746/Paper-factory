@@ -124,6 +124,8 @@ def settings_sheet(world: dict[str, Any], pid: str, type_: str, seed: int) -> di
         b = (f.get("basis") or {}).get("result")
         if b and ir.facts_by_id(world).get(b, {}).get("dataset"):
             ds.append(ir.facts_by_id(world)[b]["dataset"])
+    ds += [f["of"] for f in facts if f["kind"] == "count" and f.get("group") == "collection"
+           and world["entities"].get(f.get("of") or "", {}).get("kind") == "dataset"]   # a collection paper's own dataset
     ms = list(dict.fromkeys(f["measure"] for f in res))
     depths = sorted({int(v) for f in res for k, v in (f.get("setting") or {}).items()
                      if "depth" in k and isinstance(v, int)})

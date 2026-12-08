@@ -352,3 +352,24 @@ def test_notebook_team_and_titles(tmp_path):
     assert any(n["name"] == "Marlow Lab" and n["kind"] == "team" for n in names)
     assert all(not p["title"].startswith("(title") and p["authors"][0] != "(to be named)"
                for p in world["papers"].values())
+
+
+def test_method_and_baseline_do_not_clash():
+    from paperfactory.planner.build import freeze, same_kind
+    from paperfactory.planner.context import load_known
+    assert same_kind("method", "baseline") and not same_kind("method", "dataset")
+    frozen = [{"id": "lanterndense", "kind": "baseline", "name": "LanternDense", "aliases": [], "origin": "synthetic"}]
+    pl = {"ok": True, "question": "q1", "proposal": {"entities": [{"name": "LanternDense", "kind": "method",
+                                                                   "aliases": []}], "ranges": []}}
+    names, _, probs = freeze([pl], load_known(), frozen, [])
+    assert pl["ok"] and not probs and names[0]["kind"] == "baseline"
+
+
+def test_dataset_vs_method_still_clashes():
+    from paperfactory.planner.build import freeze
+    from paperfactory.planner.context import load_known
+    frozen = [{"id": "harborqa", "kind": "dataset", "name": "HarborQA", "aliases": [], "origin": "synthetic"}]
+    pl = {"ok": True, "question": "q1", "proposal": {"entities": [{"name": "HarborQA", "kind": "method",
+                                                                   "aliases": []}], "ranges": []}}
+    freeze([pl], load_known(), frozen, [])
+    assert not pl["ok"]

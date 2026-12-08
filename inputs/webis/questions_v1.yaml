@@ -1,0 +1,131 @@
+# 10 practice questions (draft). Questions only: no answers, no numbers. Aditya approves later.
+- id: p01
+  split: practice
+  status: draft
+  type: lookup
+  question: "In the ArgSift 2026 shared task, what rank did the best run of team Marlow Lab reach?"
+  paper_type: notebook
+  difficulty: D1
+  answerable: true
+  papers: one
+  facts_needed: 1
+  traps: ["Marlow Lab's other submitted run has a lower rank", "the organiser baseline row is quoted with a rank-like position"]
+  entities: {methods: [], baselines: [OrganizerBM25], datasets: [ArgSift-2026], measures: [nDCG@10], settings: {team: Marlow Lab, phase: final}}
+  note: "Single run-rank lookup in a notebook paper, stated in one plain sentence."
+- id: p02
+  split: practice
+  status: draft
+  type: lookup
+  question: "How many participants were kept for analysis in the Tessera search-interface user study?"
+  paper_type: user_study
+  difficulty: D2
+  answerable: true
+  papers: one
+  facts_needed: 1
+  traps: ["the number recruited is larger and is stated in the text", "the number excluded appears next to it"]
+  entities: {methods: [Tessera], baselines: [PlainList], datasets: [], measures: [task success rate], settings: {design: between}}
+  note: "Design fact (kept = recruited - excluded); the kept number sits only in a table."
+- id: p03
+  split: practice
+  status: draft
+  type: effect
+  question: "In the comparison of existing systems, does tuning change the nDCG@10 of LanternDense on FenwickNews: improves, worsens or no_difference?"
+  paper_type: comparison
+  difficulty: D3
+  answerable: true
+  papers: one
+  facts_needed: 2
+  traps: ["LanternDense tuning on HarborQA moves the other way", "ForgeT5 shows a clear tuning gain on FenwickNews"]
+  entities: {methods: [], baselines: [LanternDense, ForgeT5], datasets: [FenwickNews, HarborQA], measures: [nDCG@10], settings: {tuning: [default, tuned]}}
+  note: "Verdict from a default value and a tuned value (and a significance test) for one system."
+- id: p04
+  split: practice
+  status: draft
+  type: best
+  question: "Across the papers, which of QuillRank, LanternDense and ForgeT5 reaches the highest MRR@10 on HarborQA?"
+  paper_type: method
+  difficulty: D4
+  answerable: true
+  papers: several
+  facts_needed: 3
+  traps: ["ForgeT5 is best on FenwickNews instead", "LanternDense has an older higher value quoted from an earlier paper (prior)"]
+  entities: {methods: [QuillRank], baselines: [LanternDense, ForgeT5], datasets: [HarborQA, FenwickNews], measures: [MRR@10], settings: {split: test}}
+  note: "Pick the top entity; one value is only given as a difference to another system."
+- id: p05
+  split: practice
+  status: draft
+  type: trend
+  question: "When QuillRank is trained with 1k, 10k and 50k queries, does its nDCG@10 on HarborQA go up, down or flat?"
+  paper_type: method
+  difficulty: D2
+  answerable: true
+  papers: one
+  facts_needed: 3
+  traps: ["the same sweep on FenwickNews has a different direction", "Precision@10 for the same sweep moves differently"]
+  entities: {methods: [QuillRank], baselines: [], datasets: [HarborQA, FenwickNews], measures: [nDCG@10, Precision@10], settings: {training_queries: [1k, 10k, 50k]}}
+  note: "Direction over three ordered settings, read from a table."
+- id: p06
+  split: practice
+  status: draft
+  type: list
+  question: "Which systems are reported with nDCG@10 on both HarborQA and FenwickNews?"
+  paper_type: collection
+  difficulty: D3
+  answerable: true
+  papers: several
+  facts_needed: 6
+  traps: ["one system is reported on HarborQA only", "one system is reported on FenwickNews with MRR@10 only"]
+  entities: {methods: [QuillRank], baselines: [LanternDense, ForgeT5, OrganizerBM25], datasets: [HarborQA, FenwickNews], measures: [nDCG@10, MRR@10], settings: {}}
+  note: "Set of names from facts spread across a collection paper and a comparison paper."
+- id: p07
+  split: practice
+  status: draft
+  type: conflict
+  question: "Two papers report different nDCG@10 for LanternDense on HarborQA. Which setting differs between them?"
+  paper_type: comparison
+  difficulty: D3
+  answerable: true
+  papers: several
+  facts_needed: 2
+  traps: ["a third value for LanternDense is quoted from an earlier paper (prior)", "the two papers also use different reranking depths, only one of which is planned as the cause"]
+  entities: {methods: [], baselines: [LanternDense], datasets: [HarborQA], measures: [nDCG@10], settings: {tuning: [default, tuned], differs_in: tuning}}
+  note: "Same measure, same dataset, two values; answer is one setting name."
+- id: p08
+  split: practice
+  status: draft
+  type: absent
+  question: "What Recall@100 does QuillRank reach on HarborQA?"
+  paper_type: method
+  difficulty: null
+  answerable: false
+  papers: one
+  facts_needed: 0
+  traps: ["QuillRank nDCG@10 and MRR@10 on HarborQA are reported", "Recall@100 is reported for LanternDense on HarborQA"]
+  entities: {methods: [QuillRank], baselines: [LanternDense], datasets: [HarborQA], measures: [Recall@100], settings: {}}
+  note: "Method and dataset are present, the measure is never reported; answer is not reported."
+- id: p09
+  split: practice
+  status: draft
+  type: near_miss
+  question: "What nDCG@10 does QuillRank reach on the HarborQA test split?"
+  paper_type: method
+  difficulty: null
+  answerable: false
+  papers: one
+  facts_needed: 0
+  traps: ["QuillRank nDCG@10 on the HarborQA dev split is reported", "QuillRank nDCG@10 on the FenwickNews test split is reported"]
+  entities: {methods: [QuillRank], baselines: [], datasets: [HarborQA], measures: [nDCG@10], settings: {split: test}}
+  note: "Close to a planned fact (dev split) but the asked split differs; answer is not reported."
+- id: p10
+  split: practice
+  status: draft
+  type: out_of_scope
+  question: "How many milliseconds does ForgeT5 need per query at inference time?"
+  paper_type: comparison
+  difficulty: null
+  answerable: false
+  papers: one
+  facts_needed: 0
+  traps: ["ForgeT5 effectiveness numbers are reported", "model size of ForgeT5 is mentioned in prose without any latency"]
+  entities: {methods: [], baselines: [ForgeT5], datasets: [], measures: [], settings: {}}
+  note: "Plausible IR efficiency question that none of the papers measure."

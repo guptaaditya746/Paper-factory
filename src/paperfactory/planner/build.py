@@ -116,6 +116,12 @@ def significance(test_name: str, a: dict[str, Any], b: dict[str, Any], n: int, s
 
 # ---------------------------------------------------------------- frozen pack additions
 
+SYSTEM_KINDS = ("method", "baseline")   # one system is the new method in its own paper and a baseline elsewhere
+
+
+def same_kind(a: str, b: str) -> bool:
+    return a == b or (a in SYSTEM_KINDS and b in SYSTEM_KINDS)
+
 def load_frozen(folder: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     names, ranges = [], []
     p = folder / "names_added.json"
@@ -138,7 +144,7 @@ def freeze(plans: list[dict[str, Any]], known: Known, frozen_names: list[dict[st
         if not pl["ok"]:
             continue
         p, qid = pl["proposal"], pl["question"]
-        clash = [e["name"] for e in p["entities"] if e["name"] in names and names[e["name"]]["kind"] != e["kind"]]
+        clash = [e["name"] for e in p["entities"] if e["name"] in names and not same_kind(names[e["name"]]["kind"], e["kind"])]
         if clash:
             pl["ok"] = False
             pl["errors"] = [f"{qid}: {n!r} is frozen as a {names[n]['kind']}" for n in clash]
@@ -277,7 +283,7 @@ class World:
             fields = measure_entity(name) if kind == "measure" else {}
             self.entities[i] = {"id": i, "kind": kind, "name": name, "aliases": list(aliases or []),
                                 "fields": fields, "new": origin == "synthetic", "origin": origin}
-        elif e["name"] != name or e["kind"] != kind:
+        elif e["name"] != name or not same_kind(e["kind"], kind):
             self.problems.append(f"entity id {i} is used by {e['name']!r} ({e['kind']}) and {name!r} ({kind})")
         return i
 
@@ -339,7 +345,8 @@ def build_world(plans: list[dict[str, Any]], questions: dict[str, dict[str, Any]
             evid = role == "evidence"
             pid = smap.get(f.get("paper") or "")
             if f["kind"] in ("result", "not_reported"):
-                about = {f["about_kind"]: ent(f["about"], f["about_kind"])}
+                sid = ent(f["about"], f["about_kind"])
+                about = {W.entities[sid]["kind"]: sid}   # the system's one kind in the world (method or baseline)
                 ds, ms = ent(f["dataset"], "dataset"), ent(f["measure"], "measure")
             if f["kind"] == "not_reported":
                 w = {"id": W.new_id("A"), "kind": "absence", "role": "not_reported", "questions": [],
@@ -520,7 +527,7 @@ def _fill_setting(f: dict[str, Any], pid: str, about: dict[str, str], ds: str, m
             [v for _, _, v in sorted(counts.values(), key=lambda c: (-c[0], -c[1]))]
         for v in cands:
             trial = dict(st, **{key: v})
-            if not any(a["about"] == about and a["dataset"] == ds and a["measure"] == ms
+            if not any(list(a["about"].values()) == list(about.values()) and a["dataset"] == ds and a["measure"] == ms
                        and a["setting"] and all(trial.get(k) == x for k, x in a["setting"].items())
                        for a in absences):
                 st = trial
@@ -547,7 +554,8 @@ def _teams(W: World, qrows: list[dict[str, Any]], questions: dict[str, dict[str,
             continue
         name, qid = None, None
         for r in qrows:
-            st = (questions[r["id"]].get("entities") or {}).get("settings") or {}
+            ents = questions[r["id"]].get("entities") or {}
+            st = ents.get("settings") if isinstance(ents.get("settings"), dict) else ents   # v1 nested, v2 flat
             if pid in r["papers"] and isinstance(st, dict) and isinstance(st.get("team"), str):
                 name, qid = st["team"], r["id"]
                 break

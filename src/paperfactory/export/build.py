@@ -177,6 +177,8 @@ def load_inputs(world: Path, papers_dir: Path, questions: Path, gold: Path | Non
     w = json.loads(Path(world).read_text(encoding="utf-8"))
     ps = {}
     for p in sorted(Path(papers_dir).glob("*.json")):
+        if "." in p.stem:       # the writer run's side files (<P>.log.json, <P>.checks.json) are not papers
+            continue
         obj = json.loads(p.read_text(encoding="utf-8"))
         ps[obj.get("paper") or p.stem] = obj
     return w, ps, rows(Path(questions)), rows(Path(gold)) if gold else None

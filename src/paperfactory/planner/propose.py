@@ -22,7 +22,7 @@ from typing import Any, Protocol
 from paperfactory.planner.context import COUNT_FIELDS, Known
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
-PROMPT_FILE = "propose_v2.md"   # v1 kept: no setting on not_reported, no effect of a setting
+PROMPT_FILE = "propose_v3.md"   # v3: flat entities + probes; v2 kept; v1 kept: no setting on not_reported, no effect of a setting
 MODEL = "claude-sonnet-5-5"
 QUESTION_KEYS = ("id", "type", "question", "paper_type", "difficulty", "answerable", "papers", "facts_needed",
                  "traps", "entities", "note")

@@ -72,8 +72,12 @@ def _gate(problems: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [p for p in problems if p["level"] == "error" and p["check"] in GATE]
 
 
-def forbidden_values(ranges: list[dict[str, Any]]) -> list[float]:
-    return [s["value"] for r in ranges for s in r.get("sources", []) if isinstance(s.get("value"), (int, float))]
+def forbidden_values(ranges: list[dict[str, Any]], datasets: set[str] | None = None) -> list[float]:
+    """Real published values (range evidence). With `datasets` (names), only the ranges of those datasets count:
+    a paper on made-up datasets has no real values to avoid (decided 7 Dec: the forbidden list applies only where
+    real names are kept)."""
+    return [s["value"] for r in ranges if datasets is None or r.get("dataset") in datasets
+            for s in r.get("sources", []) if isinstance(s.get("value"), (int, float))]
 
 
 def check_input(inp: dict[str, Any]) -> list[str]:
@@ -120,7 +124,6 @@ def run(src: Path, out: Path, writer: str = "fake", papers: list[str] | None = N
     (out / "papers").mkdir(exist_ok=True)
     if inp.get("fact_plans"):
         save_input(inp, out / "input")
-    forb = forbidden_values(inp["ranges"])
     pids = papers or sorted(inp["plans"])
 
     def make_writer() -> writer_.Writer:
@@ -132,6 +135,8 @@ def run(src: Path, out: Path, writer: str = "fake", papers: list[str] | None = N
 
     def one(pid: str) -> dict[str, Any]:
         plan = inp["plans"][pid]
+        named = {ir.name(inp["world"], d) for d in inp["settings"][pid].get("datasets", [])}
+        forb = forbidden_values(inp["ranges"], named)
         paper, extra = writer_.write_paper(plan, inp["world"], inp["tables"], inp["settings"][pid], inp["pool"],
                                            inp["style"], make_writer(), forb, inp["vocab"], polish=polish,
                                            levels=inp["levels"].get(pid))

@@ -139,3 +139,25 @@ def test_donor_specific_headings_become_generic() -> None:
     card = {"id": "x", "sections": [{"title": "Sparse Asymmetric Attention Using Cross-Encoders", "kind": "method"},
                                     {"title": "Empirical Evaluation", "kind": "results"}]}
     assert [s["title"] for s in factplan.generic_card(card)["sections"]] == ["Approach", "Empirical Evaluation"]
+
+
+def test_forbidden_values_only_for_named_datasets():
+    from paperfactory.run import forbidden_values
+    ranges = [{"dataset": "TREC DL 2019", "sources": [{"value": 0.14}]},
+              {"dataset": "HarborQA", "sources": []}]
+    assert forbidden_values(ranges) == [0.14]
+    assert forbidden_values(ranges, {"HarborQA"}) == []
+    assert forbidden_values(ranges, {"TREC DL 2019"}) == [0.14]
+
+
+def test_collection_paper_sheet_lists_its_dataset():
+    from paperfactory.factplan import settings_sheet
+    world = {"entities": {"harborqa": {"id": "harborqa", "kind": "dataset", "name": "HarborQA"}},
+             "papers": {"P1": {"studies": []}}, "studies": {},
+             "facts": [{"id": "N1", "kind": "count", "group": "collection", "paper": "P1", "of": "harborqa",
+                        "field": "queries", "value": 400, "setting": {}}]}
+    try:
+        sheet = settings_sheet(world, "P1", "collection", 7)
+    except KeyError as e:   # paper_facts may need more world fields; then the test fixture is too thin
+        raise AssertionError(f"fixture too thin: {e}")
+    assert "harborqa" in sheet["datasets"]
