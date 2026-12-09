@@ -53,7 +53,10 @@ KINDS = {
                             "competesWith, failsToReplicate) or limitation marks it",
     "status_unsupported": "the status does not fit what the paper's own content supports (for example `established` "
                           "with no design, observation or argument behind it)",
-    "measurement_mismatch": "a statement's number, direction or label disagrees with the measurements or derived values",
+    "measurement_mismatch": "a statement's number, direction or label disagrees with the measurements, derived values "
+                            "or tables; or two numbers that describe the same thing (the same subject, data and "
+                            "measure in two papers, a whole and its parts, the size of the same set) disagree and "
+                            "nothing explains the difference",
     "attribution_mismatch": "the AttributedClaim's fidelity label does not describe how its statement relates to its "
                             "`about` proposition",
     "promise_undelivered": "a promised contribution of a paper (`promised`, free text) is not delivered by the items "
@@ -73,10 +76,18 @@ def vocab_values() -> dict[str, str]:
 
 
 TABLES = ("entities", "designs", "propositions", "measurements")
+EXTRA = ("tables",)                 # optional item lists: descriptive tables. A study stored without them is valid
+ITEMS = TABLES + EXTRA
 PAPER_ID = r"[A-Za-z][A-Za-z0-9]*"
 ID = {"entities": r"N\d+", "designs": r"X\d+", "propositions": r"K\d{2,}", "measurements": r"V\d+",
-      "derived": r"D\d+"}
+      "derived": r"D\d+", "tables": r"S\d+"}
 MAX_PROPOSITIONS = 40               # technical cap per paper (prompt size), not a shape rule
+MAX_TABLE = (8, 24)                 # technical cap of a descriptive table: columns, rows
+
+
+def items(study: dict, table: str) -> list:
+    """The item list `table` of a study; an absent optional list (older studies have no `tables`) is empty."""
+    return study.get(table) or []
 
 
 def _num(v: Any) -> bool:
@@ -132,7 +143,8 @@ def _connected(ids: list, links: list[dict]) -> bool:
 # Optional keys of each table and their empty value. A reply may leave them out; code fills them so no later step
 # (review, dependents, to_ttl) meets a missing key.
 _OPTIONAL = {"propositions": {"about": None, "design": None, "attributes_to": None, "fidelity": None, "relations": []},
-             "designs": {"baseline": None}, "measurements": {"context": None}}
+             "designs": {"baseline": None}, "measurements": {"context": None, "n": None, "pools": []},
+             "entities": {"unit": None}, "tables": {"design": None}}
 
 
 def _fill(table: str, item: dict, old: dict | None = None) -> dict:
@@ -164,8 +176,8 @@ def finalize(raw: Any, study_id: str) -> dict:
     links = copy.deepcopy(raw["links"]) if isinstance(raw.get("links"), list) else []
     papers = [_paper(p, links) for p in raw["papers"]] if isinstance(raw.get("papers"), list) else []
     s = {"id": study_id, "papers": papers, "links": links,
-         **{t: copy.deepcopy(raw.get(t)) if raw.get(t) is not None else [] for t in TABLES}, "derived": []}
-    for t in TABLES:
+         **{t: copy.deepcopy(raw.get(t)) if raw.get(t) is not None else [] for t in ITEMS}, "derived": []}
+    for t in ITEMS:
         s[t] = [_fill(t, x) if isinstance(x, dict) else x for x in s[t]] if isinstance(s[t], list) else s[t]
     try:
         s["derived"] = compute_derived(s)
@@ -217,6 +229,20 @@ def _baseline_gaps(study: dict) -> list[str]:
     return sorted(gaps)
 
 
+def decimals(v: Any) -> int:
+    """Decimal places a number was written with (at most 4): 0.42 -> 2, 4.0 -> 0, 74 -> 0."""
+    return len(f"{float(v):.4f}".rstrip("0").split(".")[1]) if _num(v) else 0
+
+
+def pooled(parts: list[dict]) -> float | None:
+    """The n-weighted mean of numeric measurements (one part: its value). None when a weight is missing."""
+    if len(parts) == 1:
+        return float(parts[0]["value"])
+    if not all(_num(p.get("n")) and p["n"] > 0 for p in parts):
+        return None
+    return sum(p["n"] * p["value"] for p in parts) / sum(p["n"] for p in parts)
+
+
 # ---------------------------------------------------------------- validation (Python issues only)
 
 def make_issue(source: str, kind: str, targets: list[str], detail: str) -> dict:
@@ -236,18 +262,75 @@ def validate_study(study: Any, n_papers: int | None = None) -> list[dict]:
     for k in ("papers", "links", "derived", *TABLES):
         if not isinstance(study.get(k), list) or not all(isinstance(x, dict) for x in study[k]):
             bad("schema", [], f"{k} must be a list of objects")
+    for k in EXTRA:
+        if k in study and not (isinstance(study[k], list) and all(isinstance(x, dict) for x in study[k])):
+            bad("schema", [], f"{k} must be a list of objects")
     if out:
         return out
     ids = _check_ids(study, bad)
     if not out:
         _check_papers_links(study, ids, bad, n_papers)
         _check_items(study, ids, bad)
+        _check_tables(study, ids, bad)
         _check_propositions(study, ids, bad)
         _check_collection(study, bad)
         _check_derived(study, bad)
+        _check_pools(study, bad)
         _check_promised(study, bad)
         _check_leaks(study, bad)
     return out
+
+
+def _check_tables(study: dict, ids: dict, bad) -> None:
+    """Descriptive tables: a rectangle of text or number cells with a caption, tied to a paper (and one of its designs)."""
+    design_paper = {d["id"]: d.get("paper") for d in study["designs"]}
+    for t in items(study, "tables"):
+        i = t["id"]
+        if t.get("paper") not in ids["papers"]:
+            bad("schema", [i], f"table {i}: unknown paper {t.get('paper')!r}")
+        if t.get("design") is not None and design_paper.get(t["design"]) != t.get("paper"):
+            bad("schema", [i], f"table {i}: design must be null or a design of the same paper")
+        for k in ("kind", "caption"):
+            if not _str(t.get(k), False):
+                bad("schema", [i], f"table {i}: {k} must be a non-empty string")
+        cols, rows = t.get("columns"), t.get("rows")
+        cell = lambda c: _num(c) or _str(c, False)                                              # noqa: E731
+        if not (isinstance(cols, list) and 2 <= len(cols) <= MAX_TABLE[0] and all(_str(c, False) for c in cols)):
+            bad("schema", [i], f"table {i}: columns must be 2 to {MAX_TABLE[0]} non-empty header strings")
+        elif not (isinstance(rows, list) and 2 <= len(rows) <= MAX_TABLE[1] and all(
+                isinstance(r, list) and len(r) == len(cols) and all(cell(c) for c in r) for r in rows)):
+            bad("schema", [i], f"table {i}: rows must be 2 to {MAX_TABLE[1]} lists with one non-empty cell (text or "
+                               f"number) per column ({len(cols)} columns)")
+
+
+def _check_pools(study: dict, bad) -> None:
+    """Arithmetic consistency that code can check: a measurement that lists `pools` equals the n-weighted mean of
+    those measurements, within rounding (one id: the same value re-reported, for example by a later paper)."""
+    row = {m["id"]: m for m in study["measurements"]}
+    for m in study["measurements"]:
+        i, ids = m["id"], m.get("pools") or []
+        if not ids:
+            continue
+        if not (isinstance(ids, list) and all(isinstance(x, str) and x in row and x != i for x in ids)):
+            bad("pooled", [i], f"measurement {i}: pools must list ids of other measurements")
+            continue
+        parts = [row[x] for x in ids]
+        if not _num(m.get("value")) or not all(_num(p.get("value")) for p in parts):
+            bad("pooled", [i, *ids], f"measurement {i}: pools needs numeric values on both sides")
+            continue
+        mean = pooled(parts)
+        if mean is None:
+            bad("pooled", [i, *ids], f"measurement {i}: every measurement in pools needs `n` (the number of units "
+                                     "behind its value)")
+            continue
+        if len(parts) > 1 and _num(m.get("n")) and abs(sum(p["n"] for p in parts) - m["n"]) > 1e-9:
+            bad("pooled", [i, *ids], f"measurement {i}: n = {m['n']} but its parts have n = "
+                                     f"{' + '.join(str(p['n']) for p in parts)} = {sum(p['n'] for p in parts)}")
+        tol = 0.5 * 10 ** -decimals(m["value"]) + 0.5 * 10 ** -max(decimals(p["value"]) for p in parts) + 1e-9
+        if abs(m["value"] - mean) > (tol if len(parts) > 1 else 1e-9):
+            how = " + ".join(f"{p['n']} x {p['value']}" for p in parts) if len(parts) > 1 else str(parts[0]["value"])
+            bad("pooled", [i, *ids], f"measurement {i} = {m['value']} but the values it pools ({', '.join(ids)}: {how}) "
+                                     f"give {round(mean, 4)}; change the values so that they agree")
 
 
 def _check_papers_links(study: dict, ids: dict, bad, n_papers: int | None) -> None:
@@ -255,8 +338,8 @@ def _check_papers_links(study: dict, ids: dict, bad, n_papers: int | None) -> No
     if n_papers is not None and len(papers) != n_papers:
         bad("schema", [], f"need exactly {n_papers} papers, got {len(papers)}")
     for i in ids["papers"]:
-        if re.fullmatch(r"[NXKVD]\d+", i):
-            bad("schema", [i], f"paper id {i} looks like an entity/design/proposition/measurement id (N1, X1, K01, V1, D1)")
+        if re.fullmatch(r"[NXKVDS]\d+", i):
+            bad("schema", [i], f"paper id {i} looks like an entity/design/proposition/measurement/table id (N1, X1, K01, V1, D1, S1)")
     years = [p.get("year") for p in papers]
     if all(isinstance(y, int) for y in years) and years != sorted(years):
         bad("schema", [], "papers must be listed oldest first")
@@ -320,7 +403,7 @@ def _check_ids(study: dict, bad) -> dict[str, set]:
     ids: dict[str, set] = {}
     for table, pat in {"papers": PAPER_ID, **ID}.items():
         seen: set = set()
-        for x in study[table]:
+        for x in items(study, table):
             i = x.get("id")
             if not (isinstance(i, str) and re.fullmatch(pat, i)):
                 bad("schema", [], f"{table}: id {i!r} does not match {pat}")
@@ -338,6 +421,8 @@ def _check_items(study: dict, ids: dict, bad) -> None:
                 bad("schema", [e["id"]], f"entity {e['id']}: {k} must be a non-empty string")
         if not _str(e.get("description")):
             bad("schema", [e["id"]], f"entity {e['id']}: description must be a string")
+        if e.get("unit") is not None and not _str(e["unit"]):
+            bad("schema", [e["id"]], f"entity {e['id']}: unit must be null or a short string such as '%' or 'ms'")
     for d in study["designs"]:
         i, b = d["id"], d.get("baseline")
         if d.get("paper") not in ids["papers"]:
@@ -364,6 +449,8 @@ def _check_items(study: dict, ids: dict, bad) -> None:
             bad("schema", [i], f"measurement {i}: condition must be a string")
         if not (_num(m.get("value")) or _str(m.get("value"), False)):
             bad("schema", [i], f"measurement {i}: value must be a finite number or a non-empty string")
+        if m.get("n") is not None and not (_num(m["n"]) and m["n"] > 0):
+            bad("schema", [i], f"measurement {i}: n must be null or a positive number")
 
 
 def _check_propositions(study: dict, ids: dict, bad) -> None:
@@ -430,6 +517,9 @@ def _check_leaks(study: dict, bad) -> None:
     shown += [(m["id"], f"{m.get('condition', '')} {m['value'] if isinstance(m.get('value'), str) else ''}")
               for m in study["measurements"]]
     shown += [(d["id"], d.get("description", "")) for d in study["designs"]]
+    shown += [(t["id"], " ".join(map(str, [t.get("caption", ""), *(t.get("columns") or []),
+                                           *[c for r in t.get("rows") or [] if isinstance(r, list) for c in r]])))
+              for t in items(study, "tables")]
     for i, text in shown:
         hit = pat.findall(str(text)) if pat else []
         if hit:
@@ -440,7 +530,7 @@ def _check_leaks(study: dict, bad) -> None:
 
 def all_ids(study: dict) -> set[str]:
     """Every id an issue may name: papers, promised contributions (PaperA.C1), items, derived values."""
-    return ({x["id"] for t in ("papers", *TABLES, "derived") for x in study[t]}
+    return ({x["id"] for t in ("papers", *ITEMS, "derived") for x in items(study, t)}
             | {x["id"] for p in study["papers"] for x in p.get("promised") or []})
 
 
@@ -514,9 +604,9 @@ def _set_promised(s: dict, op: dict) -> None:
 
 
 def _table(s: dict, op: dict) -> list:
-    if op.get("table") not in TABLES:
-        raise ValueError(f"table must be one of {list(TABLES)}: {op}")
-    return s[op["table"]]
+    if op.get("table") not in ITEMS:
+        raise ValueError(f"table must be one of {list(ITEMS)}: {op}")
+    return s.setdefault(op["table"], [])
 
 
 def _upsert(s: dict, op: dict) -> None:
@@ -543,7 +633,7 @@ def _remove(s: dict, op: dict) -> None:
     if op.get("id") not in {r["id"] for r in rows}:
         raise ValueError(f"remove: no {op['table']} item with id {op.get('id')!r}")
     gone = {op["id"]}
-    s[op["table"]] = [r for r in rows if r["id"] != op["id"]]
+    s[op["table"]] = [r for r in rows if r["id"] != op["id"]]      # (rows is s[table], see _table)
     if op["table"] == "propositions":
         while True:                       # claims about a removed proposition go too, and so do their relations
             more = {p["id"] for p in s["propositions"] if p["about"] in gone} - gone
@@ -560,7 +650,7 @@ def _remove(s: dict, op: dict) -> None:
 def _check_raw(o: Any) -> list[str]:
     if not isinstance(o, dict):
         return ["output must be a JSON object"]
-    return [f"{t} must be a list of objects" for t in ("papers", "links", *TABLES)
+    return [f"{t} must be a list of objects" for t in ("papers", "links", *ITEMS)
             if o.get(t) is not None and not (isinstance(o[t], list) and all(isinstance(x, dict) for x in o[t]))]
 
 
@@ -615,7 +705,7 @@ def repair_world(cfg: Config, study: dict, issues: list[dict], options: dict) ->
 
 
 def _records(study: dict) -> dict[str, Any]:
-    out = {x["id"]: x for t in ("papers", *TABLES, "derived") for x in study[t]}
+    out = {x["id"]: x for t in ("papers", *ITEMS, "derived") for x in items(study, t)}
     out.update({x["id"]: x for p in study["papers"] for x in p.get("promised") or []})
     return out
 
@@ -697,7 +787,7 @@ def to_ttl(study: dict) -> str:
         node({"id": f"L{i + 1}"}, SCI.PaperLink, i, linkFrom=S[x["from"]], linkTo=S[x["to"]],
              linkKind=LINK_URI[x["kind"]], note=x["note"])
     for i, e in enumerate(study["entities"]):
-        node(e, SCI.Entity, i, kind=e["kind"], name=e["name"], description=e["description"])
+        node(e, SCI.Entity, i, kind=e["kind"], name=e["name"], description=e["description"], unit=e.get("unit"))
     for i, d in enumerate(study["designs"]):
         b = d["baseline"] or {}
         n = node(d, SCI.Design, i, designOf=S[d["paper"]], kind=d["kind"], description=d["description"],
@@ -713,9 +803,16 @@ def to_ttl(study: dict) -> str:
         for r in p["relations"]:
             g.add((n, SCI[r["rel"]], S[r["target"]]))
     for i, m in enumerate(study["measurements"]):
-        node(m, SCI.Measurement, i, inDesign=S[m["design"]], subject=S[m["subject"]],
-             context=S[m["context"]] if m["context"] else None, measure=S[m["measure"]], condition=m["condition"],
-             value=_dbl(m["value"]) if _num(m["value"]) else Literal(m["value"]))
+        n = node(m, SCI.Measurement, i, inDesign=S[m["design"]], subject=S[m["subject"]],
+                 context=S[m["context"]] if m["context"] else None, measure=S[m["measure"]], condition=m["condition"],
+                 value=_dbl(m["value"]) if _num(m["value"]) else Literal(m["value"]),
+                 n=_dbl(m["n"]) if _num(m.get("n")) else None)
+        for v in m.get("pools") or []:
+            g.add((n, SCI.pools, S[v]))
+    for i, t in enumerate(items(study, "tables")):
+        node(t, SCI.DescriptiveTable, i, tableOf=S[t["paper"]], inDesign=S[t["design"]] if t.get("design") else None,
+             kind=t["kind"], caption=t["caption"],
+             cells=json.dumps({"columns": t["columns"], "rows": t["rows"]}, ensure_ascii=False))
     for i, d in enumerate(study["derived"]):
         n = node(d, SCI.Derived, i, kind=d["kind"], inDesign=S[d["design"]], measure=S[d["measure"]],
                  context=S[d["context"]] if d["context"] else None, baseline=S[d["baseline"]], value=_dbl(d["value"]))

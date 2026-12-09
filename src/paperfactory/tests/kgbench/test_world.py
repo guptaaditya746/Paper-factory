@@ -18,7 +18,8 @@ def cfg_for(tmp_path, ask, **kw):
 
 def test_vocabulary_comes_from_the_ontology():
     assert set(st.TYPES) >= {"Definition", "Distinction", "Contribution", "Limitation", "AttributedClaim"}
-    assert len(st.TYPES) == 14 and "ResearchMotivation" not in st.TYPES and "Proposition" not in st.TYPES
+    assert len(st.TYPES) == 16 and "ResearchMotivation" not in st.TYPES and "Proposition" not in st.TYPES
+    assert {"Example", "Implication"} <= set(st.TYPES)                       # ontology version 3
     assert st.STATUS == ["established", "proposed", "hypothesised", "inferred", "open", "refuted", "inconclusive"]
     assert "competesWith" in st.RELS and "investigates" not in st.RELS and len(st.RELS) == 12
     assert st.LINK_KINDS == ["extends", "refines", "replicates", "applies", "compares", "validates", "develops",
@@ -394,3 +395,92 @@ def test_no_matching_baseline_row_leaves_the_difference_empty():
     s = json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "simplified_legal_001_world.json").read_text())
     s["measurements"] = [m for m in s["measurements"] if m["id"] != "V7"]       # no baseline row for the 2nd condition
     assert [d["inputs"][0] for d in st.compute_derived(s) if d["design"] == "X2"] == ["V4"]
+
+
+# ---------------------------------------------------------------- richer world: tables, units, sizes, pooled values
+
+def rich3() -> dict:
+    """study3 plus a descriptive table, a unit and sizes; PaperA's baseline value is re-measured on two parts."""
+    raw = raw3()
+    raw["entities"][2]["unit"] = "t/ha"
+    raw["measurements"][0] |= {"n": 30}
+    raw["measurements"] += [
+        {"id": "V3", "design": "X1", "subject": "N2", "context": None, "condition": "north half", "measure": "N3", "value": 13.0, "n": 20},
+        {"id": "V4", "design": "X1", "subject": "N2", "context": None, "condition": "south half", "measure": "N3", "value": 16.0, "n": 10}]
+    raw["measurements"][0]["pools"] = ["V3", "V4"]                      # (20 x 13 + 10 x 16) / 30 = 14.0
+    raw["tables"] = [{"id": "S1", "paper": "PaperA", "design": "X1", "kind": "protocol", "caption": "Field protocol.",
+                      "columns": ["Step", "Setting"], "rows": [["Plot size", "4 m x 4 m"], ["Plots", 30]]}]
+    return raw
+
+
+def test_rich_world_is_valid_and_finalize_fills_the_new_optional_keys():
+    s = st.finalize(rich3(), "c")
+    assert st.validate_study(s, 3) == []
+    assert s["entities"][0]["unit"] is None and s["entities"][2]["unit"] == "t/ha"
+    assert s["measurements"][1]["n"] is None and s["measurements"][1]["pools"] == [] and s["tables"][0]["design"] == "X1"
+    assert "S1" in st.all_ids(s)
+    old = study3()
+    del old["tables"]                                                   # a study stored before tables existed
+    assert st.validate_study(old, 3) == [] and st.items(old, "tables") == []
+    g = st.to_ttl(s)
+    assert "DescriptiveTable" in g and "sci:pools st:V3" in g and st.to_ttl(s) == g
+
+
+def test_pooled_value_must_equal_the_weighted_mean_of_its_parts():
+    """Regression (simplified_legal_002): one paper reported 0.42 on 74 items, a later paper 0.44 and 0.31 on the 55
+    and 19 items that make up the same 74. These cannot both hold: the parts pool to 0.40."""
+    raw = rich3()
+    raw["measurements"][0] |= {"value": 0.42, "n": 74}
+    raw["measurements"][2] |= {"value": 0.44, "n": 55}
+    raw["measurements"][3] |= {"value": 0.31, "n": 19}
+    msg = [i["detail"] for i in st.validate_study(st.finalize(raw, "c"), 3) if i["kind"] == "pooled"]
+    assert len(msg) == 1 and "V1 = 0.42" in msg[0] and "55 x 0.44 + 19 x 0.31" in msg[0] and "0.4066" in msg[0]
+    raw["measurements"][0]["value"] = 0.41                              # 0.4066 rounds to 0.41: consistent
+    assert [i for i in st.validate_study(st.finalize(raw, "c"), 3) if i["kind"] == "pooled"] == []
+    raw["measurements"][0]["n"] = 80                                    # the sizes must add up as well
+    assert any("n = 80" in i["detail"] for i in st.validate_study(st.finalize(raw, "c"), 3))
+    raw["measurements"][0]["n"] = 74
+    raw["measurements"][2]["n"] = None                                  # a part without its size cannot be checked
+    assert any("needs `n`" in i["detail"] for i in st.validate_study(st.finalize(raw, "c"), 3))
+
+
+def test_a_restated_value_pools_one_measurement_and_must_be_equal():
+    raw = rich3()
+    raw["measurements"].append({"id": "V5", "design": "X1", "subject": "N1", "context": None, "condition": "restated",
+                                "measure": "N3", "value": 19.5, "pools": ["V2"]})
+    assert [i for i in st.validate_study(st.finalize(raw, "c"), 3) if i["kind"] == "pooled"] == []
+    raw["measurements"][-1]["value"] = 19.4
+    assert any(i["kind"] == "pooled" and "V5 = 19.4" in i["detail"] for i in st.validate_study(st.finalize(raw, "c"), 3))
+    raw["measurements"][-1]["pools"] = ["V9"]
+    assert any("pools must list ids" in i["detail"] for i in st.validate_study(st.finalize(raw, "c"), 3))
+
+
+@pytest.mark.parametrize("edit,needle", [
+    (lambda t: t.update(rows=[["only", "one"]]), "rows must be 2 to"),
+    (lambda t: t.update(rows=[["a", "b"], ["c"]]), "one non-empty cell"),
+    (lambda t: t.update(rows=[["a", ""], ["c", "d"]]), "one non-empty cell"),
+    (lambda t: t.update(columns=["only"]), "columns must be 2 to"),
+    (lambda t: t.update(caption=""), "caption must be a non-empty string"),
+    (lambda t: t.update(paper="PaperZ"), "unknown paper"),
+    (lambda t: t.update(paper="PaperB"), "design of the same paper"),
+    (lambda t: t.update(rows=[["see K03", "x"], ["c", "d"]]), "internal ids"),
+    (lambda t: t.update(id="T1"), "does not match"),
+])
+def test_descriptive_table_rules(edit, needle):
+    raw = rich3()
+    edit(raw["tables"][0])
+    assert any(needle in i["detail"] for i in st.validate_study(st.finalize(raw, "c"), 3))
+
+
+def test_unit_and_n_shapes_and_table_ops():
+    raw = rich3()
+    raw["entities"][2]["unit"] = 5
+    raw["measurements"][1]["n"] = 0
+    d = " | ".join(i["detail"] for i in st.validate_study(st.finalize(raw, "c"), 3))
+    assert "unit must be null or a short string" in d and "n must be null or a positive number" in d
+    s = st.finalize(rich3(), "c")
+    new = st.apply_ops(s, [{"op": "upsert", "table": "tables", "item": {**s["tables"][0], "caption": "New caption."}},
+                           {"op": "upsert", "table": "tables", "item": {"id": "S2", "paper": "PaperB", "kind": "cases",
+                                                                       "caption": "c", "columns": ["a", "b"], "rows": [[1, 2], [3, 4]]}}])
+    assert st.changed_ids(s, new) == ["S1", "S2"] and new["tables"][1]["design"] is None and st.validate_study(new, 3) == []
+    assert st.apply_ops(new, [{"op": "remove", "table": "tables", "id": "S2"}])["tables"] == new["tables"][:1]

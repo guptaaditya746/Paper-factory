@@ -157,7 +157,8 @@ class RepairMock:
         if "judge whether a gold answer" in p:
             bad = self.first and "REPAIRED-TEXT" not in p
             return reply({"results": [{"id": "Q01", "unambiguous": True, "gold_supported_by_passages": not bad,
-                                       "qualifications_needed_kept": True, "note": "the answer adds a fact" if bad else "ok"}]})
+                                       "qualifications_needed_kept": True, "minimal": True, "not_needed": [],
+                                       "note": "the answer adds a fact" if bad else "ok"}]})
         if "repair one gold answer" in p:
             return reply({"question_id": "Q01", "answerable": True, "reference_answer": "REPAIRED-TEXT",
                           "verdict": None, "required_propositions": [{"id": "AP1", "meaning": "REPAIRED-TEXT",
@@ -201,6 +202,78 @@ def test_gold_still_unsupported_after_the_repair_goes_to_the_private_queue_not_r
     assert row["status"] == "needs_review" and len(out["review_queue"]) == 1
     assert V.public_questions(out["questions"]) == [] and out["report"]["counts"]["needs_review"] == 1
     assert len([p for p in mock.prompts if "repair one gold answer" in p]) == 1
+
+
+class MinimalMock(RepairMock):
+    """The judge finds AP2 not asked for; the repair moves it to optional context (or, with `stubborn`, returns the
+    gold unchanged, as the recorded repair of simplified_legal_002 did for Q09, Q19, Q21 and Q22)."""
+
+    def __init__(self, stubborn=False, loose_number=False):
+        super().__init__(judge_unsupported_first=False)
+        self.stubborn, self.loose = stubborn, loose_number
+
+    @staticmethod
+    def items(p):
+        return json.JSONDecoder().raw_decode(p.split("\nITEMS\n", 1)[1].lstrip())[0]
+
+    def __call__(self, p):
+        if "compare an answer with a list" in p:
+            self.prompts.append(p)
+            ids = [r["id"] for r in self.items(p)[0]["gold"]["required_propositions"]]
+            return reply({"results": [{"id": "Q01", "coverage": [{"id": i, "covered": "yes"} for i in ids],
+                                       "verdict_agreement": "not_applicable", "contradicts_gold": False}]})
+        if "judge whether a gold answer" in p:
+            self.prompts.append(p)
+            over = len(self.items(p)[0]["gold"]["required_propositions"]) > 1
+            return reply({"results": [{"id": "Q01", "unambiguous": True, "gold_supported_by_passages": True,
+                                       "qualifications_needed_kept": True, "minimal": not over,
+                                       "not_needed": ["AP2"] if over else [], "note": "AP2 is a result; the question asks how." if over else "ok"}]})
+        if "repair one gold answer" in p:
+            self.prompts.append(p)
+            g = json.loads(p.split("\nGOLD\n", 1)[1].split("\n\nPROBLEM", 1)[0])
+            if not self.stubborn:
+                g["optional_context"] = g["required_propositions"][1:]
+                g["optional_context"] = [{"text": x["meaning"], "evidence_sets": x["evidence_sets"]} for x in g["optional_context"]]
+                g["required_propositions"] = g["required_propositions"][:1]
+            if self.loose:
+                g["required_propositions"][0]["meaning"] = "Biochar shortens maturity by 37 days."
+            return reply(g)
+        return super().__call__(p)
+
+
+def run_minimal(tmp_path, mock):
+    spans, refs, raw, ledger, q = qf_setup()
+    raw["required_propositions"].append({"id": "AP2", "meaning": "The index was high.", "evidence_sets": [[refs[1]]]})
+    ledger = B.qf_ledger(EXP_PAPERS, [raw], spans)
+    gold = [B._qf_finish(raw, q, ledger)]
+    return V.validate_benchmark(EXP_PAPERS, [q], gold, ledger, Config(out=tmp_path, ask=mock, workers=1, retries=0))
+
+
+def test_gold_that_asks_for_more_than_the_question_gets_the_one_repair(tmp_path):
+    mock = MinimalMock()
+    out = run_minimal(tmp_path, mock)
+    row, g = out["questions"][0], out["gold"][0]
+    assert row["status"] == "kept" and "gold_repaired" in row["flags"] and "gold_not_minimal" not in row["flags"]
+    assert [p["id"] for p in g["required_propositions"]] == ["AP1"] and g["optional_context"][0]["text"] == "The index was high."
+    sent = [p for p in mock.prompts if "repair one gold answer" in p]
+    assert len(sent) == 1 and "asks for more than the question" in sent[0] and "['AP2']" in sent[0]
+    assert out["report"]["per_question"]["Q01"]["judge"]["minimal"] is True       # the judgement after the repair
+
+
+def test_gold_still_not_minimal_after_the_one_repair_is_flagged_and_released_last(tmp_path):
+    mock = MinimalMock(stubborn=True)
+    out = run_minimal(tmp_path, mock)
+    row = out["questions"][0]
+    assert row["status"] == "kept" and "gold_not_minimal" in row["flags"]         # recorded, not silently accepted
+    assert len([p for p in mock.prompts if "repair one gold answer" in p]) == 1   # and no second repair
+    assert "gold_not_minimal" not in V.BLOCKING_FLAGS
+
+
+def test_number_missing_from_the_evidence_after_the_repair_goes_to_the_review_queue(tmp_path):
+    out = run_minimal(tmp_path, MinimalMock(loose_number=True))
+    row = out["questions"][0]
+    assert row["status"] == "needs_review" and "evidence_numbers_missing" in row["reasons"][0]
+    assert V.public_questions(out["questions"]) == []
 
 
 def test_cross_paper_record_separates_relevant_needed_to_answer_and_needed_to_verify():

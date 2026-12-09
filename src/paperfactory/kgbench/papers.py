@@ -9,6 +9,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 
 from paperfactory.kgbench.llm import Config, ask_items, ask_text, sha
+from paperfactory.kgbench.study import decimals
 
 NOTICE = "*Synthetic paper generated for benchmark research; not a real publication.*"
 MIN_WORDS = 1200
@@ -30,60 +31,181 @@ def filename(pid: str) -> str:
 
 # ------------------------------------------------------------------ tables
 
-def _fmt(v) -> str:
-    return f"{v:.3f}" if isinstance(v, (int, float)) and not isinstance(v, bool) else str(v)
+def _isnum(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _fmt(v, d: int | None = None, sign: bool = False) -> str:
+    """A cell: a number with `d` decimals (default: as written), a difference with its sign, text as it is."""
+    if not _isnum(v):
+        return str(v).replace("|", "/")
+    d = decimals(v) if d is None else d
+    return f"{v:+.{d}f}" if sign and round(v, d) != 0 else f"{abs(v) if round(v, d) == 0 else v:.{d}f}"
 
 
 def _uniq(xs) -> list:
     return list(dict.fromkeys(xs))
 
 
-def _first_sentence(text: str) -> str:
-    m = re.match(r"(.+?[.!?])(\s|$)", text.strip(), re.S)
-    return (m.group(1) if m else text).strip()
+def _cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def _common(values: list, default: str) -> str:
+    """The one value all items share (stripped, case kept), else `default`."""
+    vals = {str(v).strip() for v in values if str(v or "").strip()}
+    return vals.pop() if len(vals) == 1 and len(values) and all(str(v or "").strip() for v in values) else default
+
+
+def _pipe(head: list[str], body: list[list[str]]) -> str:
+    return "\n".join(["| " + " | ".join(head) + " |", "|" + "|".join(["---"] * len(head)) + "|"]
+                     + ["| " + " | ".join(r) + " |" for r in body])
+
+
+def _condition_layout(ms: list[dict]) -> str:
+    """Where the condition text of a group of measurements is shown: "caption" (one condition for all of them),
+    "context" (every context column has its own single condition: a caption note per column) or "row" (the same
+    subject is measured under several conditions in one column, so the condition is part of the row)."""
+    if len({m.get("condition") or "" for m in ms}) <= 1:
+        return "caption"
+    by: dict = {}
+    for m in ms:
+        by.setdefault(m.get("context"), set()).add(m.get("condition") or "")
+    return "context" if None not in by and all(len(v) == 1 for v in by.values()) else "row"
+
+
+def _results_table(x: dict, ms: list[dict], measures: list, ent: dict, derived: dict) -> dict:
+    """One results table of design `x` as a grid: rows are subjects (with the condition only where it tells rows
+    apart), columns are contexts (one measure) or measures (several measures, no contexts). A difference column
+    follows each value column that has derived values. Sizes (`n`) go where they are constant: caption, column
+    header or row label. Returns {"measure", "caption", "markdown"}."""
+    name = lambda i: ent[i]["name"] if i in ent else str(i)                                    # noqa: E731
+    layout = _condition_layout(ms)
+    key = (lambda m: (m["subject"], m.get("condition") or "")) if layout == "row" else (lambda m: (m["subject"], ""))
+    keys = _uniq(key(m) for m in ms)
+    subjects = _uniq(k[0] for k in keys)
+    by_cond = len(subjects) == 1 and layout == "row"          # one subject under several conditions: rows = conditions
+    ctxs = _uniq(m.get("context") for m in ms)
+    cols = [(c, measures[0]) for c in ctxs] if len(measures) == 1 else [(None, me) for me in measures]
+    cell: dict = {}
+    for m in ms:
+        cell.setdefault((key(m), m.get("context"), m["measure"]), m)
+    unit = {me: (ent.get(me) or {}).get("unit") for me in measures}
+    mname = {me: name(me) + (f" ({unit[me]})" if unit[me] and unit[me].lower() not in name(me).lower() else "")
+             for me in measures}
+    dec = {me: max([decimals(m["value"]) for m in ms if m["measure"] == me and _isnum(m["value"])] or [0])
+           for me in measures}
+    base = (x.get("baseline") or {}).get("subject")
+    delta = {col: any((m["id"], x["id"], col[1]) in derived for m in ms
+                      if m.get("context") == col[0] and m["measure"] == col[1]) for col in cols}
+    # sizes: constant -> caption; constant per column -> header; constant per row -> row label
+    size = lambda m: _fmt(m["n"]) if _isnum(m.get("n")) else ""                                # noqa: E731
+    ns = [size(m) for m in ms]
+    n_all = bool(ns) and all(ns) and len(set(ns)) == 1
+    col_n = {col: _common([size(m) for m in ms if m.get("context") == col[0] and m["measure"] == col[1]], "")
+             for col in cols}
+    n_col = not n_all and len(cols) > 1 and all(col_n.values())
+    row_n = {k: _common([size(m) for m in ms if key(m) == k], "") for k in keys}
+    n_row = not n_all and not n_col and all(row_n.values())
+
+    def col_head(col) -> str:
+        label = (name(col[0]) if col[0] else "Value") if len(measures) == 1 else mname[col[1]]
+        return label + (f" (n = {col_n[col]})" if n_col else "")
+
+    head = [_cap("condition" if by_cond else _common([(ent.get(s) or {}).get("kind") for s in subjects], "subject"))]
+    for col in cols:
+        head.append(col_head(col))
+        if delta[col]:
+            head.append("Δ" + (f" {name(col[0]) if len(measures) == 1 else mname[col[1]]}" if len(cols) > 1 else
+                               f" vs {name(base)}"))
+    body = []
+    for k in keys:
+        label = (k[1] if by_cond else name(k[0]) + (f" ({k[1]})" if k[1] else "")) + (f" (n = {row_n[k]})" if n_row else "")
+        row = [label]
+        for col in cols:
+            m = cell.get((k, col[0], col[1]))
+            row.append(_fmt(m["value"], dec[col[1]]) if m else "–")
+            if delta[col]:
+                d = derived.get((m["id"], x["id"], col[1])) if m else None
+                row.append(_fmt(d, dec[col[1]], sign=True) if d is not None else "–")
+        body.append(row)
+    what = mname[measures[0]] if len(measures) == 1 else ", ".join(mname[me] for me in measures)
+    by = "condition" if by_cond else _common([(ent.get(s) or {}).get("kind") for s in subjects], "subject")
+    ctx_kind = _common([(ent.get(c) or {}).get("kind") for c in ctxs if c], "group")
+    caption = f"{_cap(what)}{' of ' + name(subjects[0]) if by_cond else ''} by {by}"
+    caption += (f" and {ctx_kind}" if len(measures) == 1 and ctxs != [None] else "") + f" in the {x['kind']}."
+    if n_all:
+        caption += f" Every value is computed over n = {ns[0]}."
+    conds = _uniq(m.get("condition") or "" for m in ms)
+    if layout == "caption" and conds[0]:
+        caption += f" Condition: {conds[0]}."
+    elif layout == "context":
+        caption += " Conditions: " + "; ".join(
+            f"{name(c)}: {next(m.get('condition') or '' for m in ms if m.get('context') == c)}" for c in ctxs) + "."
+    if any(delta.values()):
+        caption += f" Δ: difference from {name(base)}."
+    return {"measure": ", ".join(name(me) for me in measures), "caption": caption, "markdown": _pipe(head, body)}
+
+
+def _described_table(t: dict) -> dict:
+    """A descriptive table of the world (text and number cells written by the world, never by the renderer)."""
+    cap = t["caption"].strip()
+    return {"measure": "", "caption": cap + ("" if cap.endswith((".", "?", "!")) else "."),
+            "markdown": _pipe([str(c).replace("|", "/") for c in t["columns"]], [[_fmt(c) for c in r] for r in t["rows"]])}
 
 
 def render_tables(study: dict, pid: str) -> list[dict]:
-    """One table per (design, measure) of paper `pid`: [{"id","design","measure","caption","markdown"}].
+    """The tables of paper `pid`: [{"id","design","kind","measure","caption","markdown"}], numbered T1.. in this order:
+    descriptive tables without a design, then per design its descriptive tables and its results tables.
 
-    Rows are subject (+ condition), columns are contexts (or one value column). With a declared baseline a
-    "Δ vs <baseline subject name>" column (one per context) holds exactly the study's derived values."""
-    name = {e["id"]: e["name"] for e in study["entities"]}
+    Results tables are grids built from the measurements (see `_results_table`): the measures of a design share one
+    table when they have no contexts and the same rows; otherwise each measure has its own table with one column
+    per context. Difference columns hold exactly the study's derived values. Nothing is computed here that the
+    study does not hold."""
+    ent = {e["id"]: e for e in study["entities"]}
     derived = {}
     for d in study.get("derived", []):
         row = next((i for i in d["inputs"] if i != d.get("baseline")), None)
         derived[(row, d["design"], d["measure"])] = d["value"]
+    own = [t for t in study.get("tables") or [] if t.get("paper") == pid]
+    out = [{"design": None, "kind": t["kind"], **_described_table(t)} for t in own if not t.get("design")]
+    for x in study.get("designs", []):
+        if x["paper"] != pid:
+            continue
+        out += [{"design": x["id"], "kind": t["kind"], **_described_table(t)} for t in own if t.get("design") == x["id"]]
+        out += [{"design": x["id"], "kind": "results", **_results_table(x, part, group, ent, derived)}
+                for group, part in _value_groups(study, x) if len(part) > 1]
+    return [{"id": f"T{n}", **t} for n, t in enumerate(out, 1)]
+
+
+def _value_groups(study: dict, x: dict) -> list[tuple[list, list[dict]]]:
+    """The measurements of design `x` grouped into tables: [(measures, measurements)]. The measures of a design
+    share one table when none has a context and all have the same rows; otherwise each measure is its own group."""
+    ms = [m for m in study.get("measurements", []) if m["design"] == x["id"]]
+    measures = _uniq(m["measure"] for m in ms)
+    layout = _condition_layout(ms)
+    rows_of = lambda me: {(m["subject"], (m.get("condition") or "") if layout == "row" else "")          # noqa: E731
+                          for m in ms if m["measure"] == me}
+    together = len(measures) > 1 and all(m.get("context") is None for m in ms) and \
+        all(rows_of(me) == rows_of(measures[0]) for me in measures)
+    return [(g, [m for m in ms if m["measure"] in g]) for g in ([measures] if together else [[me] for me in measures])]
+
+
+def single_values(study: dict, pid: str) -> list[dict]:
+    """Measured values that stand alone (a group of one value is not a table): the writer states them in the text."""
+    ent = {e["id"]: e for e in study["entities"]}
     out = []
     for x in study.get("designs", []):
         if x["paper"] != pid:
             continue
-        ms = [m for m in study.get("measurements", []) if m["design"] == x["id"]]
-        for measure in _uniq(m["measure"] for m in ms):
-            rows = [m for m in ms if m["measure"] == measure]
-            ctxs = _uniq(m.get("context") for m in rows)
-            keys = _uniq((m["subject"], m.get("condition") or "") for m in rows)
-            cell = {}
-            for m in rows:
-                cell.setdefault((m["subject"], m.get("condition") or "", m.get("context")), m)
-            base = (x.get("baseline") or {}).get("subject")
-            mark = f"Δ vs {name.get(base, base)}"
-            has_delta = base is not None and any((m["id"], x["id"], measure) in derived for m in rows)
-            head = ["Subject"] + [name.get(c, c) if c else "Value" for c in ctxs]
-            if has_delta:
-                head += [mark + (f" ({name.get(c, c)})" if c else "") if len(ctxs) > 1 else mark for c in ctxs]
-            lines = ["| " + " | ".join(head) + " |", "|" + "|".join(["---"] * len(head)) + "|"]
-            for subj, cond in keys:
-                label = name.get(subj, subj) + (f" ({cond})" if cond else "")
-                vals = [cell.get((subj, cond, c)) for c in ctxs]
-                cols = [_fmt(m["value"]) if m else "–" for m in vals]
-                if has_delta:
-                    cols += [_fmt(derived[(m["id"], x["id"], measure)]) if m and (m["id"], x["id"], measure) in derived
-                             else "–" for m in vals]
-                lines.append("| " + " | ".join([label] + cols) + " |")
-            caption = (f"{name.get(measure, measure)} in the {x['kind']}: {_first_sentence(x['description'])}"
-                       + (f" Δ columns give the difference from {name.get(base, base)}." if has_delta else ""))
-            out.append({"id": f"T{len(out) + 1}", "design": x["id"], "measure": name.get(measure, measure),
-                        "caption": caption, "markdown": "\n".join(lines)})
+        for _group, part in _value_groups(study, x):
+            if len(part) == 1:
+                m = part[0]
+                unit = (ent.get(m["measure"]) or {}).get("unit")
+                out.append({"measure": ent[m["measure"]]["name"], "of": ent[m["subject"]]["name"],
+                            **({"in": ent[m["context"]]["name"]} if m.get("context") in ent else {}),
+                            "condition": m.get("condition") or "", "value": _fmt(m["value"]) + (f" {unit}" if unit else ""),
+                            **({"n": m["n"]} if _isnum(m.get("n")) else {})})
     return out
 
 
@@ -98,13 +220,29 @@ _INSTRUCTION = {
 }
 
 
+def _short_entity(e: dict) -> dict:
+    return {"name": e["name"], "kind": e["kind"], "description": e["description"], **({"unit": e["unit"]} if e.get("unit") else {})}
+
+
+def paper_entities(study: dict, pid: str) -> list[dict]:
+    """Every entity the designs or measurements of paper `pid` use: name, kind, description (and unit). Their
+    descriptions are world content: the writer may state them, and the integrity check is shown them."""
+    ent = {e["id"]: e for e in study["entities"]}
+    dids = {x["id"] for x in study.get("designs", []) if x["paper"] == pid}
+    used = [e for x in study.get("designs", []) if x["id"] in dids for e in x["entities"]]
+    for m in study.get("measurements", []):
+        if m["design"] in dids:
+            used += [m["subject"], m.get("context"), m["measure"]]
+    return [_short_entity(ent[e]) for e in _uniq(u for u in used if u in ent)]
+
+
 def build_brief(study: dict, pid: str, options: dict) -> dict:
     """Connected knowledge for one paper (CONTRACT section 4). No LLM call."""
     paper = next(p for p in study["papers"] if p["id"] == pid)
     by = {p["id"]: p for p in study["propositions"]}
     ent = {e["id"]: e for e in study["entities"]}
     title = {p["id"]: p["title"] for p in study["papers"]}
-    short = lambda e: {"name": e["name"], "kind": e["kind"], "description": e["description"]}  # noqa: E731
+    short = _short_entity
     own = [p for p in study["propositions"] if p["paper"] == pid]
     tables = render_tables(study, pid)
     knowledge = []
@@ -122,11 +260,6 @@ def build_brief(study: dict, pid: str, options: dict) -> dict:
                              if x.get("baseline") and x["baseline"]["subject"] in ent else None),
                 "tables": [t["id"] for t in tables if t["design"] == x["id"]]}
                for x in study.get("designs", []) if x["paper"] == pid]
-    dids = {x["id"] for x in designs}
-    used = [e for x in study.get("designs", []) if x["id"] in dids for e in x["entities"]]
-    for m in study.get("measurements", []):
-        if m["design"] in dids:
-            used += [m["subject"], m.get("context"), m["measure"]]
     cites = []
     for ln in study["links"]:
         if ln["from"] != pid:
@@ -148,9 +281,19 @@ def build_brief(study: dict, pid: str, options: dict) -> dict:
         r["rel"] == "qualifies" and r["target"] in own_ids for r in p.get("relations", []))]
     return {"paper": {k: paper[k] for k in ("id", "title", "year", "role", "contribution", "method")},
             "knowledge": knowledge, "designs": designs,
-            "entities": [short(ent[e]) for e in _uniq(u for u in used if u in ent)],
-            "tables": tables, "cites": cites, "open_points": _uniq(open_pts), "limitations": _uniq(limits),
+            "entities": paper_entities(study, pid),
+            "tables": tables, "values": single_values(study, pid), "cites": cites,
+            "open_points": _uniq(open_pts), "limitations": _uniq(limits),
+            "length": length(len(knowledge) + sum(len(c["claims"]) for c in cites), len(tables)),
             "options": options or {}}
+
+
+def length(n_items: int, n_tables: int) -> dict:
+    """How long a paper should be for the knowledge it has: {"words": [low, high], "min_words"}. Length follows
+    content (about 90 words per knowledge item, 120 per table, 300 for the frame), so a thin brief gives a short
+    paper instead of a padded one. `min_words` is what check_paper enforces; it never exceeds MIN_WORDS."""
+    low = max(700, min(3500, 90 * n_items + 120 * n_tables + 300))
+    return {"words": [low, int(low * 1.35)], "min_words": min(MIN_WORDS, int(0.75 * low))}
 
 
 def build_briefs(study: dict, options: dict) -> dict:
@@ -161,8 +304,8 @@ def build_briefs(study: dict, options: dict) -> dict:
 
 def _study_ids(study: dict) -> list[str]:
     ids = [p["id"] for p in study["papers"]]
-    for k in ("entities", "designs", "propositions", "measurements", "derived"):
-        ids += [x["id"] for x in study.get(k, [])]
+    for k in ("entities", "designs", "propositions", "measurements", "derived", "tables"):
+        ids += [x["id"] for x in study.get(k) or []]
     return _uniq(ids)
 
 
@@ -182,6 +325,8 @@ def _texts(study: dict) -> list[str]:
     t += [x["description"] for x in study.get("designs", [])]
     t += [p["statement"] + " " + (p.get("scope") or "") for p in study["propositions"]]
     t += [str(m.get("condition", "")) + " " + str(m["value"]) for m in study.get("measurements", [])]
+    for x in study.get("tables") or []:
+        t += [str(x.get("caption", "")), *map(str, x.get("columns") or []), *[str(c) for r in x.get("rows") or [] for c in r]]
     return t
 
 
@@ -191,9 +336,9 @@ def _clean_num(text: str) -> str:
 
 def _allowed(study: dict) -> list[float]:
     """Numbers the prose may use: measurements, derived values, numbers in this study's own text; with percent forms."""
-    vals = [abs(float(m["value"])) for m in study.get("measurements", [])
-            if isinstance(m["value"], (int, float)) and not isinstance(m["value"], bool)]
+    vals = [abs(float(m["value"])) for m in study.get("measurements", []) if _isnum(m["value"])]
     vals += [abs(float(d["value"])) for d in study.get("derived", [])]
+    vals += [float(m["n"]) for m in study.get("measurements", []) if _isnum(m.get("n"))]
     vals += [float(n) for t in _texts(study) for n in NUM.findall(SECREF.sub(" ", _clean_num(t)))]
     return _uniq(vals + [v * 100 for v in vals])
 
@@ -258,6 +403,10 @@ def check_paper(md: str, brief: dict, study: dict | None) -> list[str]:
         n = md.count(f"[[TABLE {t['id']}]]") + md.count(t["markdown"])
         if n != 1:
             fails.append(f"table {t['id']} must be placed exactly once as [[TABLE {t['id']}]] on its own line (found {n})")
+        elif (m := re.search(rf"(?m)^(.*?)\[\[TABLE {t['id']}\]\](.*)$", md)) and (
+                m.group(2).strip() or (m.group(1).strip() and not re.search(r"[.!?:;)\"”*]$", m.group(1).strip()))):
+            fails.append(f"[[TABLE {t['id']}]] stands inside a sentence. Put it alone on its own line: end the sentence "
+                         "before it and start a new paragraph after it")
     known = {t["id"] for t in brief["tables"]}
     fails += [f"unknown placeholder [[TABLE {m}]]" for m in _uniq(PLACE.findall(md)) if m not in known]
     body = PLACE.sub(" ", md)
@@ -276,8 +425,9 @@ def check_paper(md: str, brief: dict, study: dict | None) -> list[str]:
     if bad:
         fails.append("numbers not given in the brief (use only numbers from the tables and the knowledge, "
                      "small counts up to 20, and years): " + ", ".join(bad))
-    if len(md.split()) < MIN_WORDS:
-        fails.append(f"too short: write at least {MIN_WORDS} words")
+    need = (brief.get("length") or {}).get("min_words", MIN_WORDS)
+    if len(md.split()) < need:
+        fails.append(f"too short: write at least {need} words")
     refs = _split_refs(md)[1].lower()
     main_l = main.lower()
     for c in brief["cites"]:
@@ -480,8 +630,11 @@ def published_passages(cited_md: str, statements: list[str]) -> list[str]:
 
 
 def _finalize(md: str, brief: dict) -> str:
+    """Tables in place of their placeholders, each as its own block (blank line before and after, so a table is
+    never fused into a sentence); "Table T1" in the prose becomes "Table 1"; the notice is appended."""
     for t in brief["tables"]:
-        md = md.replace(f"[[TABLE {t['id']}]]", _table_block(t))
+        md = re.sub(rf"[ \t]*\n*[ \t]*\[\[TABLE {t['id']}\]\][ \t]*\n*", lambda _m, t=t: "\n\n" + _table_block(t) + "\n\n", md)
+    md = re.sub(r"\b(Tables?) T(\d+)\b", r"\1 \2", md)
     return md.rstrip() + "\n\n" + NOTICE + "\n"
 
 

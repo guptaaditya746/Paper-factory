@@ -3,7 +3,7 @@ import json
 
 from paperfactory.kgbench import benchmark as B
 
-from .bench_fixtures import EXP_LEDGER, EXP_STUDY
+from .bench_fixtures import EXP_LEDGER, EXP_PAPERS, EXP_STUDY
 
 
 def test_private_id_check_flags_real_ids_only():
@@ -79,3 +79,58 @@ def test_select_diversity_and_non_guessable_first():
 
 def test_questions_json_helpers_roundtrip():
     assert json.loads(json.dumps(B.select([], [], 3))) == [[], []]
+
+
+# ---------------------------------------------------------------- one result is not asked again and again
+
+def test_select_prefers_new_target_points_and_minimal_gold():
+    qs = [vq("Q01", "explanation", "kept") | {"targets": ["PaperA:K01"]},
+          vq("Q02", "methodology", "kept") | {"targets": ["PaperA:K01"]},          # same point as Q01
+          vq("Q03", "methodology", "kept") | {"targets": ["PaperA:K02"]},
+          vq("Q04", "conceptual", "kept", ["gold_not_minimal"]) | {"targets": ["PaperA:K09"]}]
+    gold = [vg(f"Q0{i}", ["PaperA"]) for i in range(1, 5)]
+    assert [q["id"] for q in B.select(qs, gold, 2)[0]] == ["Q01", "Q03"]          # Q02 repeats Q01's point
+    assert [q["id"] for q in B.select(qs, gold, 3)[0]] == ["Q01", "Q02", "Q03"]   # gold that over-asks is released last
+    assert len(B.select(qs, gold, 4)[0]) == 4
+
+
+def test_a_candidate_whose_points_all_have_two_candidates_is_dropped(tmp_path):
+    from paperfactory.kgbench.llm import Config
+    from paperfactory.tests.kgbench import v2_studies as S
+    study = S.experimental()
+    words = ["soil", "water", "yield", "season", "weeds"]
+    cands = [{"category": "explanation", "question": f"How does {w} change under drip irrigation {n}?", "targets": ["PaperA:K03"]}
+             for n, w in enumerate(words[:3])]
+    cands += [{"category": "factual", "question": "Which weeds dominate flooded tomato plots?", "targets": ["PaperA:K03", "PaperA:K04"]}]
+    cfg = Config(out=tmp_path, ask=lambda p: json.dumps({"candidates": cands}))
+    out = B.generate_questions_qf({"PaperA": "text"}, study, {}, cfg)
+    assert [q["question"] for q in out] == [cands[0]["question"], cands[1]["question"], cands[3]["question"]]
+    rejected = next(r for r in cfg.log if r.get("stage") == "questions.filter")["rejected"]
+    assert len(rejected) == 1 and "the same result asked again" in rejected[0]["why"][0]
+
+
+# ---------------------------------------------------------------- numbers of a gold item must be in its evidence
+
+def test_numbers_of_a_gold_item_must_stand_in_each_of_its_evidence_sets():
+    """Regression (simplified_legal_002 Q15): an essential qualification said "only 19 queries" and cited a sentence
+    without that number."""
+    g = gold_item("Q03", required_propositions=[
+        {"id": "AP1", "meaning": "Turning raised the germination index from 0.61 to 0.82, a gain of 0.21.", "evidence_sets": [["E001"]]},
+        {"id": "AP2", "meaning": "Maturity came nine days sooner, after 20 days.", "evidence_sets": [["E002"], ["E004"]]}],
+        essential_qualifications=[{"text": "Only 19 piles were studied.", "evidence_sets": [["E003"]]}])
+    bad = B.unsupported_numbers(g, EXP_LEDGER, EXP_PAPERS)
+    assert bad == ["AP2 states 20 but its evidence ['E002'] does not",
+                   "essential qualification 1 states 19 but its evidence ['E003'] does not"]
+    ok = gold_item("Q03", required_propositions=[
+        {"id": "AP1", "meaning": "The index rose by 0.21 (to 82%) in 2 of 3 runs.", "evidence_sets": [["E001"]]}])
+    assert B.unsupported_numbers(ok, EXP_LEDGER, EXP_PAPERS) == []       # difference, percentage, counts up to 10
+
+
+def test_a_table_row_counts_with_its_header_and_caption():
+    doc = "# T\n\n## Results\n\n**Table 1.** Hit rate at 25 by method.\n\n| Method | narrow (n = 74) | broad |\n|---|---|---|\n| whole | 0.42 | 0.88 |\n"
+    row = "| whole | 0.42 | 0.88 |"
+    e = {"id": "E1", "paper_id": "PaperA", "quote": row, "start": doc.index(row), "end": doc.index(row) + len(row)}
+    assert B.evidence_text(e, {"PaperA": doc}).splitlines()[:2] == ["**Table 1.** Hit rate at 25 by method.", "| Method | narrow (n = 74) | broad |"]
+    g = gold_item("Q03", required_propositions=[{"id": "AP1", "meaning": "On the 74 narrow items the hit rate at 25 was 0.42, not 0.3.",
+                                                  "evidence_sets": [["E1"]]}])
+    assert B.unsupported_numbers(g, {"evidence": [e]}, {"PaperA": doc}) == ["AP1 states 0.3 but its evidence ['E1'] does not"]

@@ -93,6 +93,7 @@ def _counts(study: dict, integrity_report: dict | None, val: dict, kept: list, p
     world = json.loads(wr.read_text(encoding="utf-8")) if wr.exists() else {"issues": []}
     return {"propositions_by_type": dict(Counter(p["type"] for p in study["propositions"])),
             "designs": len(study["designs"]), "measurements": len(study["measurements"]),
+            "descriptive_tables": len(study.get("tables") or []),
             "links_by_kind": dict(Counter(x["kind"] for x in study["links"])),
             "world_review_issues": len(world["issues"]),
             "world_review_resolved": sum(bool(i.get("resolved")) for i in world["issues"]),

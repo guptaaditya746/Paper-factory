@@ -50,7 +50,7 @@ def test_clean_papers_cost_one_call_each_and_are_unchanged(tmp_path):
     out, _ = run(tmp_path, ask)
     assert out["papers"] == DATA["papers"] and ask.n("check") == 3 and ask.n("paragraphs") == 0
     assert I.counts(out["report"]) == {"issues_found": 0, "issues_resolved": 0, "issues_by_kind": {},
-                                       "papers_repaired": 0, "recheck_issues": 0}
+                                       "papers_repaired": 0, "recheck_issues": 0, "recheck_on_unchanged_text": 0}
     assert (tmp_path / "c" / "private" / "integrity.json").exists()
 
 
@@ -84,15 +84,49 @@ def test_one_issue_is_repaired_locally_rechecked_and_recorded(tmp_path):
     assert I.counts(out["report"])["issues_resolved"] == 1
 
 
-def test_an_issue_the_recheck_finds_again_stops_the_run(tmp_path):
-    again = lambda p: {"issues": [{"kind": "invented_finding", "passages": [re.search(r"\[(P\d+)\]", p.split("Paper:\n<<<\n")[1]).group(1)],  # noqa: E731
-                                   "promised": None, "detail": "still there"}]}
-    ask, _, _ = make_ask("PaperB", recheck=again)
+NEW_SENTENCE = "A further subgroup showed the same pattern in the second cohort."
+
+
+def swap_in_a_new_claim(ask, text):
+    """Make the mocked repair replace the flagged sentence by another new claim (instead of deleting it)."""
+    def repair(p):
+        b = json.JSONDecoder().raw_decode(p.split("\nBlocks:\n")[1])[0][0]
+        return {"blocks": [{"id": b["id"], "text": b["text"].replace(text, NEW_SENTENCE)}]}
+    ask.h["paragraphs"] = repair
+
+
+def flag(where):
+    """A recheck reply that reports the first id-carrying passage for which `where(sentence text)` holds."""
+    def recheck(p):
+        body = p.split("Paper:\n<<<\n")[1]
+        sid = next(m.group(1) for m in re.finditer(r"\[(P\d+)\] ([^\[]+)", body) if where(m.group(2)))
+        return {"issues": [{"kind": "invented_finding", "passages": [sid], "promised": None, "detail": "still there"}]}
+    return recheck
+
+
+def test_an_issue_the_recheck_finds_in_the_repaired_text_stops_the_run(tmp_path):
+    ask, text, _ = make_ask("PaperB", recheck=flag(lambda t: "second cohort" in t))
+    swap_in_a_new_claim(ask, text)
     with pytest.raises(StageError, match="after the one repair") as e:
         run(tmp_path, ask)
     assert e.value.details["remaining"]["PaperB"] and ask.n("paragraphs") == 1          # not repaired a second time
     saved = json.loads((tmp_path / "c" / "private" / "integrity.json").read_text())
     assert saved["PaperB"]["issues"][0]["resolved"] is False and saved["PaperB"]["recheck_issues"]
+    assert saved["PaperB"]["recheck_unchanged"] == []
+
+
+def test_a_recheck_issue_on_a_sentence_the_repair_did_not_touch_is_recorded_and_does_not_stop_the_run(tmp_path):
+    """Recorded in richness_practice_003 (PaperA): the repair changed one clause of a paragraph, and the recheck then
+    reported another sentence of that paragraph, word for word as the complete check had already read it."""
+    ask, text, _ = make_ask("PaperB", recheck=flag(lambda t: "second cohort" not in t))
+    swap_in_a_new_claim(ask, text)
+    out, _ = run(tmp_path, ask)
+    rec = out["report"]["PaperB"]
+    assert rec["issues"][0]["resolved"] is True and rec["remaining"] == [] and rec["recheck_issues"] == []
+    assert len(rec["recheck_unchanged"]) == 1 and rec["recheck_unchanged"][0]["detail"] == "still there"
+    c = I.counts(out["report"])
+    assert c["recheck_issues"] == 0 and c["recheck_on_unchanged_text"] == 1 and c["issues_resolved"] == 1
+    assert NEW_SENTENCE in out["papers"]["PaperB"]
 
 
 def test_a_repair_that_changes_nothing_leaves_the_issue_open(tmp_path):
@@ -177,3 +211,26 @@ def test_a_contradiction_between_two_paragraphs_is_resolved_by_editing_one(tmp_p
     out, _ = run(tmp_path, Router(check=check, paragraphs=repair))
     rec = out["report"]["PaperA"]
     assert len(rec["repair"]["changed_blocks"]) == 1 and rec["issues"][0]["resolved"] is True and rec["remaining"] == []
+
+
+def test_world_view_names_the_tables_and_single_values_as_world_content():
+    from paperfactory.tests.kgbench import v2_studies as S
+    s = S.experimental()
+    s["tables"] = [{"id": "S1", "paper": "PaperA", "design": "X1", "kind": "protocol", "caption": "Field protocol.",
+                    "columns": ["Step", "Setting"], "rows": [["Plots", 48], ["Season", "one"]]}]
+    view = I.world_view(s, "PaperA", {})
+    assert [(t["table"], t["kind"]) for t in view["tables"]] == [("Table 1", "protocol"), ("Table 2", "results"),
+                                                                   ("Table 3", "results"), ("Table 4", "results")]
+    assert view["values"] == []
+    assert {"name": "Drip irrigation", "kind": "method", "description": "Water delivered at the root zone through tubes."} in view["entities"]
+    assert view["entities"] == P.build_brief(s, "PaperA", {})["entities"]        # the checker sees what the writer saw
+    from paperfactory.kgbench import llm
+    assert "printed by code from the world" in llm.prompt("check_paper_integrity")[0]
+
+
+def test_the_paragraph_repair_is_given_design_and_entity_descriptions():
+    from paperfactory.tests.kgbench import v2_studies as S
+    s = S.experimental()
+    k = I._knowledge(I.world_view(s, "PaperA", {}), P.build_brief(s, "PaperA", {}))
+    assert {"described": "Site Alpha (site): A clay-soil field."} in k
+    assert any(x.get("described", "").startswith("field experiment: Paired plots") for x in k)

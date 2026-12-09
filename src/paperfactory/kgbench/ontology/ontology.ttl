@@ -3,11 +3,12 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
-# Small vocabulary for scientific knowledge, version 2 (9 Dec 2026). Plain RDFS; no OWL reasoning.
+# Small vocabulary for scientific knowledge, version 3 (9 Dec 2026, scientific richness). Plain RDFS; no OWL reasoning.
 # This file is the single definition of the controlled vocabulary: kgbench/study.py loads the proposition types,
 # statuses, proposition relations, paper link kinds and fidelity values from it. The study itself is canonical as
 # JSON (private/study.json); study.ttl is a deterministic export using these terms.
-# Version 1 is kept in ontology/v1/ontology.ttl.
+# Versions 1 and 2 are kept in ontology/v1/ and ontology/v2/. Version 3 adds the proposition types Example and
+# Implication, descriptive tables, and unit, n and pools for measurements.
 
 # ---------------------------------------------------------------- classes
 sci:Study a rdfs:Class ; rdfs:comment "One generated collection of related papers with their shared knowledge." .
@@ -15,6 +16,7 @@ sci:Paper a rdfs:Class ; rdfs:comment "A paper in the collection." .
 sci:Entity a rdfs:Class ; rdfs:comment "Anything a design or measurement refers to: a method, dataset, annotator group, category, theory, metric..." .
 sci:Design a rdfs:Class ; rdfs:comment "How one paper obtains its evidence or develops its argument: an experiment, annotation study, conceptual analysis, case study, survey... Optional." .
 sci:Measurement a rdfs:Class ; rdfs:comment "One recorded value (number or short text) of one subject under one condition for one measure. Optional." .
+sci:DescriptiveTable a rdfs:Class ; rdfs:comment "A table of text and numbers that a paper sets up or proposes (dataset characteristics, configuration, taxonomy, comparison of cases or approaches). Holds no measured outcome. Optional." .
 sci:Derived a rdfs:Class ; rdfs:comment "A value computed by code from measurements: a difference to the design's declared baseline." .
 sci:PaperLink a rdfs:Class ; rdfs:comment "A typed relationship from a citing paper to an earlier cited paper." .
 sci:PaperLinkKind a rdfs:Class ; rdfs:comment "Kind of a paper link." .
@@ -31,8 +33,10 @@ sci:Method rdfs:subClassOf sci:Proposition ; rdfs:comment "An approach, procedur
 sci:Assumption rdfs:subClassOf sci:Proposition ; rdfs:comment "Something taken as given without being examined in the paper." .
 sci:Hypothesis rdfs:subClassOf sci:Proposition ; rdfs:comment "A proposed explanation or prediction." .
 sci:Observation rdfs:subClassOf sci:Proposition ; rdfs:comment "What was seen (in data, annotations, cases or texts), stated without explanation; may be qualitative." .
+sci:Example rdfs:subClassOf sci:Proposition ; rdfs:comment "One concrete case described in detail: a worked example, an instance of a category, or a counterexample that a claim does not cover." .
 sci:Result rdfs:subClassOf sci:Proposition ; rdfs:comment "An outcome of a design: a measured, coded or analysed finding." .
-sci:Interpretation rdfs:subClassOf sci:Proposition ; rdfs:comment "An explanation or conclusion drawn from observations or results." .
+sci:Interpretation rdfs:subClassOf sci:Proposition ; rdfs:comment "An explanation, mechanism, argument or conclusion drawn from observations or results." .
+sci:Implication rdfs:subClassOf sci:Proposition ; rdfs:comment "What follows for practice or for later research if the paper's points hold: a recommendation or a consequence." .
 sci:Contribution rdfs:subClassOf sci:Proposition ; rdfs:comment "What the paper adds: a framework, taxonomy, dataset, method, finding or synthesis." .
 sci:Limitation rdfs:subClassOf sci:Proposition ; rdfs:comment "A weakness or boundary that restricts what can be concluded." .
 sci:AttributedClaim rdfs:subClassOf sci:Proposition ; rdfs:comment "A statement in one paper about what an earlier, cited paper said or found." .
@@ -95,6 +99,12 @@ sci:subject a rdf:Property ; rdfs:domain sci:Measurement ; rdfs:range sci:Entity
 sci:context a rdf:Property ; rdfs:domain sci:Measurement ; rdfs:range sci:Entity .
 sci:measure a rdf:Property ; rdfs:range sci:Entity .
 sci:condition a rdf:Property ; rdfs:range xsd:string .
+sci:unit a rdf:Property ; rdfs:domain sci:Entity ; rdfs:range xsd:string ; rdfs:comment "Unit of a measure entity (%, ms, tokens...)." .
+sci:n a rdf:Property ; rdfs:domain sci:Measurement ; rdfs:comment "Number of units (queries, plots, documents, participants) the value is computed over." .
+sci:pools a rdf:Property ; rdfs:domain sci:Measurement ; rdfs:range sci:Measurement ; rdfs:comment "The subject value equals the n-weighted mean of the object values (one object: the same value re-reported)." .
+sci:tableOf a rdf:Property ; rdfs:domain sci:DescriptiveTable ; rdfs:range sci:Paper .
+sci:caption a rdf:Property ; rdfs:range xsd:string .
+sci:cells a rdf:Property ; rdfs:range xsd:string ; rdfs:comment "Columns and rows of a descriptive table as JSON." .
 sci:input a rdf:Property ; rdfs:domain sci:Derived ; rdfs:range sci:Measurement .
 sci:baseline a rdf:Property ; rdfs:domain sci:Derived ; rdfs:range sci:Measurement .
 sci:status a rdf:Property ; rdfs:range sci:Status .

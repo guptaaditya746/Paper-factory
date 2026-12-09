@@ -40,24 +40,129 @@ def test_tables_one_per_design_and_measure_with_caption_and_measure(exp):
 def test_delta_equals_derived_and_sign_is_row_minus_baseline(exp):
     t1, t2, _ = P.render_tables(exp, "PaperA")
     head, body = rows(t1["markdown"])
-    assert head[:3] == ["Subject", "Site Alpha", "Site Beta"]
-    assert "Δ vs Flood irrigation (Site Alpha)" in head
+    assert head == ["Method", "Site Alpha", "Δ Site Alpha", "Site Beta", "Δ Site Beta"]      # row kind, contexts, deltas
     base, drip = body
     assert base[0].startswith("Flood irrigation") and drip[0].startswith("Drip irrigation")
-    # every delta cell = (row - baseline row) computed from the printed values, and = the derived value
-    for col, d in ((1, 1.2), (2, 0.6)):
+    # every delta cell = (row - baseline row) computed from the printed values, and = the derived value, with its sign
+    for col, d in ((1, 1.2), (3, 0.6)):
         printed = float(drip[col]) - float(base[col])
-        assert abs(printed - d) < 1e-9 and drip[col + 2] == f"{d:.3f}"
-        assert base[col + 2] == "–"
+        assert abs(printed - d) < 1e-9 and drip[col + 1] == f"{d:+.1f}"
+        assert base[col + 1] == "–"
+    assert "Δ: difference from Flood irrigation." in t1["caption"]
     head2, body2 = rows(t2["markdown"])
-    assert head2 == ["Subject", "Value", "Δ vs Flood irrigation"]
-    assert body2[1][2] == "-300.000" and float(body2[1][1]) - float(body2[0][1]) == -300
+    assert head2 == ["Method", "Value", "Δ vs Flood irrigation"]
+    assert body2[1][2] == "-300" and float(body2[1][1]) - float(body2[0][1]) == -300
 
 
 def test_each_value_in_exactly_one_cell_under_its_measure(exp):
     ts = {t["measure"]: t["markdown"] for t in P.render_tables(exp, "PaperA")}
-    assert "5.200" in ts["Yield (t/ha)"] and "5.200" not in ts["Water use (m3)"]
-    assert "600.000" in ts["Water use (m3)"] and "600.000" not in ts["Yield (t/ha)"]
+    assert "| 5.2 |" in ts["Yield (t/ha)"] and "5.2" not in ts["Water use (m3)"]
+    assert "| 600 |" in ts["Water use (m3)"] and "600" not in ts["Yield (t/ha)"]
+
+
+def test_numbers_keep_the_precision_they_were_written_with():
+    """Regression (simplified_legal_002): "about four percent" was printed as 4.000 and 0.9 beside 0.88 as 0.900."""
+    assert (P._fmt(4.0), P._fmt(0.42), P._fmt(74), P._fmt(0.9, 2), P._fmt(0.39, 2, sign=True)) == ("4", "0.42", "74", "0.90", "+0.39")
+    assert P._fmt(-0.02, 2, sign=True) == "-0.02" and P._fmt(0.0, 2, sign=True) == "0.00" and P._fmt("a|b") == "a/b"
+
+
+def grid_study(conditions=("74 pairs, one model", "46 pairs, one model"), n=(74, 46)):
+    """One design, two methods x two subsets, the condition text repeating the subset (as Haiku wrote it in 002)."""
+    ent = [("N1", "method", "whole-text scoring", ""), ("N2", "method", "best-part scoring", ""),
+           ("N3", "subset", "narrow items", ""), ("N4", "subset", "broad items", ""), ("N5", "metric", "hit rate", "")]
+    vals = [("V1", "N1", "N3", 0, 0.42), ("V2", "N2", "N3", 0, 0.81), ("V3", "N1", "N4", 1, 0.88), ("V4", "N2", "N4", 1, 0.9)]
+    s = {"id": "g", "papers": [S.paper("PaperA", "Grid", 2020)], "links": [],
+         "entities": [{"id": i, "kind": k, "name": nm, "description": d, "unit": None} for i, k, nm, d in ent],
+         "designs": [{"id": "X1", "paper": "PaperA", "kind": "comparison", "description": "d", "entities": ["N1", "N2"],
+                      "baseline": {"subject": "N1", "condition": conditions[0]}}],
+         "propositions": [S.prop("K01", "Result", "r", "PaperA", design="X1")],
+         "measurements": [{"id": i, "design": "X1", "subject": su, "context": c, "condition": conditions[k], "measure": "N5",
+                           "value": v, "n": n[k] if n else None, "pools": []} for i, su, c, k, v in vals]}
+    from paperfactory.kgbench import study as st
+    s["derived"] = st.compute_derived(s)
+    return s
+
+
+def test_a_condition_that_only_repeats_the_column_does_not_split_the_rows():
+    """Regression (simplified_legal_002, Paper B): every (subject, condition) was its own row, so a 2 x 2 design became
+    four rows with half of the cells empty. One row per subject, one column per context; sizes in the header."""
+    (t,) = P.render_tables(grid_study(), "PaperA")
+    head, body = rows(t["markdown"])
+    assert head == ["Method", "narrow items (n = 74)", "Δ narrow items", "broad items (n = 46)", "Δ broad items"]
+    assert body == [["whole-text scoring", "0.42", "–", "0.88", "–"], ["best-part scoring", "0.81", "+0.39", "0.90", "+0.02"]]
+    assert "–" not in [c for r in body for c in (r[1], r[3])]                  # no empty value cell
+    assert t["caption"].startswith("Hit rate by method and subset in the comparison.")
+    assert "narrow items: 74 pairs, one model" in t["caption"] and t["kind"] == "results"
+
+
+def test_empty_conditions_need_no_caption_note_and_constant_n_goes_to_the_caption():
+    (t,) = P.render_tables(grid_study(conditions=("", ""), n=(60, 60)), "PaperA")
+    head, _ = rows(t["markdown"])
+    assert head[1] == "narrow items" and "Condition" not in t["caption"] and "n = 60" in t["caption"]
+
+
+def test_measures_without_contexts_share_one_table_with_units_and_a_single_value_is_not_a_table():
+    ent = [("N1", "system", "Alpha", None), ("N2", "system", "Beta", None), ("N3", "metric", "accuracy", "%"),
+           ("N4", "metric", "latency", "ms"), ("N5", "metric", "agreement", None), ("N6", "group", "raters", None)]
+    ms = [("V1", "X1", "N1", "N3", 71.5), ("V2", "X1", "N2", "N3", 80.25), ("V3", "X1", "N1", "N4", 12), ("V4", "X1", "N2", "N4", 30),
+          ("V5", "X2", "N6", "N5", 0.71)]
+    s = {"id": "m", "papers": [S.paper("PaperA", "M", 2020)], "links": [], "derived": [],
+         "entities": [{"id": i, "kind": k, "name": nm, "description": "", "unit": u} for i, k, nm, u in ent],
+         "designs": [{"id": "X1", "paper": "PaperA", "kind": "benchmark", "description": "d", "entities": [], "baseline": None},
+                     {"id": "X2", "paper": "PaperA", "kind": "rating study", "description": "d", "entities": [], "baseline": None}],
+         "propositions": [S.prop("K01", "Result", "r", "PaperA", design="X1")],
+         "measurements": [{"id": i, "design": x, "subject": su, "context": None, "condition": "", "measure": me, "value": v,
+                           "n": 3 if i == "V5" else None, "pools": []} for i, x, su, me, v in ms]}
+    (t,) = P.render_tables(s, "PaperA")
+    head, body = rows(t["markdown"])
+    assert head == ["System", "accuracy (%)", "latency (ms)"]
+    assert body == [["Alpha", "71.50", "12"], ["Beta", "80.25", "30"]]
+    assert P.single_values(s, "PaperA") == [{"measure": "agreement", "of": "raters", "condition": "", "value": "0.71", "n": 3}]
+    b = P.build_brief(s, "PaperA", {})
+    assert b["values"] == P.single_values(s, "PaperA") and [t["id"] for t in b["tables"]] == ["T1"]
+
+
+def test_descriptive_tables_are_printed_as_written_and_come_before_the_results(exp):
+    s = copy.deepcopy(exp)
+    s["tables"] = [{"id": "S1", "paper": "PaperA", "design": "X1", "kind": "protocol", "caption": "Field protocol",
+                    "columns": ["Step", "Setting"], "rows": [["Plot size", "4 m x 4 m"], ["Plots", 48], ["Season", "one"]]},
+                   {"id": "S2", "paper": "PaperA", "design": None, "kind": "category scheme", "caption": "Irrigation types.",
+                    "columns": ["Type", "Criterion"], "rows": [["drip", "at the root"], ["flood", "whole field"]]}]
+    ts = P.render_tables(s, "PaperA")
+    assert [(t["id"], t["kind"]) for t in ts][:3] == [("T1", "category scheme"), ("T2", "protocol"), ("T3", "results")]
+    assert ts[1]["caption"] == "Field protocol." and rows(ts[1]["markdown"]) == (["Step", "Setting"], [
+        ["Plot size", "4 m x 4 m"], ["Plots", "48"], ["Season", "one"]])
+    b = P.build_brief(s, "PaperA", {})
+    md = paper_md(b, "The protocol used 48 plots of 4 m.")
+    assert P.check_paper(md, b, s) == []                       # numbers of a descriptive table are allowed in the prose
+    assert P.render_tables(exp, "PaperB") == []
+
+
+def test_table_placeholder_must_stand_alone_and_finalize_never_fuses_a_table(exp):
+    """Regression (simplified_legal_002, Paper C): the placeholder sat inside a sentence, so the caption and the
+    last table row were fused with the prose."""
+    b = P.build_brief(exp, "PaperA", {})
+    md = paper_md(b).replace("[[TABLE T1]]", "The yields are in [[TABLE T1]]. They differ.")
+    assert any("stands inside a sentence" in f for f in P.check_paper(md, b, exp))
+    cut = paper_md(b).replace("[[TABLE T1]]", "The yields are shown in [[TABLE T1]]")
+    assert any("stands inside a sentence" in f for f in P.check_paper(cut, b, exp))
+    tail = paper_md(b).replace("[[TABLE T1]]", "The yields follow. [[TABLE T1]]")          # after a finished sentence: fine,
+    assert P.check_paper(tail, b, exp) == []                                                # _finalize makes it a block
+    assert "The yields follow.\n\n**Table 1.**" in P._finalize(tail, b)
+    out = P._finalize("# T\n\nText before.\n[[TABLE T1]]\nText after, see Table T1 and Tables T2.\n", b)
+    block = P._table_block(b["tables"][0])
+    assert f"Text before.\n\n{block}\n\nText after, see Table 1 and Tables 2." in out
+    assert P._to_template(P._finalize(paper_md(b), b), b).count("[[TABLE T1]]") == 1
+
+
+def test_length_follows_the_amount_of_knowledge(exp):
+    thin, rich = P.length(7, 1), P.length(26, 3)
+    assert thin == {"words": [1050, 1417], "min_words": 787}
+    assert rich["words"][0] == 3000 and rich["min_words"] == P.MIN_WORDS and P.length(200, 9)["words"][0] == 3500
+    b = P.build_brief(exp, "PaperA", {})
+    assert b["length"] == P.length(len(b["knowledge"]), len(b["tables"]))
+    short = paper_md(b).replace(FILLER, " ".join(["word"] * 300))
+    assert any(f"at least {b['length']['min_words']} words" in f for f in P.check_paper(short, b, exp))
 
 
 def test_text_values_printed_as_is_and_no_delta_for_them(exp):
@@ -235,7 +340,7 @@ def test_generate_papers_order_published_passages_and_finalize(tmp_path, exp):
     assert "published_passages" in b_prompt and "Drip irrigation raised yield by 1.2 t/ha at Site Alpha, a clay field." in b_prompt
     assert "Irrigation Choices Revisited" not in a_prompt           # the cited paper never sees its citer
     assert "[[TABLE T1]]" not in out["PaperA"] and out["PaperA"].count("**Table 1.**") == 1
-    assert "5.200" in out["PaperA"] and out["PaperA"].rstrip().endswith(P.NOTICE)
+    assert "| 5.2 |" in out["PaperA"] and out["PaperA"].rstrip().endswith(P.NOTICE)
     assert "intentional" in b_prompt.lower()                        # citation instruction reaches the writer
 
 

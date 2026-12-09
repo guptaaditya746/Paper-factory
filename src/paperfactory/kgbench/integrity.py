@@ -5,8 +5,10 @@ and chronology through `papers.check_citations`), passage ids, block locating, s
 resolved. Haiku only judges meaning (prompts/check_paper_integrity.md) and rewrites the flagged paragraphs
 (papers.repair_blocks). Per paper: check -> repair the flagged paragraphs once -> check the changed paragraphs once.
 Every issue found and its outcome is recorded in private/integrity.json. An issue the single repair did not resolve
-(and any issue the recheck finds) stops the run with a StageError; the reviewer is noisy, so nothing is dropped
-silently, but nothing is repaired a second time either.
+(and any issue the recheck finds in a sentence the repair wrote or changed) stops the run with a StageError; the
+reviewer is noisy, so nothing is dropped silently, but nothing is repaired a second time either. A recheck issue that
+names only sentences the repair left untouched is recorded as `recheck_unchanged` and does not stop the run: the one
+complete check already read those sentences, and the recheck exists to verify the repair.
 """
 from __future__ import annotations
 
@@ -30,8 +32,10 @@ def _best_block(doc: str, text: str) -> dict | None:
 
 
 def world_view(study: dict, pid: str, docs: dict[str, str]) -> dict:
-    """What one paper is checked against: its statements, designs, promised contributions (ids C1..) and what it says
-    about cited papers with the cited paper's own wording."""
+    """What one paper is checked against: its statements, designs, the entities they use (the named methods, data,
+    groups and measures with their descriptions, as the writer saw them), tables (captions; the cells are in the paper and
+    come from the world), single measured values, promised contributions (ids C1..) and what it says about cited
+    papers with the cited paper's own wording."""
     paper = next(p for p in study["papers"] if p["id"] == pid)
     by = {p["id"]: p for p in study["propositions"]}
     own = [p for p in study["propositions"] if p["paper"] == pid]
@@ -46,6 +50,10 @@ def world_view(study: dict, pid: str, docs: dict[str, str]) -> dict:
     return {"statements": [{k: p[k] for k in ("id", "type", "status", "statement", "scope")}
                            for p in own if p["type"] != "AttributedClaim"],
             "designs": [{k: d[k] for k in ("id", "kind", "description")} for d in study["designs"] if d["paper"] == pid],
+            "entities": P.paper_entities(study, pid),
+            "tables": [{"table": f"Table {t['id'][1:]}", "kind": t["kind"], "caption": t["caption"]}
+                       for t in P.render_tables(study, pid)],
+            "values": P.single_values(study, pid),
             "promised": [{"id": x["id"].split(".")[1], "what": x["what"], "delivered_by": x["delivered_by"]}
                          for x in paper.get("promised") or []],
             "cited_claims": claims}
@@ -55,6 +63,8 @@ def _knowledge(view: dict, brief: dict) -> list[dict]:
     """The controlled commitments handed to the paragraph repair."""
     out = [{"statement": s["statement"], "status": s["status"], "scope": s["scope"]} for s in view["statements"]]
     out += [{"promised_contribution": x["what"], "delivered_by": x["delivered_by"]} for x in view["promised"]]
+    out += [{"described": f"{d['kind']}: {d['description']}"} for d in view.get("designs", [])]
+    out += [{"described": f"{e['name']} ({e['kind']}): {e['description']}"} for e in view.get("entities", []) if e.get("description")]
     for ct in brief.get("cites", []):
         out += [{"statement": c["attributed"], "about_cited_paper": ct["title"], "instruction": c["instruction"]}
                 for c in ct["claims"]]
@@ -109,7 +119,8 @@ def _key(i: dict) -> tuple:
 
 def check_paper_integrity(pid: str, doc: str, brief: dict, study: dict, view: dict, cfg: Config) -> tuple[str, dict]:
     """(final text, record). The record lists every issue with `resolved` and the issues that remain."""
-    rec: dict = {"issues": [], "repair": None, "recheck_issues": [], "unusable_items": 0, "python": [], "remaining": []}
+    rec: dict = {"issues": [], "repair": None, "recheck_issues": [], "recheck_unchanged": [], "unusable_items": 0,
+                 "python": [], "remaining": []}
     found, rec["unusable_items"] = _check(pid, doc, view, cfg, None, "")
     rec["issues"] = [{"id": f"{pid}.i{n}", **i} for n, i in enumerate(found, 1)]
     new = doc
@@ -120,7 +131,14 @@ def check_paper_integrity(pid: str, doc: str, brief: dict, study: dict, view: di
             rec["repair"] = {"targets": sorted(targets), "changed_blocks": sorted(changed), "rejected_edits": rejected}
             if changed:
                 again, n = _check(pid, new, view, cfg, changed, ".recheck")
-                rec["recheck_issues"], rec["unusable_items"] = again, rec["unusable_items"] + n
+                rec["unusable_items"] += n
+                # The recheck verifies the repair. An issue that names only sentences the repair left exactly as they
+                # were is a second look at text the complete check already passed: recorded, not a result of the repair.
+                before = {" ".join(x["text"].split()) for x in P.passages(doc)}
+                text = {x["id"]: " ".join(x["text"].split()) for x in P.passages(new)}
+                for i in again:
+                    old_text = bool(i["passages"]) and all(text[k] in before for k in i["passages"])
+                    rec["recheck_unchanged" if old_text else "recheck_issues"].append(i)
             else:
                 new = doc
         was = {b["id"]: b for b in P.blocks(doc)}
@@ -166,4 +184,5 @@ def counts(report: dict) -> dict:
     return {"issues_found": len(iss), "issues_resolved": sum(bool(i.get("resolved")) for i in iss),
             "issues_by_kind": {k: sum(i["kind"] == k for i in iss) for k in KINDS if any(i["kind"] == k for i in iss)},
             "papers_repaired": sum(bool(r["repair"] and r["repair"]["changed_blocks"]) for r in report.values()),
-            "recheck_issues": sum(len(r["recheck_issues"]) for r in report.values())}
+            "recheck_issues": sum(len(r["recheck_issues"]) for r in report.values()),
+            "recheck_on_unchanged_text": sum(len(r.get("recheck_unchanged") or []) for r in report.values())}

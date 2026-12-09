@@ -14,7 +14,8 @@ from pathlib import Path
 
 from . import papers as P
 from .benchmark import (JACCARD_MAX, VERDICTS, batches, ev_index, gold_problems, jaccard, papers_block, passage,
-                        papers_for_sets, private_id_hits, repair_gold_qf, tokens, unsupported_answer_sentences)
+                        papers_for_sets, private_id_hits, repair_gold_qf, tokens, unsupported_answer_sentences,
+                        unsupported_numbers)
 from .llm import Config, StageError, ask_items, ask_json
 
 COVERED = ("yes", "partly", "no")
@@ -183,8 +184,12 @@ def compare_coverage(q: dict, g: dict, answer: dict, cfg: Config, tag: str = "")
 def _judge_check(o) -> list[str]:
     if not isinstance(o, dict):
         return ["expected an object"]
-    return [f"{k} must be true or false" for k in ("unambiguous", "gold_supported_by_passages",
-                                                  "qualifications_needed_kept") if not isinstance(o.get(k), bool)]
+    f = [f"{k} must be true or false" for k in ("unambiguous", "gold_supported_by_passages",
+                                               "qualifications_needed_kept", "minimal") if not isinstance(o.get(k), bool)]
+    nn = o.get("not_needed", [])
+    if not (isinstance(nn, list) and all(isinstance(x, str) for x in nn)):
+        f.append("not_needed must be a list of strings")
+    return f
 
 
 def _judge_input(q: dict, g: dict, passages: list[dict]) -> dict:
@@ -195,8 +200,8 @@ def _judge_input(q: dict, g: dict, passages: list[dict]) -> dict:
 
 
 def _judge_item(o: dict) -> dict:
-    return {k: o[k] for k in ("unambiguous", "gold_supported_by_passages", "qualifications_needed_kept")} | {
-        "note": str(o.get("note", ""))}
+    return {k: o[k] for k in ("unambiguous", "gold_supported_by_passages", "qualifications_needed_kept", "minimal")} | {
+        "not_needed": list(o.get("not_needed") or []), "note": str(o.get("note", ""))}
 
 
 def judge_many(rows: list[tuple[dict, dict, list[dict]]], cfg: Config, tag: str = "", size: int = 4,
@@ -286,7 +291,7 @@ def _queue_entry(q: dict, g: dict, why: str, answers: list[dict]) -> dict:
 # found a caveat missing that the answer cannot do without, or the reference answer states things that no evidence
 # item backs. The other flags are diagnostics of the blind answer, the closed-book guess or the paper count; they do
 # not show a fault in the question or the gold.
-BLOCKING_FLAGS = ("qualifications_incomplete", "answer_not_itemised")
+BLOCKING_FLAGS = ("qualifications_incomplete", "answer_not_itemised", "evidence_numbers_missing")
 
 
 def _blind_problem(first: dict, cmp1: dict) -> str:
@@ -324,16 +329,25 @@ def _validate_one(q: dict, g: dict, papers: dict, ledger: dict, closed: dict, cf
     if not judged["unambiguous"]:
         out["reasons"].append("gold_ambiguous: " + judged["note"])
         return out
-    problem = None
+    problems = []
     bare = unsupported_answer_sentences(g) if "essential_qualifications" in g else []
+    loose = unsupported_numbers(g, ledger, papers)
     if not judged["gold_supported_by_passages"]:
-        problem = "A check against the cited passages found: " + judged["note"]
-    elif bare:
-        problem = ("These sentences of the reference answer are not stated by any required proposition, essential "
-                   f"qualification or optional-context item, so they have no evidence: {bare}. Give each an "
-                   "evidence-backed item, or delete the sentence.")
-    elif cmp1["contradicts_gold"] or cmp1["verdict_agreement"] == "disagree" or cmp1["disagrees"]:
-        problem = _blind_problem(first, cmp1)
+        problems.append("A check against the cited passages found: " + judged["note"])
+    if bare:
+        problems.append("These sentences of the reference answer are not stated by any required proposition, essential "
+                        f"qualification or optional-context item, so they have no evidence: {bare}. Give each an "
+                        "evidence-backed item, or delete the sentence.")
+    if loose:
+        problems.append("Numbers that the evidence of their item does not contain: " + "; ".join(loose) + ". Add the "
+                        "passage that states the number to the same inner list, or take the number out of the item.")
+    if not judged.get("minimal", True):
+        problems.append("The gold asks for more than the question does. Items a check found not needed: "
+                        f"{judged.get('not_needed') or 'see note'}. Note: {judged['note']} Apply the test to each of them "
+                        "and move those that fail to optional_context.")
+    if cmp1["contradicts_gold"] or cmp1["verdict_agreement"] == "disagree" or cmp1["disagrees"]:
+        problems.append(_blind_problem(first, cmp1))
+    problem = "\n".join(f"{n}. {x}" for n, x in enumerate(problems, 1)) if len(problems) > 1 else "".join(problems)
     if problem and ctx is not None:
         g2, why = repair_gold_qf(q, g, problem, papers, ctx["ledger"], ctx["spans"], cfg)
         out["detail"]["repair"] = {"problem": problem, "ok": g2 is not None, "why": why}
@@ -361,6 +375,10 @@ def _validate_one(q: dict, g: dict, papers: dict, ledger: dict, closed: dict, cf
         return out
     if not judged["qualifications_needed_kept"]:
         out["flags"].append("qualifications_incomplete")
+    if not judged.get("minimal", True):           # still more than the question asks after the one repair: recorded,
+        out["flags"].append("gold_not_minimal")   # released last (benchmark.select)
+    if unsupported_numbers(g, ledger, papers):
+        out["flags"].append("evidence_numbers_missing")
     if "essential_qualifications" in g and unsupported_answer_sentences(g):
         out["flags"].append("answer_not_itemised")
     if cmp1["disagrees"]:                         # omission only: diagnostic, the question stays

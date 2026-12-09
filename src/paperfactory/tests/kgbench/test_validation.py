@@ -49,7 +49,7 @@ class Mock:
             return reply({"results": out})
         if "judge whether a gold answer" in p:
             return reply({"results": [{"id": it["id"], "unambiguous": True, "gold_supported_by_passages": True,
-                                       "qualifications_needed_kept": True, "note": "ok"} | self.judge
+                                       "qualifications_needed_kept": True, "minimal": True, "not_needed": [], "note": "ok"} | self.judge
                                       for it in json_part(p, "ITEMS")]})
         if "from general knowledge" in p:
             ids = re.findall(r'"id": "(Q\d+)"', p)

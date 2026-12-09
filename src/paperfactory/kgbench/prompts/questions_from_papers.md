@@ -37,7 +37,17 @@ C. It does not reveal what the answerer should discover: no finding, number, cau
 D. It presupposes nothing the reader was not told: no unnamed paper, experiment, dataset or conclusion; no tentative interpretation turned into a fact. Ask "whether" or "how", not "why did X happen" when X is only suggested. Wording that implies an undisclosed finding or an unnamed work is a presupposition too (a word claiming what is standard or usual, "the existing X", "the proposed X", "the unnamed X"). Ask about the thing in general ("how do ... differ", "does ... change") and let the papers say what holds.
 E. Its scope is precise enough that a short answer can be defended from the papers (a setting, a method, a quantity, a population). If it is too broad, narrow the science; never add a document name to narrow it.
 F. The papers, not textbook knowledge, are needed to answer it.
-G. Questions answerable from one paper are fine. Some should need two or more contributions put together (a definition from one, a result from another, a limit that qualifies both); write such a question only when the content really needs the combination, and put every needed point in `targets`. Do not manufacture multi-paper dependence and do not force all questions to be multi-paper. A question about whether one work describes another fairly is citation verification, a different task from combining contributions.
+G. Prefer needs whose complete answer connects distinct pieces of knowledge over needs that one sentence or one table cell settles. Kinds of connection the papers may support (a menu, not a quota):
+   - a pattern across the rows or columns of a table together with the prose that explains or limits it;
+   - a method choice (how something was sampled, scored, controlled) and the conclusion that depends on it;
+   - a mechanism or argument: what is claimed, on which observations it rests, and what rival reading remains;
+   - alternative approaches compared on what each does and how each fared;
+   - a finding that holds under one condition and not under another, and what separates the conditions;
+   - a concrete case and the category, rule or claim it illustrates or breaks;
+   - knowledge from different sections of one paper (a definition, a procedure and a result);
+   - knowledge from two or more papers (a definition from one, a result from another, a later finding that qualifies or explains an earlier one).
+   Write such a question only when the content really needs the combination, and put every needed point in `targets`. Do not manufacture dependence: a question that one paper answers completely is fine, and a question must not be bent so that it needs two papers. A question about whether one work describes another fairly is citation verification, a different task from combining contributions.
+G2. A question that asks for a set (which approaches, what factors, which conditions) is about the whole set the papers hold, in whichever papers its members are. Put a point for every member in `targets`. If you mean only one member, ask about that one thing in the singular.
 H. Only a citation_fidelity or attribution question may name a work, by quoted title, authors or named method. Every other question is about the topic, not about a work: ask what is known, found, defined or limited in the field, and let the answer come from whichever papers hold it. A quoted title in any other question is a fault, because it tells the answerer where to look and turns the task into reading comprehension. Never write "according to", "as argued in", "as reported in" followed by a work.
 I. A question about limits or scope asks where a method, result or definition applies or has been tested (by setting, population, method), not "what limits does work X state".
 
@@ -47,7 +57,7 @@ Rules
 3. Never write an id (point ids, `K..`, `P..`) or a paper label. Never write "the paper", "the study", "the proposed approach", "the later work" or a nickname for a source document (for example "the sensor paper") for a work that is not identified by quoted title or name; a stand-in such as "a proposed sensor design" or "the calibration in X" that can only mean one document is the same fault. Ask about the thing itself instead.
 4. Use POINTS and OPPORTUNITIES only to find what the papers establish. Do not copy their wording, and do not copy a sentence from the papers.
 5. Do not invent a limitation, error or conflict. If the papers have no numbers, write no numerical questions.
-6. Each question differs from the others in topic or angle. Plain one-fact lookups are at most one in five.
+6. Each question differs from the others in what it is about. Spread the questions over the papers' knowledge: definitions, procedures, secondary and conditional findings, cases, explanations, limits and implications, not only the headline result. A point may be the main target of at most two questions, and then from different angles. Plain one-fact or one-number lookups are at most one in five.
 7. Write about N candidates, fewer if the content does not support that many different questions.
 
 Poor to better, on a made-up topic (do not reuse the topic or wording):

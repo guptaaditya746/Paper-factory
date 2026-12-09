@@ -23,6 +23,7 @@ QF_GOLD_BATCH = 6
 QF_EFFORT = "low"      # question and gold calls: at the default effort ~80% of the output tokens were hidden reasoning
 QF_GOLD_EFFORT = "medium"  # gold at low effort had thinner qualifications (1.21 vs 1.58 per question)
 FACTUAL_SHARE = 0.2          # at most this share of released questions may be plain factual lookups
+MAX_TARGET_USES = 2          # a candidate is dropped when every point it targets already has this many candidates
 
 
 # ---------------------------------------------------------------- small helpers
@@ -161,6 +162,46 @@ def unsupported_answer_sentences(g: dict, floor: float = 0.3) -> list[str]:
     return out
 
 
+def _numbers(text: str) -> list[tuple[float, int]]:
+    """(value, decimals as written) of every number in a text; thousands separators removed."""
+    return [(float(t), len(t.split(".")[1]) if "." in t else 0)
+            for t in P.NUM.findall(re.sub(r"(?<=\d),(?=\d{3}\b)", "", text))]
+
+
+def evidence_text(e: dict, papers: dict[str, str]) -> str:
+    """What one evidence record states: its quote; for a table row also the table's header line and caption."""
+    if not e["quote"].lstrip().startswith("|"):
+        return e["quote"]
+    doc = papers.get(e["paper_id"], "")
+    a = doc.rfind("\n\n", 0, e["start"])
+    a = a + 2 if a >= 0 else 0
+    before = paragraph_of(doc, max(a - 3, 0), max(a - 2, 0)) if a > 2 else ""
+    return "\n".join([before if before.startswith("**Table") else "", doc[a:].split("\n", 1)[0], e["quote"]])
+
+
+def unsupported_numbers(g: dict, ledger: dict, papers: dict[str, str]) -> list[str]:
+    """Numbers that a required proposition or an essential qualification states but an evidence set of that item
+    does not contain (as written, rounded, as a percentage, or as the sum or difference of two numbers there).
+    Deterministic part of evidence sufficiency; integers up to 10 are not checked (counts and names such as "top 10").
+    A hit goes to the one gold repair; whether the passages support the wording stays the judge's call."""
+    ev = ev_index(ledger)
+    out = []
+    items = [(p["id"], p["meaning"], p["evidence_sets"]) for p in g["required_propositions"]]
+    items += [(f"essential qualification {n}", x["text"], x["evidence_sets"])
+              for n, x in enumerate(g.get("essential_qualifications") or [], 1)]
+    for name, text, sets in items:
+        want = [(v, d) for v, d in _numbers(text) if not (d == 0 and v <= 10)]
+        for ids in sets if want else []:
+            have = {v for i in ids if i in ev for v, _ in _numbers(evidence_text(ev[i], papers))}
+            pool = have | {h * 100 for h in have} | {h / 100 for h in have}
+            if len(have) <= 40:
+                pool |= {abs(a - b) for a in have for b in have} | {a + b for a in have for b in have}
+            miss = sorted({v for v, d in want if not any(abs(h - v) < 1e-9 or abs(round(h, d) - v) < 1e-9 for h in pool)})
+            if miss:
+                out.append(f"{name} states {', '.join(f'{v:g}' for v in miss)} but its evidence {ids} does not")
+    return out
+
+
 def gold_problems(g: dict, q: dict, ledger: dict) -> list[str]:
     """Integrity checks of one gold entry (Haiku's part) against the ledger and its question."""
     ev = ev_index(ledger)
@@ -207,14 +248,21 @@ def gold_problems(g: dict, q: dict, ledger: dict) -> list[str]:
 # ---------------------------------------------------------------- selection
 
 def select(questions: list[dict], gold: list[dict], n: int) -> tuple[list[dict], list[dict]]:
-    """At most n questions with status "kept" and gold. Non-guessable first, then spread over category and target
-    papers (greedy); plain factual lookups are capped at FACTUAL_SHARE of n. Fewer than n is fine. Returned in
-    input order."""
+    """At most n questions with status "kept" and gold. Non-guessable first, then gold the judge found minimal, then
+    questions whose target points no picked question has yet (so one result is not asked again and again), then
+    spread over category and target papers (greedy); plain factual lookups are capped at FACTUAL_SHARE of n. Fewer
+    than n is fine. Returned in input order."""
     g = {x["question_id"]: x for x in gold}
     pool = [q for q in questions if q.get("status") == "kept" and q["id"] in g]
     cats: dict[str, int] = {}
     used: set[str] = set()
+    asked: set[str] = set()
     picked = []
+
+    def repeats(q) -> int:
+        """0 = some target point is new (or no targets recorded), 1 = every target point was already asked."""
+        t = set(q.get("targets") or [])
+        return int(bool(t) and t <= asked)
 
     def papers_of(q):
         return set(g[q["id"]]["papers_options"][0]) if g[q["id"]]["papers_options"] else set()
@@ -225,12 +273,13 @@ def select(questions: list[dict], gold: list[dict], n: int) -> tuple[list[dict],
             pool = [q for q in pool if q["category"] != "factual"]
             if not pool:
                 break
-        q = min(pool, key=lambda q: ("guessable" in q.get("flags", []), cats.get(q["category"], 0),
-                                     -len(papers_of(q) - used), q["id"]))
+        q = min(pool, key=lambda q: ("guessable" in q.get("flags", []), "gold_not_minimal" in q.get("flags", []),
+                                     repeats(q), cats.get(q["category"], 0), -len(papers_of(q) - used), q["id"]))
         pool.remove(q)
         picked.append(q)
         cats[q["category"]] = cats.get(q["category"], 0) + 1
         used |= papers_of(q)
+        asked |= set(q.get("targets") or [])
     picked.sort(key=lambda q: questions.index(q))
     return picked, [g[q["id"]] for q in picked]
 
@@ -282,11 +331,17 @@ def generate_questions_qf(papers: dict[str, str], study: dict, options: dict | N
     ids = private_ids(study, {"evidence": [], "occurrences": [], "documents": papers})
     ids |= {x["id"] for x in pts}
     kept, rejected = [], [{"item": b["item"], "why": b["fails"]} for b in bad]
+    uses: dict[str, int] = {}
     for c in good:
         c = {"category": c["category"], "question": c["question"].strip(), "targets": list(dict.fromkeys(c["targets"]))}
         why = qf_question_problems(c, by, ids)
         if not why and any(jaccard(c["question"], k["question"]) > JACCARD_MAX for k in kept):
             why = ["near duplicate of an earlier candidate"]
+        if not why and all(uses.get(t, 0) >= MAX_TARGET_USES for t in c["targets"]):
+            why = [f"every point it targets already has {MAX_TARGET_USES} candidates: the same result asked again"]
+        if not why:
+            for t in c["targets"]:
+                uses[t] = uses.get(t, 0) + 1
         if not why and (hits := vague_referents(c["question"])):
             c["source_referents"] = hits          # not rejected: the gold call rewrites it (question_review)
         (rejected.append({**c, "why": why}) if why else kept.append(c))

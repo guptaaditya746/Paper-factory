@@ -9,13 +9,13 @@ Data shapes and rules: `CONTRACT.md`. Ideas adopted from other projects: `REFERE
 
     cd services/paper-factory
     uv run python -m paperfactory.kgbench.generate --idea "..." --options '{"citation_errors": 1}' \
-        --out ../../runs/kgbench/collection_001 --total-budget 1000000
+        --out ../../runs/kgbench/collection_001          # --total-budget defaults to 2,000,000 for the whole collection
     uv run pytest -q src/paperfactory/tests/kgbench
 
 | Module | Stage |
 |---|---|
-| `study.py` | vocabulary from `ontology/ontology.ttl`, finalize, validate_study, review_world, repair_world, apply_ops, changed_ids, build_world, to_ttl |
-| `papers.py` | render_tables, build_brief(s), check_paper, check_citations, generate_papers (the writer), passages, repair_blocks |
+| `study.py` | vocabulary from `ontology/ontology.ttl`, finalize, validate_study (incl. descriptive tables and pooled values), review_world, repair_world, apply_ops, changed_ids, build_world, to_ttl |
+| `papers.py` | render_tables (grids with units, sizes and Δ; descriptive tables), single_values, length, build_brief(s), check_paper, check_citations, generate_papers (the writer), passages, repair_blocks |
 | `integrity.py` | check_paper_integrity per paper (check, one repair, one recheck), `integrity.json` |
 | `benchmark.py` | questions_from_papers, gold_from_passages (batched), evidence records, one gold repair, select |
 | `validation.py` | batched blind_answer, compare_coverage, judge_gold, closed_book, validate_benchmark, review queue, public_questions |
