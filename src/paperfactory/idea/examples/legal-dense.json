@@ -1,0 +1,9 @@
+{
+ "id": "legal-dense",
+ "idea": "Does dense retrieval beat BM25 on legal search, and when does it not?",
+ "types": ["method", "method", "comparison"],
+ "outcome": "mixed",
+ "field": "legal search (case law and statutes)",
+ "seed": 1,
+ "year": 2021
+}
