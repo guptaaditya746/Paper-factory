@@ -134,3 +134,15 @@ def test_a_table_row_counts_with_its_header_and_caption():
     g = gold_item("Q03", required_propositions=[{"id": "AP1", "meaning": "On the 74 narrow items the hit rate at 25 was 0.42, not 0.3.",
                                                   "evidence_sets": [["E1"]]}])
     assert B.unsupported_numbers(g, {"evidence": [e]}, {"PaperA": doc}) == ["AP1 states 0.3 but its evidence ['E1'] does not"]
+
+
+def test_implication_is_a_question_category(tmp_path):
+    """Recorded in simplified_legal_003: two candidates about practical implications came back with the category
+    "implication" (the world now has Implication points) and were dropped as an unknown category."""
+    from paperfactory.kgbench.llm import Config, prompt
+    from paperfactory.tests.kgbench import v2_studies as S
+    cands = [{"category": "implication", "question": "What should a grower check before switching to drip irrigation?",
+              "targets": ["PaperA:K06"]}]
+    cfg = Config(out=tmp_path, ask=lambda p: json.dumps({"candidates": cands}))
+    assert [q["category"] for q in B.generate_questions_qf({"PaperA": "text"}, S.experimental(), {}, cfg)] == ["implication"]
+    assert all(c in prompt("questions_from_papers")[0] for c in B.CATEGORIES)

@@ -13,7 +13,7 @@ from . import papers as P
 from .llm import Config, StageError, ask_items, ask_json, sha
 
 CATEGORIES = ["explanation", "synthesis", "claim_verification", "citation_fidelity", "methodology", "conceptual",
-              "scope_limitations", "contradiction_uncertainty", "factual"]
+              "scope_limitations", "contradiction_uncertainty", "implication", "factual"]
 VERDICTS = ("supported", "contradicted", "insufficient_support")
 FIDELITY_VERDICT = {"accurate": "supported", "overstated": "insufficient_support", "inaccurate": "contradicted"}
 VERDICT_CATEGORIES = ("claim_verification", "citation_fidelity")

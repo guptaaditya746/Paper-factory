@@ -28,7 +28,7 @@ N: {{n}}
 Output: one JSON object, no other text:
 {"candidates": [{"category": str, "question": str, "targets": [point ids]}]}
 
-`category` is private provisional metadata (a menu, not a quota; none is required): explanation, synthesis, claim_verification, citation_fidelity, methodology, conceptual, scope_limitations, contradiction_uncertainty, factual. Do not aim for a distribution; let the content decide.
+`category` is private provisional metadata (a menu, not a quota; none is required): explanation, synthesis, claim_verification, citation_fidelity, methodology, conceptual, scope_limitations, contradiction_uncertainty, implication (what follows for practice or later work), factual. Do not aim for a distribution; let the content decide.
 
 What a good question is
 A. It is an information need about a phenomenon, concept, method, finding, relationship, limitation or implication of the topic, written in the words of the field.
