@@ -126,7 +126,7 @@ def check_paper_integrity(pid: str, doc: str, brief: dict, study: dict, view: di
         was = {b["id"]: b for b in P.blocks(doc)}
         left = {_key(i) for i in rec["recheck_issues"]}
         for i in rec["issues"]:
-            moved = bool(i["target_blocks"]) and all(remap((was[b]["start"], was[b]["end"])) is None for b in i["target_blocks"]) \
+            moved = any(remap((was[b]["start"], was[b]["end"])) is None for b in i["target_blocks"]) \
                 if rec["repair"] and rec["repair"]["changed_blocks"] else False
             i["resolved"] = moved and _key(i) not in left
     rec["python"] = P.check_paper(new, brief, study)

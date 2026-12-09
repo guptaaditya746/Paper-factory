@@ -153,3 +153,27 @@ def test_prompt_has_policy_scope_and_all_kinds():
     for k in I.KINDS:
         assert f"`{k}`" in t
     assert "NOT defects" in t and "explanations" in t
+
+
+def test_a_contradiction_between_two_paragraphs_is_resolved_by_editing_one(tmp_path):
+    """Recorded in simplified_legal_001 (PaperC): the repair edited one of the two flagged paragraphs; the recheck found nothing."""
+    md = DATA["papers"]["PaperA"]
+    ps = P.passages(md)
+    bl = {b["id"]: b for b in P.blocks(md)}
+    two = [x for x in ps if bl[x["block"]]["kind"] == "text" and len(x["text"]) > 80][5::7][:2]
+    assert two[0]["block"] != two[1]["block"]
+    issue = {"issues": [{"kind": "contradiction", "passages": [x["id"] for x in two], "promised": None, "detail": "they differ"}]}
+
+    def check(p):
+        if doc_of(p, "check") != "PaperA":
+            return {"issues": []}
+        return {"issues": []} if "\nScope: only the passages with ids" in p else issue
+
+    def repair(p):
+        b = json.JSONDecoder().raw_decode(p.split("\nBlocks:\n")[1])[0]
+        assert len(b) == 2
+        return {"blocks": [{"id": b[0]["id"], "text": b[0]["text"].replace(two[0]["text"], "").strip() or "Only this remains here."},
+                           {"id": b[1]["id"], "text": b[1]["text"]}]}
+    out, _ = run(tmp_path, Router(check=check, paragraphs=repair))
+    rec = out["report"]["PaperA"]
+    assert len(rec["repair"]["changed_blocks"]) == 1 and rec["issues"][0]["resolved"] is True and rec["remaining"] == []
