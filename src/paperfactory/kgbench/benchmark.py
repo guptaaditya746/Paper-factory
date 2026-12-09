@@ -1,7 +1,7 @@
 """Questions and gold for kgbench (CONTRACT section 6). Haiku proposes; Python checks ids, evidence and set logic.
 
-Questions are written from the published meaning of verified occurrences. Gold is derived from the published
-passages. Python sets what the ledger already fixes (citation-fidelity verdict, min_papers, papers_options).
+Question-first: candidate questions are written from the published papers (the world's statements are hints, never
+evidence); gold names passages, Python builds quotes and offsets and derives min_papers and papers_options.
 """
 from __future__ import annotations
 
@@ -18,7 +18,6 @@ VERDICTS = ("supported", "contradicted", "insufficient_support")
 FIDELITY_VERDICT = {"accurate": "supported", "overstated": "insufficient_support", "inaccurate": "contradicted"}
 VERDICT_CATEGORIES = ("claim_verification", "citation_fidelity")
 JACCARD_MAX = 0.6
-GOLD_BATCH = 4
 QF_MODE = "question_first"
 QF_GOLD_BATCH = 6
 QF_EFFORT = "low"      # question and gold calls: at the default effort ~80% of the output tokens were hidden reasoning
@@ -49,14 +48,6 @@ def ev_index(ledger: dict) -> dict[str, dict]:
     return {e["id"]: e for e in ledger["evidence"]}
 
 
-def verified_occurrences(ledger: dict) -> dict[str, dict]:
-    return {o["occurrence"]: o for o in ledger["occurrences"] if o.get("verified")}
-
-
-def verified_evidence(ledger: dict) -> set[str]:
-    return {i for o in verified_occurrences(ledger).values() for s in o["sufficient_sets"] for i in s}
-
-
 def _strs(x) -> bool:
     return isinstance(x, list) and all(isinstance(i, str) for i in x)
 
@@ -76,10 +67,9 @@ def passage(e: dict, papers: dict[str, str]) -> dict:
 # ---------------------------------------------------------------- private ids
 
 def private_ids(study: dict | None, ledger: dict) -> set[str]:
-    """The actual ids of this study and ledger: paper, entity, design, proposition, measurement, derived, evidence,
-    occurrence. Short purely alphabetic ids (like "A") are left out because they equal ordinary words."""
+    """The actual ids of this study and ledger: paper, entity, design, proposition, measurement, derived, evidence.
+    Short purely alphabetic ids (like "A") are left out because they equal ordinary words."""
     ids = set(ledger.get("documents", {})) | {e["id"] for e in ledger["evidence"]}
-    ids |= {o["occurrence"] for o in ledger["occurrences"]} | {o["knowledge_id"] for o in ledger["occurrences"]}
     for s in (study or {}).get("papers", []):
         ids.add(s["id"])
     for table in ("entities", "designs", "propositions", "measurements", "derived"):
@@ -109,28 +99,6 @@ def vague_referents(question: str) -> list[str]:
     return [m.group(0) for m in VAGUE_REFERENT.finditer(question)]
 
 
-def question_problems(c: dict, ledger: dict, ids: set[str]) -> list[str]:
-    """Python checks of one candidate; [] means keep."""
-    f = []
-    if c["category"] not in CATEGORIES:
-        f.append(f"unknown category {c['category']!r}")
-    if not c["question"].strip():
-        f.append("empty question")
-    occ = verified_occurrences(ledger)
-    bad = [t for t in c["targets"] if t not in occ]
-    if bad or not c["targets"]:
-        f.append(f"targets missing or not verified occurrences: {bad}")
-    hits = private_id_hits(c["question"], ids)
-    if hits:
-        f.append(f"question contains private ids {hits}")
-    if c["category"] == "citation_fidelity":
-        att = [t for t in c["targets"] if occ.get(t, {}).get("role") == "attribution"
-               and (occ[t].get("published_fidelity") or {}).get("verdict") in FIDELITY_VERDICT]
-        if len(att) != 1:
-            f.append("citation_fidelity needs exactly one attribution target with a published fidelity")
-    return f
-
-
 def _candidate_shape(c) -> list[str]:
     if not (isinstance(c, dict) and isinstance(c.get("category"), str) and isinstance(c.get("question"), str)
             and _strs(c.get("targets"))):
@@ -138,69 +106,7 @@ def _candidate_shape(c) -> list[str]:
     return []
 
 
-def occurrences_for_prompt(ledger: dict) -> list[dict]:
-    """Verified occurrences, published meaning only (never `intended`, never the fidelity verdict)."""
-    out = []
-    for o in verified_occurrences(ledger).values():
-        item = {"id": o["occurrence"], "paper": o["paper_id"], "role": o["role"], "meaning": o["published_meaning"]}
-        if o["role"] == "attribution":
-            item["cites_paper"] = o.get("attributes_to")
-            item["about_occurrence"] = f"{o.get('attributes_to')}:{o.get('about')}"
-        out.append(item)
-    return out
-
-
-def generate_questions(papers: dict[str, str], ledger: dict, study: dict | None, plan: dict | None,
-                       options: dict | None, cfg: Config) -> list[dict]:
-    """Candidates [{id, category, question, targets}] that pass the Python checks; one Haiku call."""
-    links = [{k: x[k] for k in ("from", "to", "kind")} for x in (study or {}).get("links", [])]
-    good, bad = ask_items(cfg, "questions", "generate_questions", "candidates", _candidate_shape,
-                          envelope=lambda o: [] if o["candidates"] else ["write at least one candidate"],
-                          papers=papers_block(papers), occurrences=occurrences_for_prompt(ledger), links=links,
-                          opportunities=(plan or {}).get("question_opportunities", []), options=options or {},
-                          n=str(cfg.n_candidates))
-    ids = private_ids(study, ledger)
-    kept, rejected = [], [{"item": b["item"], "why": b["fails"]} for b in bad]
-    for c in good:
-        c = {"category": c["category"], "question": c["question"].strip(), "targets": list(dict.fromkeys(c["targets"]))}
-        why = question_problems(c, ledger, ids)
-        if not why and any(jaccard(c["question"], k["question"]) > JACCARD_MAX for k in kept):
-            why = ["near duplicate of an earlier candidate"]
-        if why:
-            rejected.append({**c, "why": why})
-        else:
-            kept.append(c)
-    out = [{"id": f"Q{n:02d}", **c} for n, c in enumerate(kept, 1)]
-    cfg.record({"stage": "questions.filter", "ok": True, "kept": len(out), "rejected": rejected})
-    return out
-
-
 # ---------------------------------------------------------------- gold
-
-def question_pool(q: dict, ledger: dict) -> list[str]:
-    """Evidence ids the gold of q may use: sufficient sets of its verified targets, plus the original passages of a
-    citation-fidelity target."""
-    occ, pool = verified_occurrences(ledger), []
-    for t in q["targets"]:
-        o = occ.get(t)
-        if not o:
-            continue
-        sets = list(o["sufficient_sets"]) + (o.get("published_fidelity") or {}).get("original_sets", [])
-        pool += [i for s in sets for i in s]
-    return sorted(dict.fromkeys(pool))
-
-
-def fixed_verdict(q: dict, ledger: dict) -> str | None:
-    """Citation fidelity verdict from the ledger's published_fidelity; None for other categories."""
-    if q["category"] != "citation_fidelity":
-        return None
-    occ = verified_occurrences(ledger)
-    for t in q["targets"]:
-        pf = (occ.get(t) or {}).get("published_fidelity")
-        if occ.get(t, {}).get("role") == "attribution" and pf:
-            return FIDELITY_VERDICT.get(pf["verdict"])
-    return None
-
 
 def papers_for_sets(props: list[dict], ledger: dict) -> tuple[int, list[list[str]]]:
     """(min_papers, papers_options): over one chosen evidence set per required proposition, the fewest distinct
@@ -258,10 +164,6 @@ def unsupported_answer_sentences(g: dict, floor: float = 0.3) -> list[str]:
 def gold_problems(g: dict, q: dict, ledger: dict) -> list[str]:
     """Integrity checks of one gold entry (Haiku's part) against the ledger and its question."""
     ev = ev_index(ledger)
-    if ledger.get("mode") == QF_MODE:      # evidence was built from this gold's own passage choices
-        verified = pool = set(ev)
-    else:
-        verified, pool = verified_evidence(ledger), set(question_pool(q, ledger))
     f = []
     if not isinstance(g.get("reference_answer"), str) or not g["reference_answer"].strip():
         f.append("reference_answer must be a non-empty string")
@@ -299,88 +201,7 @@ def gold_problems(g: dict, q: dict, ledger: dict) -> list[str]:
         for i in sorted({i for s in sets for i in s}):
             if i not in ev:
                 f.append(f"{name}: evidence id {i} does not exist")
-            elif i not in verified and i not in pool:
-                f.append(f"{name}: evidence id {i} comes from an unverified occurrence")
-            elif i not in pool:
-                f.append(f"{name}: evidence id {i} is not among this question's passages")
     return f
-
-
-def _check_gold(batch: list[dict], ledger: dict):
-    by_id = {q["id"]: q for q in batch}
-
-    def check(obj):
-        if not isinstance(obj, dict) or not isinstance(obj.get("gold"), list):
-            return ['expected {"gold": [..]}']
-        f, seen = [], set()
-        for g in obj["gold"]:
-            qid = g.get("question_id") if isinstance(g, dict) else None
-            if qid not in by_id:
-                f.append(f"unknown question_id {qid}")
-                continue
-            seen.add(qid)
-            f += [f"{qid}: {m}" for m in gold_problems(g, by_id[qid], ledger)]
-        return (f + [f"{q}: missing from output" for q in by_id if q not in seen])[:12]
-    return check
-
-
-def _finish(g: dict, q: dict, ledger: dict) -> dict:
-    """The final gold record: Python sets verdict rules, occurrences, min_papers and papers_options."""
-    props = [{"id": p["id"], "meaning": p["meaning"], "evidence_sets": p["evidence_sets"]}
-             for p in g["required_propositions"]]
-    low, options = papers_for_sets(props, ledger)
-    verdict = fixed_verdict(q, ledger) if q["category"] == "citation_fidelity" else (
-        g["verdict"] if q["category"] == "claim_verification" else None)
-    return {"question_id": q["id"], "category": q["category"], "reference_answer": g["reference_answer"].strip(),
-            "verdict": verdict, "required_propositions": props, "qualifications": list(g["qualifications"]),
-            "unjustified_conclusions": list(g["unjustified_conclusions"]), "occurrences": list(q["targets"]),
-            "min_papers": low, "papers_options": options}
-
-
-def _gold_input(q: dict, papers: dict, ledger: dict) -> dict:
-    ev, occ = ev_index(ledger), verified_occurrences(ledger)
-    pool = question_pool(q, ledger)
-    orig = {i for t in q["targets"] for s in (occ[t].get("published_fidelity") or {}).get("original_sets", []) for i in s}
-    return {"question_id": q["id"], "category": q["category"], "question": q["question"],
-            "fixed_verdict": fixed_verdict(q, ledger),
-            "points": [{"occurrence": t, "meaning": occ[t]["published_meaning"]} for t in q["targets"]],
-            "passages": [passage(ev[i], papers) for i in pool if i not in orig],
-            "original_passages": [passage(ev[i], papers) for i in pool if i in orig]}
-
-
-def _gold_batch(batch: list[dict], papers: dict, ledger: dict, cfg: Config) -> dict[str, dict]:
-    obj = ask_json(cfg, f"gold:{batch[0]['id']}", "generate_gold", _check_gold(batch, ledger),
-                   questions=[_gold_input(q, papers, ledger) for q in batch])
-    by_id = {q["id"]: q for q in batch}
-    return {g["question_id"]: _finish(g, by_id[g["question_id"]], ledger) for g in obj["gold"]}
-
-
-def _bad_output(e: StageError) -> bool:
-    """True when Haiku's output failed the checks after the bounded repairs; other StageErrors are infrastructure."""
-    return isinstance(e.details, dict) and bool(e.details.get("fails"))
-
-
-def generate_gold(candidates: list[dict], papers: dict[str, str], ledger: dict, cfg: Config) -> list[dict]:
-    """Gold per CONTRACT 6, batches of GOLD_BATCH in parallel. A batch that fails its checks is retried question by
-    question; gold that still fails is dropped with its reasons in cfg.log (stage "gold.dropped"). Exceptions from
-    crashed calls (and StageErrors that are not check failures) propagate."""
-    def one(batch):
-        try:
-            return _gold_batch(batch, papers, ledger, cfg)
-        except StageError as e:
-            if not _bad_output(e):
-                raise
-            if len(batch) == 1:
-                cfg.record({"stage": "gold.dropped", "ok": False, "question": batch[0]["id"], "fails": e.details["fails"]})
-                return {}
-        out = {}
-        for q in batch:
-            out.update(one([q]))
-        return out
-
-    with ThreadPoolExecutor(cfg.workers) as ex:
-        got = {k: v for r in ex.map(one, batches(candidates, GOLD_BATCH)) for k, v in r.items()}
-    return [got[q["id"]] for q in candidates if q["id"] in got]
 
 
 # ---------------------------------------------------------------- selection
@@ -447,8 +268,7 @@ def qf_question_problems(c: dict, points: dict[str, dict], ids: set[str]) -> lis
     return f
 
 
-def generate_questions_qf(papers: dict[str, str], study: dict, plan: dict | None, options: dict | None,
-                          cfg: Config) -> list[dict]:
+def generate_questions_qf(papers: dict[str, str], study: dict, options: dict | None, cfg: Config) -> list[dict]:
     """Candidates [{id, category, question, targets}] from the published papers plus the study's planned points;
     no ledger needed. One Haiku call; invalid candidates are dropped individually with reasons in cfg.log."""
     pts = study_points(study)
@@ -457,7 +277,7 @@ def generate_questions_qf(papers: dict[str, str], study: dict, plan: dict | None
     good, bad = ask_items(cfg, "questions", "questions_from_papers", "candidates", _candidate_shape, effort=QF_EFFORT,
                           envelope=lambda o: [] if o["candidates"] else ["write at least one candidate"],
                           papers=papers_block(papers), points=pts, links=links,
-                          opportunities=(plan or {}).get("question_opportunities", []), options=options or {},
+                          opportunities=[], options=options or {},
                           n=str(cfg.n_candidates))
     ids = private_ids(study, {"evidence": [], "occurrences": [], "documents": papers})
     ids |= {x["id"] for x in pts}

@@ -182,9 +182,10 @@ def generate_baseline(idea: dict, cfg: Config) -> dict:
         plan = run("plan", {"idea": idea, "n_papers": cfg.n_papers}, lambda: make_plan(idea, cfg))
         study = stub_study(plan, idea)
         texts = run("papers", {"idea": idea, "plan": plan}, lambda: write_papers(idea, plan, cfg))
-        cands, gold, val, sel, ledger = G._question_first(run, texts, study, plan, {}, cfg)
+        G._save(cfg.out / "private" / "plan.json", plan)          # the baseline's own plan; the world pipeline has none
+        cands, gold, val, sel, ledger = G._question_first(run, texts, study, {}, cfg)
         state["stage"] = "write"
-        m = G._write_outputs(idea, cfg, t0, plan, study, {}, texts, ledger, cands, gold, val, sel)
+        m = G._write_outputs(idea, cfg, t0, study, {}, texts, ledger, cands, gold, val, sel)
     except Exception as e:
         m = {**G._base_manifest(idea, cfg, t0, "failed"), "pipeline": PIPELINE, "failed_stage": state["stage"],
              "error": f"{type(e).__name__}: {e}", "events": cfg.events, "artifacts": state["artifacts"]}

@@ -13,12 +13,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import papers as P
-from .benchmark import (JACCARD_MAX, QF_MODE, VERDICTS, batches, ev_index, gold_problems, jaccard, papers_block, passage,
+from .benchmark import (JACCARD_MAX, VERDICTS, batches, ev_index, gold_problems, jaccard, papers_block, passage,
                         papers_for_sets, private_id_hits, repair_gold_qf, tokens, unsupported_answer_sentences)
 from .llm import Config, StageError, ask_items, ask_json
 
 COVERED = ("yes", "partly", "no")
-AGREEMENT = ("agree", "disagree", "not_applicable")
 CAVEAT = ("Agreement between Haiku calls is correlated evidence, not proof of validity. Kept questions passed "
           "Python checks (ids, evidence, set logic) and model checks; human review is still needed.")
 
@@ -110,13 +109,6 @@ def blind_answer(papers: dict[str, str], q: dict, cfg: Config, tag: str = "") ->
     got, why = _run_items(cfg, stage, "blind_answer", "answers", [q["id"]], _check_answer, None,
                           papers=papers_block(papers), questions=[{"id": q["id"], "question": q["question"]}])
     return _blind_item(papers, _one(stage, "blind_answer", got, why, q["id"]))
-
-
-def blind_answer_retry(papers: dict[str, str], q: dict, cfg: Config) -> dict:
-    """Unused by the pipeline: the old single-question retry prompt (prompts/blind_answer_retry.md)."""
-    obj = ask_json(cfg, f"blind:{q['id']}", "blind_answer_retry", _check_answer, effort="low",
-                   papers=papers_block(papers), question=q["question"])
-    return _blind_item(papers, obj)
 
 
 # ---------------------------------------------------------------- comparison
@@ -359,17 +351,13 @@ def _validate_one(q: dict, g: dict, papers: dict, ledger: dict, closed: dict, cf
                 return out
     if not judged["gold_supported_by_passages"]:
         why = "gold_unsupported: " + judged["note"]
-        if ctx is not None:                      # the one repair did not settle it: a human decides
-            out |= {"status": "needs_review", "queue": _queue_entry(q, g, why, [{"attempt": 1, **first, "comparison": cmp1}])}
+        out |= {"status": "needs_review", "queue": _queue_entry(q, g, why, [{"attempt": 1, **first, "comparison": cmp1}])}   # the one repair did not settle it: a human decides
         out["reasons"].append(why)
         return out
     if cmp1["contradicts_gold"] or cmp1["verdict_agreement"] == "disagree":
         why = "blind_contradicts_gold: the blind answer contradicts a gold the judge supports"
         out["reasons"].append(why)
-        if ctx is not None:
-            out |= {"status": "needs_review", "queue": _queue_entry(q, g, why, [{"attempt": 1, **first, "comparison": cmp1}])}
-        else:
-            out["queue"] = _queue_entry(q, g, why, [{"attempt": 1, **first, "comparison": cmp1}])
+        out |= {"status": "needs_review", "queue": _queue_entry(q, g, why, [{"attempt": 1, **first, "comparison": cmp1}])}
         return out
     if not judged["qualifications_needed_kept"]:
         out["flags"].append("qualifications_incomplete")
@@ -544,14 +532,12 @@ def validate_benchmark(papers: dict[str, str], candidates: list[dict], gold: lis
                        cfg: Config) -> dict:
     """{"questions": [candidate + status/reasons/flags], "gold": [...], "report": {...}, "review_queue": [...],
     "ledger": ledger}. Questions without valid gold are rejected without calls. Duplicates and near paraphrases:
-    the later one is rejected. In question-first runs (ledger mode) the one gold repair may add evidence records;
+    the later one is rejected. The one gold repair may add evidence records;
     the returned ledger holds them."""
     gmap = {g["question_id"]: g for g in gold}
     pending = [q for q in candidates if q["id"] in gmap]
     ledger = copy.deepcopy(ledger)
-    ctx = None
-    if ledger.get("mode") == QF_MODE:
-        ctx = {"ledger": ledger, "spans": {pid: {x["id"]: x for x in P.passages(t)} for pid, t in papers.items()}}
+    ctx = {"ledger": ledger, "spans": {pid: {x["id"]: x for x in P.passages(t)} for pid, t in papers.items()}}
     closed = closed_book(pending, cfg)
     ok = [q for q in pending if not gold_problems(gmap[q["id"]], q, ledger)]      # others are rejected without calls
     blinds = blind_answers(papers, ok, cfg)         # the blind answers do not depend on the gold

@@ -1,11 +1,19 @@
 """validation.py with a mocked Haiku: routing by prompt text, exact prompt inputs, rejection and queue rules."""
 import re
 
+import pytest
+
 from paperfactory.kgbench import benchmark as B
 from paperfactory.kgbench import validation as V
 from paperfactory.kgbench.llm import Config, fill, prompt
 
 from .bench_fixtures import CONC_LEDGER, CONC_PAPERS, EXP_LEDGER, EXP_PAPERS, reply
+
+@pytest.fixture(autouse=True)
+def _no_gold_repair(monkeypatch):
+    """The one gold repair is a model call of its own (tested in test_gold_semantics); here it finds nothing."""
+    monkeypatch.setattr(V, "repair_gold_qf", lambda *a, **k: (None, ["repair not available in this test"]))
+
 
 Q = {"id": "Q01", "category": "synthesis", "targets": ["PaperA:K02", "PaperB:K11"],
      "question": "How do the two trials differ in what they found about biochar and maturity time?"}
@@ -95,7 +103,7 @@ def test_blind_omission_is_a_diagnostic_not_a_veto(tmp_path):
     assert len([p for p in m.prompts if "answer each question using only the papers" in p and p.count("=== Paper") == 2]) == 1
 
 
-def test_blind_contradiction_without_a_repair_context_is_queued_not_released(tmp_path):
+def test_blind_contradiction_after_the_failed_repair_is_queued_not_released(tmp_path):
     out = run(tmp_path, Mock(blind=("wrong1",), cover={"wrong1": "no"}, contradict=("wrong1",)))
     q = out["questions"][0]
     assert q["status"] != "kept" and q["reasons"][0].startswith("blind_contradicts_gold")
@@ -117,7 +125,7 @@ def test_closed_book_full_match_flags_but_keeps(tmp_path):
 def test_unsupported_or_ambiguous_gold_rejected(tmp_path):
     out = run(tmp_path, Mock(judge={"gold_supported_by_passages": False, "note": "beyond passages"}))
     q = out["questions"][0]
-    assert q["status"] == "rejected" and q["reasons"][0].startswith("gold_unsupported")
+    assert q["status"] == "needs_review" and q["reasons"][0].startswith("gold_unsupported")      # the one repair found nothing
     out = run(tmp_path / "b", Mock(judge={"unambiguous": False}))
     assert out["questions"][0]["reasons"][0].startswith("gold_ambiguous")
     out = run(tmp_path / "c", Mock(judge={"qualifications_needed_kept": False}))
@@ -147,14 +155,14 @@ def test_one_paper_enough_records_min_papers_one(tmp_path):
 def test_no_gold_and_invalid_gold_and_duplicates(tmp_path):
     q2 = {**Q, "id": "Q02", "question": Q["question"] + " Please explain."}
     q3 = {"id": "Q03", "category": "scope_limitations", "targets": ["PaperA:K03"], "question": "Which feedstocks were left out?"}
-    bad = {**G, "question_id": "Q03", "required_propositions": [{"id": "AP1", "meaning": "m", "evidence_sets": [["E006"]]}],
+    bad = {**G, "question_id": "Q03", "required_propositions": [{"id": "AP1", "meaning": "m", "evidence_sets": [["E999"]]}],
            "occurrences": q3["targets"]}
     out = run(tmp_path, Mock(blind=("a", "b")), cands=[Q, q2, q3, {**Q, "id": "Q04", "question": "No gold for this one at all?"}],
               gold=[G, {**G, "question_id": "Q02"}, bad])
     st = {x["id"]: x for x in out["questions"]}
     assert st["Q01"]["status"] == "kept"
     assert st["Q02"]["status"] == "rejected" and st["Q02"]["reasons"] == ["duplicate: of Q01"]
-    assert st["Q03"]["reasons"][0].startswith("gold_invalid") and "unverified" in st["Q03"]["reasons"][0]
+    assert st["Q03"]["reasons"][0].startswith("gold_invalid") and "does not exist" in st["Q03"]["reasons"][0]
     assert st["Q04"]["reasons"] == ["no_valid_gold"]
     assert out["report"]["rejected_by_reason"] == {"duplicate": 1, "gold_invalid": 1, "no_valid_gold": 1}
     kept, _ = B.select(out["questions"], out["gold"], 10)

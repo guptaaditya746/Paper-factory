@@ -39,7 +39,7 @@ def ask_fn(plan, seen):
 
 def fake_downstream(monkeypatch, tag):
     monkeypatch.setattr(benchmark, "generate_questions_qf",
-                        lambda p, s, pl, o, c: tag.append(("study", s)) or
+                        lambda p, s, o, c: tag.append(("study", s)) or
                         [{"id": "Q01", "category": "factual", "question": "What do readers weigh?", "targets": ["x"]}])
     monkeypatch.setattr(benchmark, "generate_gold_qf",
                         lambda c, p, s, cfg: {"gold": [{"question_id": "Q01", "reference_answer": "cues", "required_propositions": []}],

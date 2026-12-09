@@ -56,9 +56,9 @@ def test_public_leaks(tmp_path):
 
 def test_missing_private(tmp_path):
     run = make(tmp_path)
-    (run / "private" / "plan.json").unlink()
+    (run / "private" / "study.json").unlink()
     c = A.audit(run)["checks"][1]
-    assert c["status"] == "fail" and "plan" in c["items"][0]
+    assert c["status"] == "fail" and "study" in c["items"][0]
 
 
 def test_ledger_span_and_hash(tmp_path):

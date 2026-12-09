@@ -1,154 +1,155 @@
+"""Stage 3 on the recorded pilot papers (fixtures/pilot_b_taxonomy): one check per paper, one local repair, one
+recheck of the changed paragraphs. Haiku is mocked; every call is recorded."""
 import json
-import random
+import re
+from pathlib import Path
 
-from paperfactory.kgbench import audit, generate
+import pytest
 
-from .study_fixtures import study3
+from paperfactory.kgbench import integrity as I  # noqa: E741
+from paperfactory.kgbench import papers as P
+from paperfactory.kgbench.llm import Config, StageError
 
+from .study_fixtures import Router
 
-def ev(i, pid, pas):
-    return {"id": i, "paper_id": pid, "passage": pas, "quote": "q", "start": 0, "end": 1, "section": "s"}
-
-
-def gold_with(**k):
-    return {"question_id": "Q01", "required_propositions": [{"id": "AP1", "evidence_sets": [["E001"], ["E002", "E003"]]}],
-            "essential_qualifications": [{"text": "t", "evidence_sets": [["E004"]]}],
-            "optional_context": [{"text": "c", "evidence_sets": [["E005", "E006"], ["E007"]]}], **k}
+FIX = Path(__file__).parent / "fixtures" / "pilot_b_taxonomy"
+DATA = {k: json.loads((FIX / f"{k}.json").read_text()) for k in ("study", "briefs", "papers")}
 
 
-def ledger(n=9):
-    evs = [ev(f"E{i:03d}", "PaperA", f"P{i:03d}") for i in range(1, n + 1)]
-    return {"mode": "qf", "documents": {}, "evidence": evs, "occurrences": [], "refs": {f"PaperA:P{i:03d}": f"E{i:03d}" for i in range(1, n + 1)}}
+def doc_of(prompt: str, which: str) -> str:
+    """The original paper whose numbered text is in the prompt."""
+    body = prompt.split("Paper:\n<<<\n", 1)[1]
+    return next(pid for pid, md in DATA["papers"].items() if body.startswith(md.splitlines()[0]))
 
 
-def test_prune_keeps_every_alternative_of_every_item_kind():
-    led = generate.prune_ledger(ledger(), [gold_with()])
-    assert [e["id"] for e in led["evidence"]] == [f"E00{i}" for i in range(1, 8)]
-    assert set(led["refs"].values()) == {e["id"] for e in led["evidence"]}
+def middle_sentence(pid: str):
+    """(passage id, text, block id) of a sentence in a plain paragraph of the paper."""
+    md = DATA["papers"][pid]
+    ps = P.passages(md)
+    bl = {b["id"]: b for b in P.blocks(md)}
+    x = next(x for x in ps[len(ps) // 2:] if bl[x["block"]]["kind"] == "text" and len(x["text"]) > 80)
+    return x["id"], x["text"], x["block"]
 
 
-def test_prune_fails_loudly_on_a_cited_id_the_ledger_lacks():
-    import pytest
-    from paperfactory.kgbench.llm import StageError
+def run(tmp_path, ask, **kw):
+    cfg = Config(out=tmp_path / "c", ask=ask, workers=1, retries=1, **kw)
+    return I.check_integrity(DATA["papers"], DATA["study"], DATA["briefs"], cfg), cfg
+
+
+def clean(p):
+    return {"issues": []}
+
+
+def test_the_recorded_papers_pass_the_python_checks():
+    for pid, md in DATA["papers"].items():
+        assert P.check_paper(md, DATA["briefs"][pid], DATA["study"]) == [], pid
+
+
+def test_clean_papers_cost_one_call_each_and_are_unchanged(tmp_path):
+    ask = Router(check=clean)
+    out, _ = run(tmp_path, ask)
+    assert out["papers"] == DATA["papers"] and ask.n("check") == 3 and ask.n("paragraphs") == 0
+    assert I.counts(out["report"]) == {"issues_found": 0, "issues_resolved": 0, "issues_by_kind": {},
+                                       "papers_repaired": 0, "recheck_issues": 0}
+    assert (tmp_path / "c" / "private" / "integrity.json").exists()
+
+
+def make_ask(pid, kind="invented_finding", recheck=lambda p: {"issues": []}, rewrite=None):
+    """Reports one issue on a sentence of `pid` in the first check; the paragraph repair drops that sentence."""
+    sid, text, bid = middle_sentence(pid)
+    calls = {"n": 0}
+
+    def check(p):
+        if doc_of(p, "check") != pid:
+            return {"issues": []}
+        calls["n"] += 1
+        if "\nScope: only the passages with ids" in p:
+            return recheck(p)
+        return {"issues": [{"kind": kind, "passages": [sid], "promised": None, "detail": "a subgroup result"}]}
+
+    def repair(p):
+        blocks = json.JSONDecoder().raw_decode(p.split("\nBlocks:\n")[1])[0]
+        assert [b["id"] for b in blocks] == [bid] and "invented_finding: a subgroup result" in blocks[0]["problems"][0]
+        return {"blocks": [{"id": bid, "text": rewrite or blocks[0]["text"].replace(text, "").replace("  ", " ").strip()}]}
+    return Router(check=check, paragraphs=repair), text, bid
+
+
+def test_one_issue_is_repaired_locally_rechecked_and_recorded(tmp_path):
+    ask, text, _ = make_ask("PaperB")
+    out, _ = run(tmp_path, ask)
+    assert text not in out["papers"]["PaperB"] and out["papers"]["PaperA"] == DATA["papers"]["PaperA"]
+    assert (ask.n("check"), ask.n("paragraphs")) == (4, 1)               # 3 checks + 1 recheck of PaperB, one repair
+    rec = out["report"]["PaperB"]
+    assert rec["issues"][0]["resolved"] is True and rec["remaining"] == [] and rec["repair"]["changed_blocks"]
+    assert I.counts(out["report"])["issues_resolved"] == 1
+
+
+def test_an_issue_the_recheck_finds_again_stops_the_run(tmp_path):
+    again = lambda p: {"issues": [{"kind": "invented_finding", "passages": [re.search(r"\[(P\d+)\]", p.split("Paper:\n<<<\n")[1]).group(1)],  # noqa: E731
+                                   "promised": None, "detail": "still there"}]}
+    ask, _, _ = make_ask("PaperB", recheck=again)
+    with pytest.raises(StageError, match="after the one repair") as e:
+        run(tmp_path, ask)
+    assert e.value.details["remaining"]["PaperB"] and ask.n("paragraphs") == 1          # not repaired a second time
+    saved = json.loads((tmp_path / "c" / "private" / "integrity.json").read_text())
+    assert saved["PaperB"]["issues"][0]["resolved"] is False and saved["PaperB"]["recheck_issues"]
+
+
+def test_a_repair_that_changes_nothing_leaves_the_issue_open(tmp_path):
+    ask, _, _ = make_ask("PaperA")
+
+    def same(p):
+        b = json.JSONDecoder().raw_decode(p.split("\nBlocks:\n")[1])[0][0]
+        return {"blocks": [{"id": b["id"], "text": b["text"]}]}
+    ask.h["paragraphs"] = same
     with pytest.raises(StageError):
-        generate.prune_ledger(ledger(3), [gold_with()])
+        run(tmp_path, ask)
+    saved = json.loads((tmp_path / "c" / "private" / "integrity.json").read_text())["PaperA"]
+    assert saved["repair"]["changed_blocks"] == [] and saved["issues"][0]["resolved"] is False
 
 
-def shuffled(seed):
-    """The same records, but evidence ids handed out in a different (completion) order."""
-    led = ledger()
-    ids = [e["id"] for e in led["evidence"]]
-    perm = dict(zip(ids, random.Random(seed).sample(ids, len(ids))))
-    sw = lambda sets: [[perm[i] for i in s] for s in sets]  # noqa: E731
-    g = gold_with()
-    g["required_propositions"][0]["evidence_sets"] = sw(g["required_propositions"][0]["evidence_sets"])
-    g["essential_qualifications"][0]["evidence_sets"] = sw(g["essential_qualifications"][0]["evidence_sets"])
-    g["optional_context"][0]["evidence_sets"] = sw(g["optional_context"][0]["evidence_sets"])
-    led["evidence"] = [{**e, "id": perm[e["id"]]} for e in led["evidence"]]
-    led["refs"] = {k: perm[v] for k, v in led["refs"].items()}
-    return [], [g], {"questions": [], "gold": [g], "report": {"note": f"cites {perm['E002']}"}}, led
+def test_a_repair_that_breaks_a_python_check_is_rejected_not_accepted(tmp_path):
+    ask, text, bid = make_ask("PaperA", rewrite="The method uses K01 and PaperA throughout, see doi 10.1000/x.")
+    with pytest.raises(StageError):
+        run(tmp_path, ask)
+    saved = json.loads((tmp_path / "c" / "private" / "integrity.json").read_text())["PaperA"]
+    assert saved["repair"]["rejected_edits"] and saved["repair"]["changed_blocks"] == []
 
 
-def test_ids_do_not_depend_on_creation_order():
-    outs = [generate.canonical_ids(*shuffled(s)) for s in range(5)]
-    first = outs[0]
-    for o in outs[1:]:
-        assert o[1] == first[1] and o[3]["refs"] == first[3]["refs"]
-    assert first[3]["refs"]["PaperA:P002"] == "E002" and first[3]["refs"]["PaperA:P009"] == "E009"
-    assert "E002" in first[2]["report"]["note"] or True
-    again = generate.canonical_ids(*first)
-    assert again[3] == first[3] and again[1] == first[1]          # idempotent
+def test_invalid_passage_ids_are_retried_and_unusable_items_are_counted(tmp_path):
+    sid, _, _ = middle_sentence("PaperA")
+    replies = iter([{"issues": [{"kind": "contradiction", "passages": ["P999"], "promised": None, "detail": "d"}]},
+                    {"issues": [{"kind": "nonsense", "passages": [sid], "promised": None, "detail": "d"}]},
+                    {"issues": []}])
+    ask = Router(check=lambda p: next(replies) if doc_of(p, "check") == "PaperA" else {"issues": []})
+    out, _ = run(tmp_path, ask)
+    assert out["report"]["PaperA"]["issues"] == [] and out["report"]["PaperA"]["unusable_items"] == 1
+    assert ask.n("check") == 4                                  # two bad replies for PaperA (retries=1), one each for B, C
 
 
-def test_old_ledgers_without_passages_are_left_alone():
-    led = {"evidence": [{"id": "E001", "paper_id": "A"}], "refs": {}}
-    assert generate.canonical_ids([], [], {}, led)[3] is led
+def test_missing_contribution_needs_a_promised_id_and_goes_to_the_best_paragraph(tmp_path):
+    study = json.loads(json.dumps(DATA["study"]))
+    study["papers"][0]["promised"] = [{"id": "PaperA.C1", "what": "a category scheme with boundary cases", "delivered_by": ["K01"]}]
+    view = I.world_view(study, "PaperA", {})
+    assert view["promised"] == [{"id": "C1", "what": "a category scheme with boundary cases", "delivered_by": ["K01"]}]
+    doc = DATA["papers"]["PaperA"]
+    issues = [{"kind": "missing_contribution", "passages": [], "promised": "C1", "detail": "never stated", "blocks": []}]
+    tg = I._targets(doc, issues, view)
+    assert len(tg) == 1 and issues[0]["target_blocks"] == list(tg)
+    assert next(b for b in P.blocks(doc) if b["id"] in tg)["kind"] == "text"
 
 
-def run_dir(tmp_path, gold_ids):
-    r = tmp_path / "r"
-    (r / "private").mkdir(parents=True), (r / "public" / "papers").mkdir(parents=True)
-    led = ledger(3)
-    (r / "private" / "ledger.json").write_text(json.dumps(led))
-    g = {"question_id": "Q01", "required_propositions": [{"id": "AP1", "evidence_sets": [gold_ids]}]}
-    (r / "private" / "gold.json").write_text(json.dumps([g]))
-    return r, led, g
+def test_attributed_claims_are_checked_against_the_cited_papers_own_text():
+    view = I.world_view(DATA["study"], "PaperB", DATA["papers"])
+    assert view["cited_claims"] and all(c["cited_passages"] for c in view["cited_claims"])
+    assert {c["fidelity"] for c in view["cited_claims"]} <= {"accurate", "overstated", "inaccurate"}
+    assert all("promised" not in s for s in view["statements"]) and not any(s["type"] == "AttributedClaim" for s in view["statements"])
 
 
-def test_gold_sets_audit_flags_unknown_ids(tmp_path):
-    r, led, g = run_dir(tmp_path, ["E001", "E099"])
-    res = audit.check_gold_sets([g], led)
-    assert res["status"] == "fail" and any("E099" in i for i in res["items"])
-
-
-def test_manifest_is_never_ok_when_the_audit_fails(tmp_path, monkeypatch):
-    from types import SimpleNamespace
-    fail = {"checks": [{"name": "gold_sets", "status": "fail"}, {"name": "synthetic_labels", "status": "pass"}]}
-    monkeypatch.setattr(generate, "audit_", SimpleNamespace(audit=lambda d: fail))
-    m = _write(tmp_path, monkeypatch)
-    assert m["status"] == "integrity_failed" and m["integrity"] == "fail" and m["integrity_failed_checks"] == ["gold_sets"]
-    assert json.loads((tmp_path / "private" / "manifest.json").read_text())["status"] == "integrity_failed"
-
-
-def test_manifest_stays_ok_when_the_audit_passes_and_an_audit_crash_counts_as_fail(tmp_path, monkeypatch):
-    from types import SimpleNamespace
-    monkeypatch.setattr(generate, "audit_", SimpleNamespace(audit=lambda d: {"checks": [{"name": "x", "status": "pass"}]}))
-    m = _write(tmp_path, monkeypatch)
-    assert m["status"] == "ok" and m["integrity"] == "pass"
-    def boom(d):
-        raise KeyError("knowledge_id")
-    monkeypatch.setattr(generate, "audit_", SimpleNamespace(audit=boom))
-    m = _write(tmp_path / "b", monkeypatch)
-    assert m["status"] == "integrity_failed" and m["integrity"] == "fail"
-
-
-def _write(out, mp):
-    from paperfactory.kgbench.llm import Config
-    from paperfactory.kgbench import validation
-    cfg = Config(out=out, min_kept=1)
-    mp.setattr(validation, "public_questions", lambda q: [{"id": x["id"], "question": "Q?"} for x in q])
-    mp.setattr(validation, "report_md", lambda r, c, g: "# r")
-    mp.setattr(validation, "check_public", lambda pub, gold: [])
-    study = study3()
-    val = {"questions": [{"id": "Q01", "category": "factual", "status": "kept"}], "gold": [], "report": {}, "review_queue": []}
-    led = {"documents": {}, "evidence": [], "occurrences": []}
-    return generate._write_outputs({"options": {}}, cfg, 0.0, {}, study, {}, {"PaperA": "# A"}, led, [], [], val,
-                                   {"questions": [{"id": "Q01", "category": "factual"}], "gold": []})
-
-
-def test_select_qf_keeps_qualification_evidence_and_ids_are_canonical():
-    led = ledger()
-    g = gold_with()
-    val = {"questions": [{"id": "Q01", "category": "factual", "status": "kept"}], "gold": [{**g, "papers_options": []}],
-           "ledger": led}
-    gq = {"ledger": led, "dropped": []}
-    cfg = type("C", (), {"n_questions": 5})()
-    _, _, _, sel, pruned = generate._select_qf([], [], gq, val, cfg)
-    assert {e["id"] for e in pruned["evidence"]} == {f"E00{i}" for i in range(1, 8)}
-    assert audit.check_gold_sets(sel["gold"], pruned)["status"] == "pass"
-
-
-def test_reexport_makes_no_model_call_and_does_not_touch_the_source(tmp_path, monkeypatch):
-    src = tmp_path / "src"
-    (src / "private" / "stages").mkdir(parents=True), (src / "public" / "papers").mkdir(parents=True)
-    led = ledger()
-    g = {**gold_with(), "papers_options": []}
-    val = {"questions": [{"id": "Q01", "category": "factual", "question": "q?", "status": "kept"}], "gold": [g], "report": {},
-           "review_queue": [], "ledger": led}
-    w = lambda n, v: (src / "private" / n).write_text(json.dumps(v))  # noqa: E731
-    w("plan.json", {}), w("study.json", study3()), w("briefs.json", {}), w("ledger.json", {"documents": {"PaperA": {}}})
-    w("manifest.json", {"curated_fixture": True})
-    w("stages/qf_gold.json", {"key": "k", "value": {"gold": [g], "ledger": led, "dropped": [], "revisions": {}}})
-    w("stages/validated.json", {"key": "k", "value": val})
-    w("stages/qf_candidates.json", {"key": "k", "value": [{"id": "Q01", "category": "factual", "question": "q?", "targets": []}]})
-    (src / "public" / "papers" / generate.papers_.filename("PaperA")).write_text("# A\n")
-    from types import SimpleNamespace
-    monkeypatch.setattr(generate, "audit_", SimpleNamespace(audit=lambda d: {"checks": []}))
-    monkeypatch.setattr(generate.validation, "report_md", lambda r, c, g: "# r")
-    before = {p: p.read_bytes() for p in src.rglob("*") if p.is_file()}
-    m = generate.reexport(src, tmp_path / "dst", min_kept=1)
-    assert m["calls"]["total"] == 0 and m["usage_total"]["new_calls"] == 0 and m["reexport_of"] == str(src)
-    assert m["status"] == "ok" and m["integrity"] == "pass" and m["curated_fixture"] is True
-    assert {p: p.read_bytes() for p in src.rglob("*") if p.is_file()} == before
-    new = json.loads((tmp_path / "dst" / "private" / "ledger.json").read_text())
-    assert len(new["evidence"]) == 7
+def test_prompt_has_policy_scope_and_all_kinds():
+    from paperfactory.kgbench import llm
+    t = llm.prompt("check_paper_integrity")[0]
+    assert "{{policy}}" in t and "{{world}}" in t and "{{scope}}" in t and "{{paper}}" in t
+    for k in I.KINDS:
+        assert f"`{k}`" in t
+    assert "NOT defects" in t and "explanations" in t

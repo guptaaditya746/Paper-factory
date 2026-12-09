@@ -4,7 +4,7 @@
 
 Checks (each returns {"name", "status": "pass"|"fail", "items": [offending items], "notes": [...]}):
   1 public_clean      public/ holds only papers, questions, README; no private ids, fields, gold or prompt text
-  2 private_complete  private/ holds idea, plan, study, briefs, gold, ledger, validation, manifest (+ model, prompts,
+  2 private_complete  private/ holds idea, study, briefs, gold, ledger, validation, manifest (+ model, prompts,
                       costs, document hashes)
   3 ledger_spans      every evidence record matches the current public paper (hash, quote span, passage id)
   4 gold_sets         every gold evidence set: valid refs, inner AND / outer OR shape, citation fidelity both papers
@@ -27,7 +27,7 @@ from paperfactory.kgbench.validation import PUBLIC_FIELDS, check_public
 
 PROMPTS = Path(__file__).parent / "prompts"
 NGRAM = 12                                  # words: shortest verbatim gold / prompt overlap that counts as a leak
-REQUIRED_PRIVATE = ("idea", "plan", "study", "briefs", "gold", "ledger", "validation", "manifest")
+REQUIRED_PRIVATE = ("idea", "study", "briefs", "gold", "ledger", "validation", "manifest")
 # Extra id shapes that must never appear in any public file (proposition ids, knowledge ids, evidence refs).
 EXTRA_IDS = (r"\bAP\d+\b", r"\bK\d{2,}\b", r"\bE\d{3}\b", r"\bPaper[A-Z]:P\d+")
 FAKE_REFS = {"doi": r"\b10\.\d{4,9}/[^\s)\]>,;]+", "arxiv": r"\barXiv:\s?\d{4}\.\d{4,5}|\b\d{4}\.\d{4,5}v\d\b",

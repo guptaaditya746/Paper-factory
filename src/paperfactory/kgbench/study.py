@@ -1,7 +1,8 @@
-"""Study stage (CONTRACT sections 1-3): idea -> plan -> knowledge study -> checked, reviewed, locally repaired.
+"""World stage (CONTRACT sections 1-3): idea -> one compact world, one complete review, one focused repair.
 
-Haiku writes the plan, the knowledge, the review and the repair ops. Python owns ids, references, derived values,
-issue keys, blocking, accept/reject and the final export. The vocabulary is loaded from ontology/ontology.ttl.
+Haiku writes the world (papers, links, entities, designs, propositions, measurements), the review and the repair
+ops. Python owns ids, schemas, derived numbers, structural checks, what counts as resolved and the export.
+The vocabulary is loaded from ontology/ontology.ttl. "study" is the stored name of the world (study.json).
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from typing import Any
 from rdflib import RDF, RDFS, XSD, Graph, Literal, Namespace
 from rdflib.term import Node
 
-from paperfactory.kgbench.llm import ONTOLOGY, Config, StageError, ask_json, sha
+from paperfactory.kgbench.llm import ONTOLOGY, Config, StageError, ask_json
 
 SCI = Namespace("https://example.org/science/")
 
@@ -46,24 +47,17 @@ TYPES, STATUS, RELS = list(DEFS["types"]), list(DEFS["statuses"]), list(DEFS["re
 LINK_KINDS, FIDELITY = list(DEFS["link_kinds"]), list(DEFS["fidelities"])
 LINK_URI = {str(_G.value(n, RDFS.label)): n for n in _G.subjects(RDF.type, SCI.PaperLinkKind)}
 
-# review kinds: kind -> (blocking, meaning). Python sets `blocking` from this table, never the reviewer.
+# review kinds. Every kind is a material defect: a repair that leaves one open stops the run (see build_world).
 KINDS = {
-    "conflict_unexplained": (True, "two propositions say incompatible things and no relation (contradicts, qualifies, "
-                                   "competesWith, failsToReplicate) or limitation marks it"),
-    "status_unsupported": (True, "the status does not fit what the paper's own content supports (for example "
-                                 "`established` with no design, observation or argument behind it)"),
-    "measurement_mismatch": (True, "a statement's number, direction or label disagrees with the measurements or "
-                                   "derived values"),
-    "attribution_mismatch": (True, "the AttributedClaim's fidelity label does not describe how its statement relates "
-                                   "to its `about` proposition"),
-    "wrong_relation": (True, "a relation asserts something its two propositions do not bear out"),
-    "plan_conflict": (True, "the knowledge contradicts the paper's planned contribution, method or a planned link"),
-    "contribution_absent": (True, "a requirement of a paper (one of its promises, or its contribution) says it delivers "
-                                  "something (results of a measurement, observations, a scheme, a synthesis, "
-                                  "implications) that its knowledge does not contain; give the requirement id in "
-                                  "`requirement`"),
-    "unclear_statement": (False, "vague wording that does not change what follows from the knowledge"),
-    "missing_detail": (False, "a design or definition could say more, but nothing that follows depends on it"),
+    "conflict_unexplained": "two propositions say incompatible things and no relation (contradicts, qualifies, "
+                            "competesWith, failsToReplicate) or limitation marks it",
+    "status_unsupported": "the status does not fit what the paper's own content supports (for example `established` "
+                          "with no design, observation or argument behind it)",
+    "measurement_mismatch": "a statement's number, direction or label disagrees with the measurements or derived values",
+    "attribution_mismatch": "the AttributedClaim's fidelity label does not describe how its statement relates to its "
+                            "`about` proposition",
+    "promise_undelivered": "a promised contribution of a paper (`promised`, free text) is not delivered by the items "
+                           "listed in its `delivered_by`",
 }
 
 
@@ -74,28 +68,15 @@ def _lines(group: dict[str, str]) -> str:
 def vocab_values() -> dict[str, str]:
     """Prompt placeholders {{types}}, {{statuses}}, ... filled from the ontology; {{kinds}} from KINDS."""
     out = {k: _lines(v) for k, v in DEFS.items()}
-    out["kinds"] = "\n".join(f"- `{k}` ({'blocking' if b else 'minor'}): {m}" for k, (b, m) in KINDS.items())
+    out["kinds"] = _lines(KINDS)
     return out
 
-
-# Paper promises (CONTRACT section 2.1): what kind of scientific contribution a paper delivers. A paper has one or
-# more; they are not exclusive (mixed methods are normal). Python derives the minimal contract from them.
-PROMISES = {
-    "measured": "reports results of its own measurement, experiment or annotation study (positive, negative or "
-                "inconclusive)",
-    "qualitative": "reports observations from its own qualitative material (cases, interviews, documents) and "
-                   "interprets them",
-    "conceptual": "puts forward definitions, distinctions, a category scheme, a framework or a theoretical argument",
-    "synthesis": "compares, integrates or critiques the cited work and draws its own conclusion from it",
-}
-OUTCOME = ("established", "refuted", "inconclusive")      # statuses that count as an outcome of the paper's own work
 
 TABLES = ("entities", "designs", "propositions", "measurements")
 PAPER_ID = r"[A-Za-z][A-Za-z0-9]*"
 ID = {"entities": r"N\d+", "designs": r"X\d+", "propositions": r"K\d{2,}", "measurements": r"V\d+",
       "derived": r"D\d+"}
-SIZE = (4, 20)                      # propositions per paper: a size bound, not a shape rule
-STRUCTURAL = {"schema"}             # Python issue kinds after which a review would only read broken data
+MAX_PROPOSITIONS = 40               # technical cap per paper (prompt size), not a shape rule
 
 
 def _num(v: Any) -> bool:
@@ -106,117 +87,7 @@ def _str(v: Any, empty: bool = True) -> bool:
     return isinstance(v, str) and (empty or bool(v.strip()))
 
 
-# ---------------------------------------------------------------- issues
-
-def make_issue(source: str, kind: str, targets: list[str], detail: str, requirement: str | None = None) -> dict:
-    """Issue per CONTRACT section 3. A requirement issue (contract, contribution_absent) is keyed by the Python
-    requirement id (`kind:PaperC.conceptual`); its targets are diagnostic metadata only. Other issues: key =
-    kind:sorted targets, or python:sha10(detail) without targets (see `align` for equivalent reports)."""
-    t = sorted(set(map(str, targets)))
-    blocking = True if source == "python" else KINDS[kind][0]
-    if requirement:
-        key = f"{kind}:{requirement}"
-    else:
-        key = f"{kind}:{','.join(t)}" if t else (f"python:{sha(detail)[:10]}" if source == "python" else f"{kind}:")
-    out = {"key": key, "source": source, "kind": kind, "targets": t, "detail": detail, "blocking": blocking}
-    if requirement:
-        out["requirement"] = requirement
-    return out
-
-
-def _items(issue: dict, papers: set[str]) -> set[str]:
-    return set(issue["targets"]) - papers
-
-
-def align(issues: list[dict], known: dict[str, dict], papers: set[str]) -> list[dict]:
-    """Give a new report the key of an equivalent known issue: same requirement id (already the same key), or,
-    without a requirement, the same kind and at least one shared non-paper target. Deterministic; the first
-    known issue in insertion order wins."""
-    out = []
-    for i in issues:
-        if i["key"] not in known and not i.get("requirement") and _items(i, papers):
-            hit = next((k for k, o in known.items() if o["kind"] == i["kind"] and not o.get("requirement")
-                        and _items(o, papers) & _items(i, papers)), None)
-            if hit:
-                i = {**i, "key": hit, "aligned_from": i["key"]}
-        out.append(i)
-    return merge_issues(out)
-
-
-def issue_key(issue: dict) -> str:
-    return issue["key"]
-
-
-def merge_issues(issues: list[dict]) -> list[dict]:
-    """One issue per key (details joined), in first-seen order."""
-    out: dict[str, dict] = {}
-    for i in issues:
-        if i["key"] in out:
-            if i["detail"] not in out[i["key"]]["detail"]:
-                out[i["key"]]["detail"] += "; " + i["detail"]
-        else:
-            out[i["key"]] = dict(i)
-    return list(out.values())
-
-
-# ---------------------------------------------------------------- plan
-
-def check_plan(plan: Any, n_papers: int) -> list[str]:
-    """Plan rules of CONTRACT section 2 and nothing else."""
-    if not isinstance(plan, dict):
-        return ["plan must be a JSON object"]
-    f: list[str] = []
-    for k in ("problem", "approach"):
-        if not _str(plan.get(k), False):
-            f.append(f"{k} must be a non-empty string")
-    for k in ("concepts", "question_opportunities"):
-        if not isinstance(plan.get(k), list) or not all(_str(x) for x in plan[k]):
-            f.append(f"{k} must be a list of strings")
-    papers, links = plan.get("papers"), plan.get("links")
-    if not isinstance(papers, list) or not all(isinstance(p, dict) for p in papers):
-        return f + ["papers must be a list of objects"]
-    if not isinstance(links, list) or not all(isinstance(x, dict) for x in links):
-        return f + ["links must be a list of objects"]
-    if len(papers) != n_papers:
-        f.append(f"need exactly {n_papers} papers, got {len(papers)}")
-    ids = [p.get("id") for p in papers]
-    if not all(isinstance(i, str) and re.fullmatch(PAPER_ID, i) for i in ids):
-        f.append("paper ids must look like PaperA (letters and digits, starting with a letter)")
-    if any(isinstance(i, str) and re.fullmatch(r"[NXKVD]\d+", i) for i in ids):
-        f.append("paper ids must not look like entity/design/proposition/measurement ids (N1, X1, K01, V1, D1)")
-    if len(set(map(str, ids))) != len(ids):
-        f.append("paper ids must be unique")
-    for p in papers:
-        if not isinstance(p.get("year"), int) or isinstance(p.get("year"), bool):
-            f.append(f"{p.get('id')}: year must be an integer")
-        for k in ("title", "role", "contribution", "method"):
-            if not _str(p.get(k), False):
-                f.append(f"{p.get('id')}: {k} must be a non-empty string")
-        if _str(p.get("title")) and re.match(r"\s*(working|draft|tentative)\s+title", p["title"], re.I):
-            f.append(f"{p.get('id')}: give the final title, without a 'Working title' prefix")
-        f += check_promises(p)
-    years = [p.get("year") for p in papers]
-    if all(isinstance(y, int) for y in years) and years != sorted(years):
-        f.append("papers must be listed oldest first")
-    contribs = [str(p.get("contribution", "")).strip().lower() for p in papers]
-    if "" in contribs or len(set(contribs)) != len(contribs):
-        f.append("each paper needs a distinct non-empty contribution")
-    f += _check_links(links, papers)
-    return f
-
-
-def check_promises(p: dict) -> list[str]:
-    pr = p.get("promises")
-    if not isinstance(pr, list) or not pr:
-        return [f"{p.get('id')}: promises must be a non-empty list of {{kind, what}}"]
-    f = []
-    for x in pr:
-        if not (isinstance(x, dict) and x.get("kind") in PROMISES and _str(x.get("what"), False)):
-            f.append(f"{p.get('id')}: each promise needs kind (one of {list(PROMISES)}) and what (non-empty text)")
-    if len({x.get("kind") for x in pr if isinstance(x, dict)}) != len(pr):
-        f.append(f"{p.get('id')}: one promise per kind")
-    return f
-
+# ---------------------------------------------------------------- links
 
 def _check_links(links: list[dict], papers: list[dict]) -> list[str]:
     f: list[str] = []
@@ -256,43 +127,6 @@ def _connected(ids: list, links: list[dict]) -> bool:
     return len(seen) == len(ids)
 
 
-def plan_study(idea: dict, cfg: Config) -> dict:
-    """One Haiku call: the idea (+ options) as a plan of cfg.n_papers related papers."""
-    return ask_json(cfg, "plan_study", "plan_study", lambda o: check_plan(o, cfg.n_papers),
-                    idea=idea["text"], options=idea.get("options") or {}, n_papers=str(cfg.n_papers),
-                    promise_kinds=_lines(PROMISES), **vocab_values())
-
-
-def migrate_plan(plan: dict, cfg: Config) -> tuple[dict, list[str]]:
-    """Explicit migration of a plan written before promises existed (CONTRACT 8.2). Deterministic part: strip a
-    'Working title:' prefix. Model part (one Haiku call, only when promises are missing): add_promises returns
-    the promises of each paper; nothing else in the plan changes. Returns (plan, notes); the caller checks it."""
-    new, notes = copy.deepcopy(plan), []
-    for p in new["papers"]:
-        t = re.sub(r"^\s*(working|draft|tentative)\s+title\s*:\s*", "", p["title"], flags=re.I)
-        if t != p["title"]:
-            notes.append(f"{p['id']}: title prefix removed")
-            p["title"] = t
-    if all(not check_promises(p) for p in new["papers"]):
-        return new, notes
-    ids = [p["id"] for p in new["papers"]]
-    out = ask_json(cfg, "plan_study.promises", "add_promises",
-                   lambda o: [] if isinstance(o, dict) and isinstance(o.get("papers"), list)
-                   and sorted(str(x.get("id")) for x in o["papers"] if isinstance(x, dict)) == sorted(ids)
-                   and not [e for x in o["papers"] for e in check_promises(x)]
-                   else [f"give papers [{{id, promises}}] for exactly {ids}; "
-                         + "; ".join(e for x in o.get("papers", []) if isinstance(x, dict) for e in check_promises(x))
-                         if isinstance(o, dict) and isinstance(o.get("papers"), list) else
-                         f'expected {{"papers": [{{"id", "promises"}}]}} for {ids}'],
-                   plan={k: v for k, v in new.items() if k != "question_opportunities"},
-                   promise_kinds=_lines(PROMISES))
-    got = {x["id"]: x["promises"] for x in out["papers"]}
-    for p in new["papers"]:
-        p["promises"] = [{"kind": x["kind"], "what": x["what"].strip()} for x in got[p["id"]]]
-    notes.append("promises added by add_promises")
-    return new, notes
-
-
 # ---------------------------------------------------------------- finalize and derived
 
 # Optional keys of each table and their empty value. A reply may leave them out; code fills them so no later step
@@ -310,14 +144,25 @@ def _fill(table: str, item: dict, old: dict | None = None) -> dict:
     return out
 
 
-def finalize(raw: Any, plan: dict, study_id: str) -> dict:
-    """Raw Haiku knowledge + plan -> study dict. Papers and links come from the plan (cites = link targets);
-    any model-written derived is dropped and recomputed."""
+def _paper(p: Any, links: list) -> Any:
+    """One raw paper -> the stored paper: the fields Python keeps, `promised` with ids PaperX.C1.., `cites` from links."""
+    if not isinstance(p, dict):
+        return p
+    pid = p.get("id")
+    promised = p.get("promised") if isinstance(p.get("promised"), list) else []
+    return {**{k: p.get(k) for k in ("id", "title", "year", "role", "contribution", "method")},
+            "promised": [{"id": f"{pid}.C{n}", "what": x.get("what"), "delivered_by": copy.deepcopy(x.get("delivered_by"))}
+                         if isinstance(x, dict) else x for n, x in enumerate(promised, 1)],
+            "cites": [x["to"] for x in links if isinstance(x, dict) and x.get("from") == pid]}
+
+
+def finalize(raw: Any, study_id: str) -> dict:
+    """Raw Haiku world -> study dict. Python adds the promised ids and `cites`, fills omitted optional keys and
+    computes `derived` (any model-written derived is dropped). Malformed parts are kept as they are: validate_study
+    reports them."""
     raw = raw if isinstance(raw, dict) else {}
-    links = copy.deepcopy(plan["links"])
-    papers = [{**{k: p[k] for k in ("id", "title", "year", "role", "contribution", "method")},
-               "promises": copy.deepcopy(p.get("promises") or []),
-               "cites": [x["to"] for x in links if x["from"] == p["id"]]} for p in plan["papers"]]
+    links = copy.deepcopy(raw["links"]) if isinstance(raw.get("links"), list) else []
+    papers = [_paper(p, links) for p in raw["papers"]] if isinstance(raw.get("papers"), list) else []
     s = {"id": study_id, "papers": papers, "links": links,
          **{t: copy.deepcopy(raw.get(t)) if raw.get(t) is not None else [] for t in TABLES}, "derived": []}
     for t in TABLES:
@@ -368,14 +213,19 @@ def _baseline_gaps(study: dict) -> list[str]:
     return sorted(gaps)
 
 
-# ---------------------------------------------------------------- validation (CONTRACT section 2, rules 1-8)
+# ---------------------------------------------------------------- validation (Python issues only)
 
-def validate_study(study: Any, plan: dict | None = None) -> list[dict]:
-    """Python issues only (all blocking). `plan` enables rule 8."""
+def make_issue(source: str, kind: str, targets: list[str], detail: str) -> dict:
+    """An issue: source "python" or "review"; targets are item ids (sorted, unique)."""
+    return {"source": source, "kind": kind, "targets": sorted(set(map(str, targets))), "detail": detail}
+
+
+def validate_study(study: Any, n_papers: int | None = None) -> list[dict]:
+    """Python issues of a study (all material). `n_papers` also checks the collection size."""
     out: list[dict] = []
 
-    def bad(kind: str, targets: list, detail: str, requirement: str | None = None) -> None:
-        out.append(make_issue("python", kind, targets, detail, requirement))
+    def bad(kind: str, targets: list, detail: str) -> None:
+        out.append(make_issue("python", kind, targets, detail))
 
     if not isinstance(study, dict) or not isinstance(study.get("id"), str):
         return [make_issue("python", "schema", [], "study must be an object with a string id")]
@@ -386,16 +236,80 @@ def validate_study(study: Any, plan: dict | None = None) -> list[dict]:
         return out
     ids = _check_ids(study, bad)
     if not out:
-        _check_papers_links(study, ids, bad)
+        _check_papers_links(study, ids, bad, n_papers)
         _check_items(study, ids, bad)
         _check_propositions(study, ids, bad)
         _check_collection(study, bad)
         _check_derived(study, bad)
-        _check_contracts(study, bad)
+        _check_promised(study, bad)
         _check_leaks(study, bad)
-        if plan is not None:
-            _check_plan_unchanged(study, plan, bad)
-    return merge_issues(out)
+    return out
+
+
+def _check_papers_links(study: dict, ids: dict, bad, n_papers: int | None) -> None:
+    papers = study["papers"]
+    if n_papers is not None and len(papers) != n_papers:
+        bad("schema", [], f"need exactly {n_papers} papers, got {len(papers)}")
+    for i in ids["papers"]:
+        if re.fullmatch(r"[NXKVD]\d+", i):
+            bad("schema", [i], f"paper id {i} looks like an entity/design/proposition/measurement id (N1, X1, K01, V1, D1)")
+    years = [p.get("year") for p in papers]
+    if all(isinstance(y, int) for y in years) and years != sorted(years):
+        bad("schema", [], "papers must be listed oldest first")
+    for p in papers:
+        i = p["id"]
+        if not (isinstance(p.get("year"), int) and not isinstance(p.get("year"), bool)):
+            bad("schema", [i], f"paper {i}: year must be an integer")
+        for k in ("title", "role", "contribution", "method"):
+            if not _str(p.get(k), False):
+                bad("schema", [i], f"paper {i}: {k} must be a non-empty string")
+        if _str(p.get("title")) and re.match(r"\s*(working|draft|tentative)\s+title", p["title"], re.I):
+            bad("schema", [i], f"paper {i}: give the final title, without a 'Working title' prefix")
+        want = sorted(x.get("to") for x in study["links"] if x.get("from") == i)
+        if not isinstance(p.get("cites"), list) or sorted(map(str, p["cites"])) != [str(w) for w in want]:
+            bad("link", [i], f"paper {i}: cites must equal the targets of its links")
+    contribs = [str(p.get("contribution", "")).strip().lower() for p in papers]
+    if "" in contribs or len(set(contribs)) != len(contribs):
+        bad("schema", [], "each paper needs a distinct non-empty contribution")
+    for msg in _check_links(study["links"], papers):
+        bad("link", [], msg)
+
+
+def _check_collection(study: dict, bad) -> None:
+    for p in study["papers"]:
+        n = sum(q.get("paper") == p["id"] for q in study["propositions"])
+        if not 1 <= n <= MAX_PROPOSITIONS:
+            bad("size", [p["id"]], f"paper {p['id']} has {n} propositions, want 1-{MAX_PROPOSITIONS}")
+    claims = {(q.get("paper"), q.get("attributes_to")) for q in study["propositions"]
+              if q.get("type") == "AttributedClaim"}
+    for x in study["links"]:
+        if (x["from"], x["to"]) not in claims:
+            bad("attribution", [x["from"], x["to"]],
+                f"{x['from']} cites {x['to']} but has no AttributedClaim about it")
+
+
+def _check_promised(study: dict, bad) -> None:
+    """Free-text contributions a paper promises (from the idea): each is delivered by at least one item of the paper.
+    A study without the key (written before `promised` existed) is not checked."""
+    mine = {}
+    for t in ("propositions", "designs"):
+        for x in study[t]:
+            mine.setdefault(x.get("paper"), set()).add(x["id"])
+    for p in study["papers"]:
+        pr = p.get("promised")
+        if pr is None:
+            continue
+        if not isinstance(pr, list) or not pr:
+            bad("promised", [p["id"]], f"paper {p['id']}: promised must be a non-empty list of {{what, delivered_by}}")
+            continue
+        for n, x in enumerate(pr, 1):
+            i = f"{p['id']}.C{n}"
+            if not (isinstance(x, dict) and x.get("id") == i and _str(x.get("what"), False)):
+                bad("promised", [p["id"]], f"{i}: needs id {i} and non-empty text `what`")
+            elif not (isinstance(x.get("delivered_by"), list) and x["delivered_by"]
+                      and all(isinstance(d, str) and d in mine.get(p["id"], set()) for d in x["delivered_by"])):
+                bad("promised", [p["id"], i], f"{i}: delivered_by must be a non-empty list of ids of this paper's "
+                                              "propositions or designs")
 
 
 def _check_ids(study: dict, bad) -> dict[str, set]:
@@ -411,21 +325,6 @@ def _check_ids(study: dict, bad) -> dict[str, set]:
             seen.add(i)
         ids[table] = seen
     return ids
-
-
-def _check_papers_links(study: dict, ids: dict, bad) -> None:
-    for p in study["papers"]:
-        i = p["id"]
-        if not (isinstance(p.get("year"), int) and not isinstance(p.get("year"), bool)):
-            bad("schema", [i], f"paper {i}: year must be an integer")
-        for k in ("title", "role", "contribution", "method"):
-            if not _str(p.get(k), False):
-                bad("schema", [i], f"paper {i}: {k} must be a non-empty string")
-        want = sorted(x.get("to") for x in study["links"] if x.get("from") == i)
-        if not isinstance(p.get("cites"), list) or sorted(map(str, p["cites"])) != [str(w) for w in want]:
-            bad("link", [i], f"paper {i}: cites must equal the targets of its links")
-    for msg in _check_links(study["links"], study["papers"]):
-        bad("link", [], msg)
 
 
 def _check_items(study: dict, ids: dict, bad) -> None:
@@ -507,19 +406,6 @@ def _check_attribution(p: dict, papers: dict, props: dict, bad) -> None:
         bad("vocab", [k], f"{k}: fidelity {fid!r} is not in the vocabulary")
 
 
-def _check_collection(study: dict, bad) -> None:
-    for p in study["papers"]:
-        n = sum(q.get("paper") == p["id"] for q in study["propositions"])
-        if not SIZE[0] <= n <= SIZE[1]:
-            bad("size", [p["id"]], f"paper {p['id']} has {n} propositions, want {SIZE[0]}-{SIZE[1]}")
-    claims = {(q.get("paper"), q.get("attributes_to")) for q in study["propositions"]
-              if q.get("type") == "AttributedClaim"}
-    for x in study["links"]:
-        if (x["from"], x["to"]) not in claims:
-            bad("attribution", [x["from"], x["to"]],
-                f"{x['from']} cites {x['to']} but has no AttributedClaim about it")
-
-
 def _check_derived(study: dict, bad) -> None:
     try:
         want = compute_derived(study)
@@ -529,71 +415,6 @@ def _check_derived(study: dict, bad) -> None:
         bad("derived", [], "derived does not equal the recomputed baseline differences")
     for d in _baseline_gaps(study):
         bad("derived", [d], f"design {d} declares a baseline but a (measure, context) group has no baseline row")
-
-
-def contract(study: dict, pid: str) -> dict:
-    """The minimal scientific contract of one paper, derived from its promises and the study (CONTRACT 2.1).
-    {"promises": [{"kind","what","met","witnesses","needs"}], "required": [proposition ids]}.
-    Witnesses are the propositions that fulfil a promise. Required = witnesses + the paper's Contribution and
-    ResearchQuestion propositions + its AttributedClaims (the intended cross-paper relationships)."""
-    paper = next(p for p in study["papers"] if p["id"] == pid)
-    own = [p for p in study["propositions"] if p.get("paper") == pid]
-    designs = {d["id"] for d in study["designs"] if d.get("paper") == pid}
-    measured = {m.get("design") for m in study["measurements"]} & designs
-    others = {p["id"] for p in study["propositions"] if p.get("paper") != pid}
-    rows = []
-    for pr in paper.get("promises") or []:
-        k = pr.get("kind")
-        if k == "measured":
-            w = [p["id"] for p in own if p.get("type") in ("Result", "Observation") and p.get("design") in measured
-                 and p.get("status") in OUTCOME]
-            needs = ("a design of this paper with measurements, and a Result or Observation tied to that design "
-                     f"with status {' / '.join(OUTCOME)}")
-        elif k == "qualitative":
-            obs = [p["id"] for p in own if p.get("type") in ("Observation", "Result") and p.get("design") in designs]
-            interp = [p["id"] for p in own if p.get("type") == "Interpretation"]
-            w = obs + interp if obs and interp else []
-            needs = "a design of this paper, an Observation tied to it, and an Interpretation (no measurements needed)"
-        elif k == "conceptual":
-            w = [p["id"] for p in own if p.get("type") in ("Definition", "Distinction")
-                 or (p.get("type") in ("Hypothesis", "Interpretation") and p.get("status") in ("proposed", "hypothesised"))]
-            needs = "a Definition or Distinction, or a proposed Hypothesis or Interpretation (no design needed)"
-        elif k == "synthesis":
-            att = [p["id"] for p in own if p.get("type") == "AttributedClaim"]
-            concl = [p["id"] for p in own if p.get("type") in ("Interpretation", "Result", "Contribution")
-                     and any(r.get("target") in others or r.get("target") in att for r in p.get("relations") or [])]
-            w = att + concl if att and concl else []
-            needs = ("AttributedClaims about the cited papers and an own Interpretation or Result related to them "
-                     "(relations to the cited or attributed statements)")
-        else:
-            w, needs = [], f"unknown promise kind {k!r}"
-        rows.append({"id": f"{pid}.{k}", "kind": k, "what": pr.get("what", ""), "met": bool(w), "witnesses": w,
-                     "needs": needs})
-    req = [i for r in rows for i in r["witnesses"]]
-    req += [p["id"] for p in own if p.get("type") in ("Contribution", "ResearchQuestion", "AttributedClaim")]
-    return {"promises": rows, "required": list(dict.fromkeys(req))}
-
-
-def requirements(study: dict, pids=None) -> list[dict]:
-    """Stable, Python-controlled requirement ids: one per promise (`PaperC.conceptual`) and one for each paper's
-    contribution (`PaperC.contribution`). The reviewer reports missing contributions against these ids."""
-    out = []
-    for p in study["papers"]:
-        if pids is not None and p["id"] not in pids:
-            continue
-        out += [{"id": r["id"], "paper": p["id"], "kind": r["kind"], "what": r["what"]}
-                for r in contract(study, p["id"])["promises"]]
-        out.append({"id": f"{p['id']}.contribution", "paper": p["id"], "kind": "contribution",
-                    "what": f"{p.get('role', '')}; {p.get('contribution', '')}"})
-    return out
-
-
-def _check_contracts(study: dict, bad) -> None:
-    for p in study["papers"]:
-        for r in contract(study, p["id"])["promises"]:
-            if not r["met"]:
-                bad("contract", [p["id"]], f"paper {p['id']} promises '{r['kind']}' ({r['what']}) but its knowledge "
-                                           f"lacks it: needs {r['needs']}", r["id"])
 
 
 def _check_leaks(study: dict, bad) -> None:
@@ -611,19 +432,12 @@ def _check_leaks(study: dict, bad) -> None:
             bad("leak", [i], f"{i}: printed text contains internal ids {sorted(set(hit))}; use descriptive words")
 
 
-def _check_plan_unchanged(study: dict, plan: dict, bad) -> None:
-    keep = ("id", "title", "year", "role", "method", "promises")
-    got = [{k: p.get(k) for k in keep} for p in study["papers"]]
-    if got != [{k: p.get(k) for k in keep} for p in plan["papers"]]:
-        bad("plan", [], "the study's papers differ from the plan's (only contributions may change)")
-    if study["links"] != plan["links"]:
-        bad("plan", [], "the study's links differ from the plan's")
-
-
 # ---------------------------------------------------------------- dependents and ops
 
 def all_ids(study: dict) -> set[str]:
-    return {x["id"] for t in ("papers", *TABLES, "derived") for x in study[t]}
+    """Every id an issue may name: papers, promised contributions (PaperA.C1), items, derived values."""
+    return ({x["id"] for t in ("papers", *TABLES, "derived") for x in study[t]}
+            | {x["id"] for p in study["papers"] for x in p.get("promised") or []})
 
 
 def dependents(study: dict, ids) -> list[str]:
@@ -674,13 +488,25 @@ def apply_ops(study: dict, ops: Any) -> dict:
             if not hit or not _str(op.get("text"), False):
                 raise ValueError(f"set_contribution needs an existing paper and non-empty text: {op}")
             hit[0]["contribution"] = op["text"]
+        elif kind == "set_promised":
+            _set_promised(s, op)
         else:
-            raise ValueError(f"unknown op {op!r}: use upsert, remove or set_contribution")
+            raise ValueError(f"unknown op {op!r}: use upsert, remove, set_contribution or set_promised")
     try:
         s["derived"] = compute_derived(s)
     except (KeyError, TypeError):
         pass
     return s
+
+
+def _set_promised(s: dict, op: dict) -> None:
+    hit = [p for p in s["papers"] if p["id"] == op.get("paper")]
+    items = op.get("promised")
+    if not hit or not (isinstance(items, list) and items and all(
+            isinstance(x, dict) and _str(x.get("what"), False) and isinstance(x.get("delivered_by"), list) for x in items)):
+        raise ValueError(f'set_promised needs an existing paper and promised: [{{"what": text, "delivered_by": [ids]}}]: {op}')
+    hit[0]["promised"] = [{"id": f"{hit[0]['id']}.C{n}", "what": x["what"].strip(), "delivered_by": list(x["delivered_by"])}
+                          for n, x in enumerate(items, 1)]
 
 
 def _table(s: dict, op: dict) -> list:
@@ -694,6 +520,9 @@ def _upsert(s: dict, op: dict) -> None:
     if not isinstance(item, dict) or not isinstance(item.get("id"), str):
         raise ValueError(f"upsert needs an item object with a string id: {op}")
     rels = item.get("relations")
+    if isinstance(rels, list):          # tolerate {"kind", "to"} for {"rel", "target"} (a recorded reply used it)
+        rels = item["relations"] = [{"rel": r["kind"], "target": r["to"]} if isinstance(r, dict) and "kind" in r
+                                    and "to" in r and "rel" not in r and "target" not in r else r for r in rels]
     if op["table"] == "propositions" and "relations" in item and not (isinstance(rels, list) and all(
             isinstance(r, dict) and isinstance(r.get("rel"), str) and isinstance(r.get("target"), str) for r in rels)):
         raise ValueError(f'{item["id"]}: relations must be a list of {{"rel": <relation>, "target": <proposition id>}} '
@@ -722,357 +551,113 @@ def _remove(s: dict, op: dict) -> None:
             p["relations"] = [r for r in p["relations"] if r["target"] not in gone]
 
 
-def touched_ids(old: dict, ops: list[dict]) -> set[str]:
-    """Ids that ops change (upserted, removed) and the papers whose contribution was set."""
-    out = {o["item"]["id"] for o in ops if o["op"] == "upsert"}
-    out |= {o["id"] for o in ops if o["op"] == "remove"} | {o["paper"] for o in ops if o["op"] == "set_contribution"}
-    return out
+# ---------------------------------------------------------------- world: generate, review, repair
+
+def _check_raw(o: Any) -> list[str]:
+    if not isinstance(o, dict):
+        return ["output must be a JSON object"]
+    return [f"{t} must be a list of objects" for t in ("papers", "links", *TABLES)
+            if o.get(t) is not None and not (isinstance(o[t], list) and all(isinstance(x, dict) for x in o[t]))]
 
 
-def reduce_ops(old: dict, ops: list[dict], caused: list[dict]) -> tuple[list[dict], dict] | None:
-    """Per-operation acceptance. The ops that remain after reverting those that introduced the issues `caused`
-    (Python decides, no model call): the ops creating the new items the issues name (else, when the issues name only
-    items that already existed, the ops changing those), then their dependants: an op whose item is about, or in the
-    design of, a reverted new item is reverted too, and a relation to a reverted new item is dropped from a kept
-    item (as `remove` does). Every other op stays. None when nothing can be reverted or nothing is left."""
-    def named(o):
-        return o["item"]["id"] if o["op"] == "upsert" else o["id"] if o["op"] == "remove" else o["paper"]
-    existing, touched = all_ids(old), touched_ids(old, ops)
-    papers = {i["requirement"].split(".")[0] for i in caused if i.get("requirement")}   # a requirement: the paper's items
-    owned = {o["item"]["id"] for o in ops if o["op"] == "upsert" and o["item"].get("paper") in papers}
-    targets = ({t for i in caused for t in i["targets"]} | owned) & touched
-    blamed = {t for t in targets if t not in existing} or targets
-    if not blamed:
-        return None
-    drop = {n for n, o in enumerate(ops) if named(o) in blamed}
-    while True:
-        gone = {named(ops[n]) for n in drop} - existing                   # new items that will not exist
-        more = {n for n, o in enumerate(ops) if n not in drop and o["op"] == "upsert"
-                and ({o["item"].get("about"), o["item"].get("design")} & gone
-                     or set(o["item"].get("entities") or []) & gone)}
-        if not more:
-            break
-        drop |= more
-    kept, pruned = [], []
-    for n, o in enumerate(ops):
-        if n in drop:
-            continue
-        if o["op"] == "upsert" and any(r.get("target") in gone for r in o["item"].get("relations") or []):
-            o = copy.deepcopy(o)
-            pruned += [f"{o['item']['id']} -> {r['target']}" for r in o["item"]["relations"] if r.get("target") in gone]
-            o["item"]["relations"] = [r for r in o["item"]["relations"] if r.get("target") not in gone]
-        kept.append(o)
-    if not drop or not kept:
-        return None
-    return kept, {"reverted": sorted(named(ops[n]) for n in drop), "dropped_relations": pruned}
+def _lines_of(issues: list[dict]) -> list[str]:
+    return [f"{i['kind']}: {i['detail']}" + (f" (items: {', '.join(i['targets'])})" if i["targets"] else "")
+            for i in issues]
 
 
-# ---------------------------------------------------------------- review
-
-def review_items(study: dict, scope: set[str] | None) -> dict:
-    """What the reviewer reads: the items under review plus read-only context they refer to."""
-    ids = all_ids(study)
-    under = ids if scope is None else set(scope) & ids
-    owner = {x["id"]: x.get("paper") for t in ("propositions", "designs") for x in study[t]}
-    req_papers = None if scope is None else {owner.get(i) for i in under} | (under & {p["id"] for p in study["papers"]})
-    # The requirements of a paper (its contribution, its promises) are judged against ALL of that paper's items, so
-    # the reviewer must see them all: those outside `under` are read-only context.
-    shown = under | ({i for i, p in owner.items() if p in req_papers} if req_papers else set())
-    props = [p for p in study["propositions"] if p["id"] in under]
-    ref = {r["target"] for p in props for r in p["relations"]} | {p["about"] for p in props if p["about"]}
-    ctx = [p for p in study["propositions"] if p["id"] in (ref | shown) - under]
-    designs = {p["design"] for p in props + ctx if p["design"]} | (shown & {d["id"] for d in study["designs"]})
-    meas = [m for m in study["measurements"] if m["id"] in under or m["design"] in designs]
-    ents = {n for d in study["designs"] if d["id"] in designs for n in d["entities"]}
-    ents |= {m[k] for m in meas for k in ("subject", "context", "measure") if m[k]}
-    ents |= under & {e["id"] for e in study["entities"]}
-    return {
-        "under_review": sorted(under),
-        "papers": [{k: p.get(k) for k in ("id", "title", "year", "role", "contribution", "method", "promises")}
-                   for p in study["papers"]],
-        "links": study["links"],
-        "propositions": props,
-        "context_propositions": ctx,
-        "designs": [d for d in study["designs"] if d["id"] in designs],
-        "entities": [e for e in study["entities"] if e["id"] in ents],
-        "measurements": meas,
-        "derived": [d for d in study["derived"] if d["design"] in designs],
-        "requirements": requirements(study),
-        "requirements_under_review": [r["id"] for r in requirements(study, req_papers)],
-    }
+def _check_world(o: Any, n_papers: int, study_id: str) -> list[str]:
+    return _check_raw(o) or _lines_of(validate_study(finalize(o, study_id), n_papers))[:12]
 
 
-REQ_KINDS = ("contract", "contribution_absent")
-
-
-def _check_review(o: Any, valid: set[str], reqs: set[str] = frozenset()) -> list[str]:
+def _check_review(o: Any, valid: set[str]) -> list[str]:
     if not isinstance(o, dict) or not isinstance(o.get("issues"), list):
         return ['output must be {"issues": [...]}']
     f = []
     for n, i in enumerate(o["issues"]):
         if not isinstance(i, dict) or i.get("kind") not in KINDS:
             f.append(f"issue {n}: kind must be one of {list(KINDS)}")
-        elif i["kind"] == "contribution_absent" and i.get("requirement") not in reqs:
-            f.append(f"issue {n}: contribution_absent needs `requirement`, one of {sorted(reqs)}")
         elif not _str(i.get("detail"), False):
             f.append(f"issue {n}: detail must be non-empty text")
         elif not isinstance(i.get("targets"), list) or not i["targets"] or not set(i["targets"]) <= valid:
-            f.append(f"issue {n}: targets must be a non-empty list of ids that exist in the study")
+            f.append(f"issue {n}: targets must be a non-empty list of ids that exist in the world")
     return f
 
 
-def review_study(cfg: Config, study: dict, plan: dict, scope_ids=None, stage: str = "study.review") -> list[dict]:
-    """Haiku review (effort low) of all items, or of `scope_ids` with read-only context. Issues get their
-    blocking flag from KINDS."""
-    items = review_items(study, None if scope_ids is None else set(scope_ids))
-    reqs = {r["id"] for r in items["requirements"]}
-    out = ask_json(cfg, stage, "review_study", lambda o: _check_review(o, all_ids(study), reqs), effort="low",
-                   plan=plan, items=items, **vocab_values())
-    return merge_issues([make_issue("review", i["kind"], i["targets"], i["detail"],
-                                    i.get("requirement") if i["kind"] == "contribution_absent" else None)
-                         for i in out["issues"]])
+def review_world(cfg: Config, study: dict) -> list[dict]:
+    """ONE Haiku review (effort low) of the complete world. Reviewer issues are recorded, never trusted blindly."""
+    valid = all_ids(study)
+    out = ask_json(cfg, "world.review", "review_world", lambda o: _check_review(o, valid), effort="low",
+                   world=study, **vocab_values())
+    return [make_issue("review", i["kind"], i["targets"], i["detail"]) for i in out["issues"]]
 
 
-# ---------------------------------------------------------------- generate, repair, loop
+def repair_world(cfg: Config, study: dict, issues: list[dict], options: dict) -> tuple[dict, list[dict]]:
+    """ONE focused repair: the whole world and ALL issues in, ops out. The repaired world must pass validate_study
+    (checked inside the call, with the bounded retries); returns (new world, ops)."""
+    deps = {t: dependents(study, [t]) for i in issues for t in i["targets"] if t in all_ids(study)}
 
-def _check_raw(o: Any) -> list[str]:
-    if not isinstance(o, dict):
-        return ["output must be a JSON object"]
-    return [f"{t} must be a list of objects" for t in TABLES
-            if o.get(t) is not None and not (isinstance(o[t], list) and all(isinstance(x, dict) for x in o[t]))]
-
-
-class _Build:
-    """State of one build_study run: versions, issue ledger, resolved keys; writes private/study_repair/."""
-
-    def __init__(self, plan: dict, options: dict, cfg: Config, previous: dict | None = None):
-        self.plan, self.options, self.cfg, self.previous = plan, options, cfg, previous
-        self.dir = cfg.out / "private" / "study_repair"
-        self.dir.mkdir(parents=True, exist_ok=True)
-        self.versions: list[dict] = []
-        self.ledger: dict[str, list] = {}
-        self.resolved: set[str] = set()
-        self.known: dict[str, dict] = {}       # every issue ever reported, by key (for `align`)
-        self.discovered: list[dict] = []       # pre-existing issues found after a repair (not regressions)
-        self.minor: list[dict] = []
-        self.caused: list[dict] = []           # issues the last rejected candidate introduced (see accept)
-        self.caused_keys: list[str] = []
-
-    # -- files
-    def _write(self, name: str, obj: Any) -> None:
-        (self.dir / name).write_text(json.dumps(obj, indent=1, ensure_ascii=False), encoding="utf-8")
-
-    def add_version(self, n: int, study: dict, issues: list[dict], accepted: bool, note: str = "") -> dict:
-        rec = {"version": n, "accepted": accepted, "note": note, "study": study, "issues": issues}
-        self.versions.append(rec)
-        self._write(f"v{n}.json", rec)
-        return rec
-
-    def save(self) -> None:
-        self._write("issues.json", self.ledger)
-        self._write("minor.json", self.minor)
-        ok = [v for v in self.versions if v["accepted"]]
-        if ok:
-            # the latest accepted version: each accepted round resolved issues and regressed none, while blocking counts
-            # of different versions are not comparable (a later, wider review finds issues an earlier one missed)
-            best = max(ok, key=lambda v: v["version"])
-            self._write("best.json", {"version": best["version"], "study": best["study"],
-                                      "blocking": [i["key"] for i in best["issues"] if i["blocking"]]})
-
-    def note(self, key: str, rnd: int, state: str, accepted: bool = True) -> None:
-        self.ledger.setdefault(key, []).append({"round": rnd, "state": state, "accepted": accepted})
-
-    # -- checks
-    def assess(self, study: dict, scope: set[str] | None = None, keep: list[dict] | None = None,
-               stage: str = "study.review") -> list[dict]:
-        """Python checks on the whole study; review of everything (scope None) or of the scope. Old review
-        issues that touch nothing in the scope are kept."""
-        issues = validate_study(study, self.plan)
-        if not any(i["kind"] in STRUCTURAL for i in issues):
-            issues += review_study(self.cfg, study, self.plan, scope, stage)
-        if scope is not None:
-            ids = all_ids(study)
-            owner = {x["id"]: x.get("paper") for t in ("propositions", "designs") for x in study[t]}
-            reviewed = {owner.get(i) for i in scope} | (scope & {p["id"] for p in study["papers"]})
-            issues += [i for i in keep or [] if i["source"] == "review" and set(i["targets"]) <= ids
-                       and not set(i["targets"]) & scope
-                       and not (i.get("requirement") and i["requirement"].split(".")[0] in reviewed)]
-        issues = align(issues, self.known, {p["id"] for p in study["papers"]})
-        for i in issues:
-            self.known.setdefault(i["key"], i)
-        return issues
-
-    def ask_ops(self, study: dict, blocking: list[dict], rnd: int, feedback: list[str]) -> list[dict]:
-        deps = {t: dependents(study, [t]) for i in blocking for t in i["targets"] if t in all_ids(study)}
-        out = ask_json(self.cfg, f"study.repair.{rnd}", "repair_study",
-                       lambda o: self._check_ops(study, o), study=study, issues=blocking, dependents=deps,
-                       resolved=sorted(self.resolved), feedback=feedback, plan=self.plan, options=self.options,
-                       **vocab_values())
-        self._write(f"ops_{rnd}.json", {"round": rnd, "ops": out["ops"]})
-        return out["ops"]
-
-    @staticmethod
-    def _check_ops(study: dict, o: Any) -> list[str]:
+    def check(o: Any) -> list[str]:
         if not isinstance(o, dict) or not isinstance(o.get("ops"), list) or not o["ops"]:
             return ['output must be {"ops": [...]} with at least one op']
         try:
-            apply_ops(study, o["ops"])
+            new = apply_ops(study, o["ops"])
         except ValueError as e:
             return [str(e)]
-        return []
+        return _lines_of(validate_study(new, len(study["papers"])))[:12]
 
-    # -- the loop
-    def run(self) -> dict:
-        cfg = self.cfg
-        cur, note = self.start()
+    out = ask_json(cfg, "world.repair", "repair_world", check, world=study, issues=issues, dependents=deps,
+                   options=options, **vocab_values())
+    return apply_ops(study, out["ops"]), out["ops"]
+
+
+def _records(study: dict) -> dict[str, Any]:
+    out = {x["id"]: x for t in ("papers", *TABLES, "derived") for x in study[t]}
+    out.update({x["id"]: x for p in study["papers"] for x in p.get("promised") or []})
+    return out
+
+
+def changed_ids(old: dict, new: dict) -> list[str]:
+    """Ids whose record was added, removed or changed. Python decides what a repair touched, not the model."""
+    a, b = _records(old), _records(new)
+    return sorted(i for i in set(a) | set(b) if a.get(i) != b.get(i))
+
+
+def build_world(idea: dict, cfg: Config) -> dict:
+    """The world stage: one generate_world call, one review of the complete world, one repair when the review found
+    issues. An issue is resolved when the repair changed an item it names (changed_ids). Every issue and its outcome
+    is written to private/world_review.json. A material issue the one repair did not resolve stops the run
+    (StageError); there is no second review. Python checks (validate_study) are authoritative and run on the draft
+    and on the repaired world."""
+    priv, opts = cfg.out / "private", idea.get("options") or {}
+    raw = ask_json(cfg, "world.generate", "generate_world", lambda o: _check_world(o, cfg.n_papers, cfg.out.name),
+                   idea=idea["text"], options=opts, n_papers=str(cfg.n_papers), **vocab_values())
+    study = finalize(raw, cfg.out.name)
+    rec: dict = {"issues": [], "ops": [], "unresolved": []}
+
+    def save() -> None:
+        (priv / "world_review.json").write_text(json.dumps(rec, indent=1, ensure_ascii=False), encoding="utf-8")
+    (priv / "world_draft.json").write_text(json.dumps(study, indent=1, ensure_ascii=False), encoding="utf-8")
+    found = review_world(cfg, study)
+    rec["issues"] = [{"id": f"i{n}", **i} for n, i in enumerate(found, 1)]
+    if found:
         try:
-            issues = self.assess(cur, stage="study.review.0")
-        except (KeyError, TypeError, AttributeError) as e:          # a shape validate_study did not anticipate
-            raise StageError("study", f"the generated study is malformed ({type(e).__name__}: {e})", {}) from e
-        rec, full, rnd, feedback = self.add_version(0, cur, issues, True, note), True, 0, []
-        for i in issues:
-            self.note(i["key"], 0, "open")
-        while True:
-            self.minor = [i for i in issues if not i["blocking"]]
-            blocking = [i for i in issues if i["blocking"]]
-            if not blocking and not full:                     # final pass: one full review
-                issues = rec["issues"] = self.assess(cur, stage=f"study.review.{rnd}.final")
-                full = True
-                self._write(f"v{rec['version']}.json", rec)
-                continue
-            if not blocking or rnd >= cfg.repair_rounds:
-                break
-            rnd += 1
-            try:
-                ops = self.ask_ops(cur, blocking, rnd, feedback)
-            except StageError as e:
-                feedback = [f"your last reply could not be used: {e}"]
-                self.add_version(rnd, cur, issues, False, "repair reply unusable")
-                continue
-            try:
-                new, cand = self.try_ops(cur, ops, issues, f"study.review.{rnd}")
-            except (KeyError, TypeError, AttributeError) as e:      # ops of a shape apply_ops did not anticipate
-                feedback = [f"your last ops could not be applied ({type(e).__name__}: {e}); use the item shapes shown"]
-                self.add_version(rnd, cur, issues, False, "ops malformed")
-                continue
-            ok, why = self.accept(blocking, cand, rnd, cur, touched_ids(cur, ops))
-            note, feedback = "", []
-            if not ok and self.caused and (red := reduce_ops(cur, ops, self.caused)):
-                # per-operation acceptance: revert only the ops that introduced the new issues, keep the rest
-                sub, rep_ = red
-                first_keys = list(self.caused_keys)
-                new2, cand2 = self.try_ops(cur, sub, issues, f"study.review.{rnd}.part")
-                ok2, why2 = self.accept(blocking, cand2, rnd, cur, touched_ids(cur, sub))
-                self._write(f"ops_{rnd}.json", {"round": rnd, "ops": ops, "introduced": first_keys,
-                                                "partial": {**rep_, "ops": sub, "accepted": ok2, "why": why2}})
-                if ok2:
-                    new, cand, ok, why = new2, cand2, True, ""
-                    note = f"partial: reverted {rep_['reverted']} (they introduced {first_keys})"
-                    feedback = [f"only part of your last ops was applied: {', '.join(rep_['reverted'])} were reverted "
-                                f"because they introduced {first_keys}"]
-                else:
-                    why = f"{why}; reverting {rep_['reverted']} was not enough: {why2}"
-            if ok:
-                cur, issues, full = new, cand, False
-                rec = self.add_version(rnd, new, cand, True, note)
-            else:
-                feedback = [f"your last ops were rejected: {why}"]
-                self.add_version(rnd, new, cand, False, why)
-        if blocking:
-            cur, issues = self.fallback(cur, blocking, rnd)
-        self.minor = [i for i in issues if not i["blocking"]]
-        return cur
-
-    def try_ops(self, cur: dict, ops: list[dict], issues: list[dict], stage: str) -> tuple[dict, list[dict]]:
-        """The study with the ops applied and its issues; review is scoped to what the ops touch."""
-        new, touched = apply_ops(cur, ops), touched_ids(cur, ops)
-        scope = touched | set(dependents(new, touched)) | (set(dependents(cur, touched)) & all_ids(new))
-        return new, self.assess(new, scope & all_ids(new), issues, stage)
-
-    def start(self) -> tuple[dict, str]:
-        """Version 0: an earlier study whose papers and links match the plan (resumed: its knowledge is kept and
-        then checked and repaired like a new one), else freshly generated knowledge."""
-        old = self.previous
-        if isinstance(old, dict) and [p.get("id") for p in old.get("papers", [])] == [p["id"] for p in self.plan["papers"]] \
-                and old.get("links") == self.plan["links"]:
-            self.cfg.event("study", "resumed", reason="papers and links unchanged; knowledge re-checked")
-            return finalize({t: old.get(t) for t in TABLES}, self.plan, self.cfg.out.name), "resumed from previous study"
-        raw = ask_json(self.cfg, "study.generate", "generate_knowledge", _check_raw, plan=self.plan,
-                       options=self.options, promise_kinds=_lines(PROMISES), **vocab_values())
-        return finalize(raw, self.plan, self.cfg.out.name), ""
-
-    def introduced(self, issue: dict, old: dict, touched: set[str], rnd: int) -> bool:
-        """Was a blocking issue first seen after a repair caused by it? A Python issue is recomputed on every
-        version, so a new one is caused by the repair. A review issue whose targets (and, for a requirement, the
-        paper's items) the ops did not touch is pre-existing. Otherwise: a focused review of the OLD version on
-        the same targets decides (equivalent report there = pre-existing)."""
-        if issue["source"] == "python":
-            return True
-        owner = {x["id"]: x.get("paper") for t in ("propositions", "designs") for x in old[t]}
-        papers = {p["id"] for p in old["papers"]}
-        req_paper = issue["requirement"].split(".")[0] if issue.get("requirement") else None
-        hit = set(issue["targets"]) & touched or (req_paper and any(owner.get(t, t) == req_paper for t in touched))
-        if not hit:
-            return False
-        scope = (set(issue["targets"]) & all_ids(old)) | ({req_paper} if req_paper else set())
-        before = align(review_study(self.cfg, old, self.plan, scope, f"study.compare.{rnd}"), {issue["key"]: issue},
-                       papers)
-        return not any(b["key"] == issue["key"] for b in before)
-
-    def accept(self, blocking: list[dict], cand: list[dict], rnd: int, old: dict | None = None,
-               touched: set[str] = frozenset()) -> tuple[bool, str]:
-        """Accept a localized improvement: it resolves at least one targeted blocking issue, brings back no
-        resolved issue (oscillation) and introduces no regression. Pre-existing issues discovered after the
-        repair do not reject it; they stay open in the working study (CONTRACT 3)."""
-        prev, new = {i["key"] for i in blocking}, {i["key"]: i for i in cand if i["blocking"]}
-        solved, back = prev - set(new), set(new) & self.resolved
-        fresh = [new[k] for k in sorted(set(new) - prev - self.resolved)]
-        caused = [i for i in fresh if old is None or self.introduced(i, old, set(touched), rnd)]
-        blamed = caused + [new[k] for k in sorted(back)]          # reintroduced issues are caused by the ops too
-        self.caused, self.caused_keys = blamed, [i["key"] for i in blamed]
-        caused = [i["key"] for i in caused]
-        for k in back:
-            self.note(k, rnd, "reintroduced", False)
-        why = ("no targeted blocking issue was resolved" if not solved
-               else f"it reintroduced already resolved issues {sorted(back)}" if back
-               else f"it introduced new blocking issues {caused}" if caused else "")
-        for k in solved:
-            self.note(k, rnd, "resolved", not why)
-        for k in prev & set(new):
-            self.note(k, rnd, "open", not why)
-        for i in fresh:
-            self.note(i["key"], rnd, "introduced" if i["key"] in caused else "discovered", not why)
-        if not why:
-            self.resolved |= solved
-            self.discovered += [i for i in fresh if i["key"] not in caused]
-        return not why, why
-
-    def fallback(self, cur: dict, blocking: list[dict], rnd: int) -> tuple[dict, list[dict]]:
-        """Remove the optional propositions that blocking review issues target; else fail the stage. A missing
-        requirement (contract, contribution_absent) is never fixed by deletion: it fails the stage."""
-        props = {p["id"] for p in cur["propositions"]}
-        gone = {t for i in blocking for t in i["targets"] if t in props}
-        fail = lambda msg: StageError("study", msg, {"blocking": [i["key"] for i in blocking]})  # noqa: E731
-        if any(i["source"] == "python" or i.get("requirement") or not set(i["targets"]) & props for i in blocking):
-            raise fail(f"{len(blocking)} blocking issues remain after {rnd} rounds; not removable")
-        new = apply_ops(cur, [{"op": "remove", "table": "propositions", "id": k} for k in sorted(gone)])
-        if validate_study(new, self.plan):
-            raise fail("removing the targeted propositions would break a Python rule")
-        issues = self.assess(new, stage=f"study.review.{rnd}.fallback")
-        self.add_version(rnd + 1, new, issues, True, f"fallback: removed {sorted(gone)}")
-        if any(i["blocking"] for i in issues):
-            raise fail("blocking issues remain after the removal fallback")
-        return new, issues
-
-
-def build_study(plan: dict, options: dict, cfg: Config, previous: dict | None = None) -> dict:
-    """The study loop of CONTRACT section 3. Saves private/study_repair/ on success and on failure. `previous`:
-    an earlier study to resume from (see _Build.start)."""
-    b = _Build(plan, options, cfg, previous)
-    try:
-        return b.run()
-    finally:
-        b.save()
+            new, ops = repair_world(cfg, study, rec["issues"], opts)
+        except StageError as e:
+            rec["repair_failed"] = str(e)
+            save()
+            raise
+        changed = set(changed_ids(study, new))
+        for i in rec["issues"]:
+            i["changed"] = sorted(set(i["targets"]) & changed)
+            i["resolved"] = bool(i["changed"])
+        rec["ops"], study = ops, new
+    rec["unresolved"] = [i["id"] for i in rec["issues"] if not i["resolved"]]
+    save()
+    if rec["unresolved"]:
+        bad = [i for i in rec["issues"] if not i["resolved"]]
+        raise StageError("world", f"{len(bad)} review issue(s) left open by the one repair: "
+                         + "; ".join(f"{i['id']} {i['kind']} {i['targets']}" for i in bad), {"unresolved": bad})
+    return study
 
 
 # ---------------------------------------------------------------- Turtle export

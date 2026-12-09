@@ -102,7 +102,7 @@ def usage_numbers(u: dict) -> dict:
 
 
 def stage_prefix(stage: str) -> str:
-    """'annotations.verify.PaperA' -> 'annotations', 'gold:Q01' -> 'gold'."""
+    """'integrity.check.PaperA' -> 'integrity', 'gold:Q01' -> 'gold'."""
     return stage.split(".")[0].split(":")[0]
 
 
@@ -114,8 +114,6 @@ class Config:
     model: str = DEFAULT_MODEL
     workers: int = 20                           # parallel Haiku calls where stages allow it
     retries: int = 2                            # repair attempts after the first try, for ask_json / ask_text
-    repair_rounds: int = 3                      # study repair rounds (study.build_study)
-    paper_repair_rounds: int = 2                # local paper repair rounds (annotations.annotate)
     min_kept: int = 8                           # fewer kept questions fails the collection (operational floor)
     retries_by_stage: dict = field(default_factory=dict)  # stage prefix -> retries, overrides `retries`
     budgets: dict = field(default_factory=dict)  # stage prefix -> max NEW tokens (in + out, replays are free)
