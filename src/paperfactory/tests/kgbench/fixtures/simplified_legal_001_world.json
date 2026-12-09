@@ -1,0 +1,867 @@
+{
+ "id": "simplified_legal_001",
+ "papers": [
+  {
+   "id": "PaperA",
+   "title": "Where the Holding Lives: Annotating Localized Relevance in Court Opinions",
+   "year": 2022,
+   "role": "builds the annotated resource that defines localized relevance for legal documents",
+   "contribution": "Provides a span-level annotated corpus of court opinions and a category scheme for the kinds of text that answer a legal query.",
+   "method": "annotation study with expert pairs over a fixed opinion corpus and query set",
+   "promised": [
+    {
+     "id": "PaperA.C1",
+     "what": "an annotated corpus of localized relevance spans for legal queries",
+     "delivered_by": [
+      "X1",
+      "K08"
+     ]
+    },
+    {
+     "id": "PaperA.C2",
+     "what": "a category scheme of span types with boundary cases",
+     "delivered_by": [
+      "K03",
+      "K02"
+     ]
+    },
+    {
+     "id": "PaperA.C3",
+     "what": "agreement between annotators on span-level labels",
+     "delivered_by": [
+      "K06"
+     ]
+    }
+   ],
+   "cites": []
+  },
+  {
+   "id": "PaperB",
+   "title": "Dilution at Document Scale: Dense Retrieval and Localized Legal Relevance",
+   "year": 2024,
+   "role": "measures whether document-level dense retrieval loses localized relevance",
+   "contribution": "Compares document-level and passage-level dense retrieval on the annotated legal corpus, broken down by span category.",
+   "method": "retrieval experiment with three dense encoders at two granularities",
+   "promised": [
+    {
+     "id": "PaperB.C1",
+     "what": "a comparison of document-level and passage-level dense retrieval on localized legal relevance",
+     "delivered_by": [
+      "X2",
+      "K14"
+     ]
+    },
+    {
+     "id": "PaperB.C2",
+     "what": "a per-category gap analysis",
+     "delivered_by": [
+      "K14",
+      "K16"
+     ]
+    }
+   ],
+   "cites": [
+    "PaperA"
+   ]
+  },
+  {
+   "id": "PaperC",
+   "title": "Why Pooled Embeddings Lose the Clause: Length or Formulaic Content",
+   "year": 2025,
+   "role": "tests an explanation for the document-level gap and separates length from content",
+   "contribution": "Shows through controlled insertion that formulaic content dilutes a relevant passage's embedding more than length alone, and offers a protocol for separating the two.",
+   "method": "controlled perturbation experiment on documents with known relevant passages",
+   "promised": [
+    {
+     "id": "PaperC.C1",
+     "what": "a test separating length from content dilution",
+     "delivered_by": [
+      "X3",
+      "K26"
+     ]
+    },
+    {
+     "id": "PaperC.C2",
+     "what": "a diagnostic account of document-level failure",
+     "delivered_by": [
+      "K27",
+      "K30"
+     ]
+    }
+   ],
+   "cites": [
+    "PaperA",
+    "PaperB"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "PaperB",
+   "to": "PaperA",
+   "kind": "applies",
+   "note": "Uses the earlier annotated corpus and span categories to evaluate document-level dense retrieval."
+  },
+  {
+   "from": "PaperC",
+   "to": "PaperA",
+   "kind": "develops",
+   "note": "Develops the formulaic-passage observation that the earlier annotation study only mentioned in passing."
+  },
+  {
+   "from": "PaperC",
+   "to": "PaperB",
+   "kind": "disputes",
+   "note": "Disputes the length-based reading of the document-level gap given by the retrieval study."
+  }
+ ],
+ "entities": [
+  {
+   "id": "N1",
+   "kind": "dataset",
+   "name": "court opinion corpus",
+   "description": "300 English common-law court opinions from one jurisdiction."
+  },
+  {
+   "id": "N2",
+   "kind": "method",
+   "name": "span-level relevance annotation",
+   "description": "Marking the spans of a document that are relevant to a query, with the rest of the document treated as non-relevant."
+  },
+  {
+   "id": "N3",
+   "kind": "method",
+   "name": "document-level dense encoder",
+   "description": "A dense encoder that embeds a whole document as one mean-pooled vector, truncated to 512 tokens."
+  },
+  {
+   "id": "N4",
+   "kind": "method",
+   "name": "passage-level dense retriever",
+   "description": "A dense retriever that embeds and scores individual passages of a document."
+  },
+  {
+   "id": "N5",
+   "kind": "metric",
+   "name": "recall at 10",
+   "description": "Share of queries for which a relevant document appears among the top ten retrieved results."
+  },
+  {
+   "id": "N6",
+   "kind": "category",
+   "name": "holding-bearing span",
+   "description": "A span that states the answer to the query directly."
+  },
+  {
+   "id": "N7",
+   "kind": "category",
+   "name": "reasoning-application span",
+   "description": "A span that applies a rule to the facts, without stating the answer directly."
+  },
+  {
+   "id": "N8",
+   "kind": "category",
+   "name": "procedural-history span",
+   "description": "A span that describes the earlier course of the case."
+  },
+  {
+   "id": "N9",
+   "kind": "category",
+   "name": "boilerplate passage",
+   "description": "Formulaic text such as court headers and standard citation blocks that recurs across many documents."
+  },
+  {
+   "id": "N10",
+   "kind": "annotator group",
+   "name": "expert annotator pair",
+   "description": "Two legal experts who independently mark the same opinion-query pair and then reconcile disagreements."
+  },
+  {
+   "id": "N11",
+   "kind": "metric",
+   "name": "share of relevant annotations",
+   "description": "Share of all relevant span annotations that fall in a given category."
+  },
+  {
+   "id": "N12",
+   "kind": "metric",
+   "name": "share of document tokens",
+   "description": "Share of all tokens in the corpus that belong to a given category."
+  },
+  {
+   "id": "N13",
+   "kind": "metric",
+   "name": "Cohen's kappa",
+   "description": "Chance-corrected agreement between two annotators on span labels."
+  },
+  {
+   "id": "N14",
+   "kind": "method",
+   "name": "boilerplate insertion",
+   "description": "Inserting a fixed number of tokens of boilerplate text next to a relevant passage."
+  },
+  {
+   "id": "N15",
+   "kind": "method",
+   "name": "length-matched neutral insertion",
+   "description": "Inserting the same number of tokens of non-formulaic neutral text next to a relevant passage."
+  },
+  {
+   "id": "N16",
+   "kind": "metric",
+   "name": "cosine similarity drop",
+   "description": "Decrease in cosine similarity between the query and the passage embedding after insertion."
+  },
+  {
+   "id": "N17",
+   "kind": "dataset",
+   "name": "legal query set",
+   "description": "40 legal queries grouped into holding-bearing and procedural-history queries."
+  }
+ ],
+ "designs": [
+  {
+   "id": "X1",
+   "paper": "PaperA",
+   "kind": "annotation study",
+   "description": "300 opinions and 40 queries, two experts per opinion-query pair, span boundaries marked; agreement computed on a sub-sample.",
+   "entities": [
+    "N1",
+    "N2",
+    "N6",
+    "N7",
+    "N8",
+    "N10",
+    "N11",
+    "N12",
+    "N13",
+    "N17"
+   ],
+   "baseline": null
+  },
+  {
+   "id": "X2",
+   "paper": "PaperB",
+   "kind": "retrieval experiment",
+   "description": "Three dense encoders applied at document level and at passage level to the same corpus and 40 queries, grouped by category.",
+   "entities": [
+    "N1",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N8",
+    "N17"
+   ],
+   "baseline": {
+    "subject": "N4",
+    "condition": "holding-bearing queries, mean over three encoders"
+   }
+  },
+  {
+   "id": "X3",
+   "paper": "PaperC",
+   "kind": "controlled perturbation experiment",
+   "description": "120 documents, each with one known holding passage; the passage is embedded alone and after insertion of 200 tokens of boilerplate or of length-matched neutral text.",
+   "entities": [
+    "N6",
+    "N9",
+    "N14",
+    "N15",
+    "N16"
+   ],
+   "baseline": {
+    "subject": "N15",
+    "condition": "insertion of 200 tokens"
+   }
+  }
+ ],
+ "propositions": [
+  {
+   "id": "K01",
+   "type": "Motivation",
+   "statement": "Legal search needs the span that answers a query, but relevance labels are usually given for whole documents.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "legal case retrieval",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K02",
+   "type": "Definition",
+   "statement": "Localized relevance is a relevance judgment that holds of a span of a document while the rest of the document is not relevant to the query.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "court opinions",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K03",
+   "type": "Distinction",
+   "statement": "Holding-bearing, reasoning-application and procedural-history spans differ in whether they state the answer to the query directly, and boundary cases between holding and reasoning spans are marked as such.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "court opinions",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K04",
+   "type": "Method",
+   "statement": "Two legal experts independently mark relevant spans for each opinion-query pair, and disagreements are then reconciled.",
+   "paper": "PaperA",
+   "design": "X1",
+   "scope": "300 opinions and 40 queries",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K05",
+   "type": "Result",
+   "statement": "Holding-bearing spans hold most relevant annotations while making up a small share of document tokens.",
+   "paper": "PaperA",
+   "design": "X1",
+   "scope": "one jurisdiction, English opinions",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K06",
+   "type": "Result",
+   "statement": "Annotators agree on span-level relevance at a substantial level.",
+   "paper": "PaperA",
+   "design": "X1",
+   "scope": "sub-sample of opinion-query pairs",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K07",
+   "type": "Observation",
+   "statement": "Some formulaic passages, such as standard headers and recurring citation blocks, recur across many opinions and were sometimes marked relevant.",
+   "paper": "PaperA",
+   "design": "X1",
+   "scope": "the annotated corpus",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K08",
+   "type": "Contribution",
+   "statement": "The paper contributes an annotated corpus of localized relevance spans and a three-way span category scheme.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "court opinions",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K09",
+   "type": "Limitation",
+   "statement": "The corpus covers one common-law jurisdiction and English-language opinions only.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "the annotated corpus",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K10",
+   "type": "Motivation",
+   "statement": "Dense retrievers embed a document as one vector, which may hide short relevant spans, and this has not been measured on localized legal relevance.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "dense retrieval of legal documents",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K11",
+   "type": "ResearchQuestion",
+   "statement": "Does document-level dense retrieval lose localized relevance relative to passage-level retrieval on the same corpus?",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "the annotated legal corpus",
+   "status": "open",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K12",
+   "type": "Hypothesis",
+   "statement": "Pooling across a whole document dilutes the signal of a short relevant span, so the loss should be largest for holding-bearing queries.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "dense retrieval of legal documents",
+   "status": "hypothesised",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K13",
+   "type": "Method",
+   "statement": "Each of three dense encoders is applied at document level and at passage level over the same corpus and query set.",
+   "paper": "PaperB",
+   "design": "X2",
+   "scope": "40 queries",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K14",
+   "type": "Result",
+   "statement": "Document-level retrieval has lower recall at 10 than passage-level retrieval for holding-bearing queries, and the gap is smaller for procedural-history queries.",
+   "paper": "PaperB",
+   "design": "X2",
+   "scope": "three encoders, 40 queries",
+   "status": "established",
+   "relations": [
+    {
+     "rel": "answers",
+     "target": "K11"
+    },
+    {
+     "rel": "tests",
+     "target": "K12"
+    }
+   ],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K15",
+   "type": "Interpretation",
+   "statement": "The document-level loss appears to follow the share of document tokens taken by the relevant span.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "the annotated legal corpus",
+   "status": "inferred",
+   "relations": [
+    {
+     "rel": "derivesFrom",
+     "target": "K14"
+    }
+   ],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K16",
+   "type": "Contribution",
+   "statement": "The paper contributes a per-category comparison of document-level and passage-level dense retrieval on localized legal relevance.",
+   "paper": "PaperB",
+   "design": "X2",
+   "scope": "legal query set",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K17",
+   "type": "Limitation",
+   "statement": "Only three encoders were tested, and truncation at 512 tokens confounds document length with content.",
+   "paper": "PaperB",
+   "design": "X2",
+   "scope": "retrieval experiment",
+   "status": "established",
+   "relations": [
+    {
+     "rel": "qualifies",
+     "target": "K15"
+    }
+   ],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K18",
+   "type": "AttributedClaim",
+   "statement": "The earlier annotation study reported that holding-bearing spans carry most relevant annotations while taking a small share of document tokens.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "the earlier annotated corpus",
+   "status": "established",
+   "relations": [],
+   "attributes_to": "PaperA",
+   "about": "K05",
+   "fidelity": "accurate"
+  },
+  {
+   "id": "K19",
+   "type": "AttributedClaim",
+   "statement": "The earlier annotation study defined localized relevance as span-level relevance with the rest of the document non-relevant.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "court opinions",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": "PaperA",
+   "about": "K02",
+   "fidelity": "accurate"
+  },
+  {
+   "id": "K20",
+   "type": "Motivation",
+   "statement": "A recent account attributes the document-level gap to document length, but length and content have not been separated.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "dense retrieval of legal documents",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K21",
+   "type": "ResearchQuestion",
+   "statement": "Is the document-level loss caused by length alone, or by formulaic content that dilutes the relevant span?",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "the annotated legal corpus",
+   "status": "open",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K22",
+   "type": "Hypothesis",
+   "statement": "Formulaic passages placed near the relevant span pull its embedding toward generic text, lowering similarity to the query regardless of length.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "dense retrieval of legal documents",
+   "status": "hypothesised",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K23",
+   "type": "Definition",
+   "statement": "A boilerplate passage is formulaic text that recurs across many documents, such as court headers and standard citation blocks.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "court opinions",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K24",
+   "type": "Distinction",
+   "statement": "The length effect is the change from adding neutral text of matched length, and the dilution effect is the change from adding boilerplate of the same length.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "controlled insertion",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K25",
+   "type": "Method",
+   "statement": "Starting from documents with a known holding passage, the passage is embedded alone and after insertion of 200 tokens of either type.",
+   "paper": "PaperC",
+   "design": "X3",
+   "scope": "120 documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K26",
+   "type": "Result",
+   "statement": "Inserting boilerplate reduced similarity to the query much more than inserting length-matched neutral text did.",
+   "paper": "PaperC",
+   "design": "X3",
+   "scope": "insertion of 200 tokens",
+   "status": "established",
+   "relations": [
+    {
+     "rel": "tests",
+     "target": "K22"
+    },
+    {
+     "rel": "supports",
+     "target": "K22"
+    }
+   ],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K27",
+   "type": "Interpretation",
+   "statement": "Dilution by formulaic content, and not length alone, plausibly accounts for much of the document-level loss.",
+   "paper": "PaperC",
+   "design": "X3",
+   "scope": "the annotated legal corpus",
+   "status": "inferred",
+   "relations": [
+    {
+     "rel": "answers",
+     "target": "K21"
+    },
+    {
+     "rel": "derivesFrom",
+     "target": "K26"
+    },
+    {
+     "rel": "contradicts",
+     "target": "K15"
+    }
+   ],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K28",
+   "type": "AttributedClaim",
+   "statement": "The retrieval study suggested that the document-level loss follows the share of document tokens taken by the relevant span.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "the retrieval study's corpus",
+   "status": "inferred",
+   "relations": [],
+   "attributes_to": "PaperB",
+   "about": "K15",
+   "fidelity": "accurate"
+  },
+  {
+   "id": "K29",
+   "type": "Limitation",
+   "statement": "Boilerplate insertion is synthetic, so real documents may dilute relevant passages differently.",
+   "paper": "PaperC",
+   "design": "X3",
+   "scope": "controlled insertion",
+   "status": "established",
+   "relations": [
+    {
+     "rel": "qualifies",
+     "target": "K27"
+    }
+   ],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K30",
+   "type": "Contribution",
+   "statement": "The paper contributes a diagnostic protocol that separates length from content dilution in document-level embeddings.",
+   "paper": "PaperC",
+   "design": "X3",
+   "scope": "document-level embeddings of legal documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K31",
+   "type": "AttributedClaim",
+   "statement": "The earlier annotation study noted that formulaic passages recur across opinions and were sometimes marked relevant.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "the earlier annotated corpus",
+   "status": "established",
+   "relations": [],
+   "attributes_to": "PaperA",
+   "about": "K07",
+   "fidelity": "accurate"
+  }
+ ],
+ "measurements": [
+  {
+   "id": "V1",
+   "design": "X1",
+   "subject": "N6",
+   "context": null,
+   "condition": "annotated relevant spans across the corpus",
+   "measure": "N11",
+   "value": 71
+  },
+  {
+   "id": "V2",
+   "design": "X1",
+   "subject": "N6",
+   "context": null,
+   "condition": "all tokens in the corpus",
+   "measure": "N12",
+   "value": 14
+  },
+  {
+   "id": "V3",
+   "design": "X1",
+   "subject": "N10",
+   "context": null,
+   "condition": "sub-sample of opinion-query pairs",
+   "measure": "N13",
+   "value": 0.71
+  },
+  {
+   "id": "V4",
+   "design": "X2",
+   "subject": "N3",
+   "context": null,
+   "condition": "holding-bearing queries, mean over three encoders",
+   "measure": "N5",
+   "value": 0.42
+  },
+  {
+   "id": "V5",
+   "design": "X2",
+   "subject": "N4",
+   "context": null,
+   "condition": "holding-bearing queries, mean over three encoders",
+   "measure": "N5",
+   "value": 0.67
+  },
+  {
+   "id": "V6",
+   "design": "X2",
+   "subject": "N3",
+   "context": null,
+   "condition": "procedural-history queries, mean over three encoders",
+   "measure": "N5",
+   "value": 0.58
+  },
+  {
+   "id": "V7",
+   "design": "X2",
+   "subject": "N4",
+   "context": null,
+   "condition": "procedural-history queries, mean over three encoders",
+   "measure": "N5",
+   "value": 0.61
+  },
+  {
+   "id": "V8",
+   "design": "X3",
+   "subject": "N14",
+   "context": null,
+   "condition": "insertion of 200 tokens",
+   "measure": "N16",
+   "value": 0.11
+  },
+  {
+   "id": "V9",
+   "design": "X3",
+   "subject": "N15",
+   "context": null,
+   "condition": "insertion of 200 tokens",
+   "measure": "N16",
+   "value": 0.02
+  }
+ ],
+ "derived": [
+  {
+   "id": "D1",
+   "kind": "difference",
+   "design": "X2",
+   "measure": "N5",
+   "context": null,
+   "inputs": [
+    "V4",
+    "V5"
+   ],
+   "baseline": "V5",
+   "value": -0.25
+  },
+  {
+   "id": "D2",
+   "kind": "difference",
+   "design": "X2",
+   "measure": "N5",
+   "context": null,
+   "inputs": [
+    "V6",
+    "V5"
+   ],
+   "baseline": "V5",
+   "value": -0.09
+  },
+  {
+   "id": "D3",
+   "kind": "difference",
+   "design": "X2",
+   "measure": "N5",
+   "context": null,
+   "inputs": [
+    "V7",
+    "V5"
+   ],
+   "baseline": "V5",
+   "value": -0.06
+  },
+  {
+   "id": "D4",
+   "kind": "difference",
+   "design": "X3",
+   "measure": "N16",
+   "context": null,
+   "inputs": [
+    "V8",
+    "V9"
+   ],
+   "baseline": "V9",
+   "value": 0.09
+  }
+ ]
+}

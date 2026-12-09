@@ -366,3 +366,31 @@ def test_only_live_prompts_are_loaded():
     assert {"generate_world", "review_world", "repair_world", "check_paper_integrity"} <= names
     assert not names & {"plan_study", "add_promises", "verify_paper", "check_support", "classify_claims", "generate_questions",
                         "generate_gold", "blind_answer_retry"}
+
+
+def test_recorded_legal_paperb_derived_values_use_the_same_condition_baseline():
+    """Recorded world of simplified_legal_001: PaperB's design has one baseline subject but rows of two conditions.
+    Each difference is against the baseline subject's row of the SAME condition (was -0.090, must be -0.030)."""
+    from pathlib import Path
+    from paperfactory.kgbench.papers import render_tables
+    s = json.loads((Path(__file__).parent / "fixtures" / "simplified_legal_001_world.json").read_text())
+    row = {m["id"]: m for m in s["measurements"]}
+    base_subject = {d["id"]: d["baseline"]["subject"] for d in s["designs"] if d["baseline"]}
+    derived = st.compute_derived(s)
+    assert derived and any(d["design"] == "X2" for d in derived)
+    for d in derived:
+        r, b = row[d["inputs"][0]], row[d["inputs"][1]]
+        assert b["subject"] == base_subject[d["design"]] and b["condition"] == r["condition"]
+        assert (b["design"], b["measure"], b["context"]) == (r["design"], r["measure"], r["context"])
+        assert d["value"] == pytest.approx(r["value"] - b["value"])
+    x2 = {d["inputs"][0]: d["value"] for d in derived if d["design"] == "X2"}
+    assert x2 == {"V4": pytest.approx(-0.25), "V6": pytest.approx(-0.03)}      # baseline rows themselves get none
+    s["derived"] = derived
+    assert "-0.090" not in render_tables(s, "PaperB")[0]["markdown"]
+    assert st.validate_study(s) == [] or all(i["kind"] != "derived" for i in st.validate_study(s))
+
+
+def test_no_matching_baseline_row_leaves_the_difference_empty():
+    s = json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "simplified_legal_001_world.json").read_text())
+    s["measurements"] = [m for m in s["measurements"] if m["id"] != "V7"]       # no baseline row for the 2nd condition
+    assert [d["inputs"][0] for d in st.compute_derived(s) if d["design"] == "X2"] == ["V4"]

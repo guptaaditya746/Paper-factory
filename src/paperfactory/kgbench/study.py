@@ -184,19 +184,22 @@ def _groups(study: dict) -> dict:
     return groups
 
 
-def _base_row(rows: list[dict], baseline: dict) -> dict | None:
-    return next((r for r in rows if r["subject"] == baseline["subject"] and r["condition"] == baseline["condition"]
+def _base_row(rows: list[dict], baseline: dict, condition: str | None) -> dict | None:
+    """The numeric row of the baseline subject with the given condition (None when there is none)."""
+    return next((r for r in rows if r["subject"] == baseline["subject"] and r["condition"] == condition
                  and _num(r["value"])), None)
 
 
 def compute_derived(study: dict) -> list[dict]:
-    """Baseline differences only: per (design, measure, context) group, numeric row minus the baseline row."""
+    """Baseline differences: per (design, measure, context) group, each numeric row minus the row of the baseline
+    subject with the same condition. A row with no such baseline row gets no difference."""
     designs = {d["id"]: d for d in study.get("designs", [])}
     out: list[dict] = []
     for (did, measure, ctx), rows in _groups(study).items():
-        base = _base_row(rows, designs[did]["baseline"])
-        for r in rows if base else []:
-            if r is not base and _num(r["value"]):
+        baseline = designs[did]["baseline"]
+        for r in rows:
+            base = _base_row(rows, baseline, r["condition"])
+            if base and r is not base and _num(r["value"]):
                 out.append({"id": f"D{len(out) + 1}", "kind": "difference", "design": did, "measure": measure,
                             "context": ctx, "inputs": [r["id"], base["id"]], "baseline": base["id"],
                             "value": round(r["value"] - base["value"], 10)})
@@ -208,7 +211,8 @@ def _baseline_gaps(study: dict) -> list[str]:
     gaps = set()
     for (did, _m, _c), rows in _groups(study).items():
         d = next(x for x in study["designs"] if x["id"] == did)
-        if any(_num(r["value"]) for r in rows) and _base_row(rows, d["baseline"]) is None:
+        if any(_num(r["value"]) for r in rows) and not any(
+                r["subject"] == d["baseline"]["subject"] and _num(r["value"]) for r in rows):
             gaps.add(did)
     return sorted(gaps)
 
