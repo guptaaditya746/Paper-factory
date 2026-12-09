@@ -180,6 +180,27 @@ def test_ask_items_invalid_envelope_raises(tmp_path, prompts):
         llm.ask_items(cfg_for(tmp_path, lambda p: '{"other": []}', retries=1), "s", "t", "items", check_item, word="x")
 
 
+def test_resume_counts_tokens_of_earlier_runs_against_the_collection_budget(tmp_path):
+    """Regression (run simplified_legal_002 spent 1.35M against a 1.2M cap): a resumed run must start its collection
+    counter at what private/calls.jsonl already records, so the cap holds for the whole collection."""
+    priv = tmp_path / "private"
+    priv.mkdir(parents=True)
+    recs = [{"key": "a", "reply": "x", "usage": {"input_tokens": 40, "cache_read_input_tokens": 10,
+                                                   "cache_creation_input_tokens": 5, "output_tokens": 25}},
+            {"key": "b", "reply": "y", "usage": {"input_tokens": 15, "output_tokens": 5}},
+            {"key": "c", "reply": "z"}]                                    # a record without usage counts as 0
+    (priv / "calls.jsonl").write_text("\n".join(json.dumps(r) for r in recs) + "\n", encoding="utf-8")
+    assert llm.recorded_tokens(priv / "calls.jsonl") == 100
+    cfg = llm.Config(out=tmp_path, ask=lambda p: "x", total_budget=120)
+    assert cfg.spent_before == 100
+    cfg.spend("blind:Q01", 15)                                             # 115 <= 120
+    with pytest.raises(llm.StageError) as e:
+        cfg.spend("judge:Q01", 10)                                         # 125 > 120 although this run spent 25
+    assert e.value.details == {"budget": 120, "spent": 125, "spent_before_this_run": 100, "scope": "collection"}
+    fresh = llm.Config(out=tmp_path / "new", ask=lambda p: "x", total_budget=120)
+    assert fresh.spent_before == 0
+
+
 def test_budget_raises_when_new_tokens_exceed(tmp_path, prompts):
     cfg = cfg_for(tmp_path, lambda p: ('{}', {"input_tokens": 60, "output_tokens": 50}, False), budgets={"study": 100})
     llm.ask_json(cfg, "papers.A", "t", word="x")                # other stage prefix: no budget

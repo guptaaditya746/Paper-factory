@@ -101,6 +101,22 @@ def usage_numbers(u: dict) -> dict:
             "cost_usd": u.get("cost_usd") or 0}
 
 
+def recorded_tokens(cache_file: Path) -> int:
+    """New tokens (in + out) of every call already recorded in a collection's reply cache (private/calls.jsonl).
+    Each paid call is written there exactly once, so this is what earlier runs into the same folder spent. A resumed
+    run starts its collection counter here: the total budget caps the whole collection, not one invocation."""
+    if not cache_file.exists():
+        return 0
+    total = 0
+    for line in cache_file.read_text(encoding="utf-8").splitlines():
+        try:
+            n = usage_numbers(json.loads(line).get("usage") or {})
+        except (ValueError, AttributeError):
+            continue
+        total += n["in"] + n["out"]
+    return total
+
+
 def stage_prefix(stage: str) -> str:
     """'integrity.check.PaperA' -> 'integrity', 'gold:Q01' -> 'gold'."""
     return stage.split(".")[0].split(":")[0]
@@ -117,7 +133,8 @@ class Config:
     min_kept: int = 8                           # fewer kept questions fails the collection (operational floor)
     retries_by_stage: dict = field(default_factory=dict)  # stage prefix -> retries, overrides `retries`
     budgets: dict = field(default_factory=dict)  # stage prefix -> max NEW tokens (in + out, replays are free)
-    total_budget: int | None = None             # max NEW tokens (in + out) over the whole run; None = unlimited
+    total_budget: int | None = None             # max NEW tokens (in + out) over the whole collection, earlier
+                                                # runs into the same folder included; None = unlimited
     n_papers: int = 3
     n_questions: int = 20                       # upper bound; fewer are released if fewer survive validation
     n_candidates: int = 28
@@ -133,6 +150,7 @@ class Config:
         (self.out / "private" / "attempts").mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
         self.spent: dict[str, int] = {}
+        self.spent_before = recorded_tokens(self.out / "private" / "calls.jsonl")   # earlier runs into this folder
         if self.ask is None:
             self._call = make_ask(self.out / "private" / "calls.jsonl", self.model)
         else:
@@ -163,13 +181,14 @@ class Config:
         with self._lock:
             self.spent[k] = self.spent.get(k, 0) + tokens
             over = k in self.budgets and self.spent[k] > self.budgets[k]
-            total = sum(self.spent.values())
+            total = self.spent_before + sum(self.spent.values())
         if over:
             raise StageError(stage, f"token budget exceeded: {self.spent[k]} new tokens > {self.budgets[k]}",
                              {"budget": self.budgets[k], "spent": self.spent[k]})
         if self.total_budget is not None and total > self.total_budget:
             raise StageError(stage, f"collection token budget exceeded: {total} new tokens > {self.total_budget}",
-                             {"budget": self.total_budget, "spent": total, "scope": "collection"})
+                             {"budget": self.total_budget, "spent": total, "spent_before_this_run": self.spent_before,
+                              "scope": "collection"})
 
     def event(self, stage: str, event: str, **extra) -> None:
         with self._lock:

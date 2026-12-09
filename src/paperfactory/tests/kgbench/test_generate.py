@@ -146,6 +146,9 @@ def test_main_parses_options_and_has_no_ledger_first_flag(tmp_path, monkeypatch)
     assert got["idea"] == {"text": "x", "options": {"citation_errors": 2}}
     assert (got["cfg"].n_papers, got["cfg"].n_questions, got["cfg"].n_candidates) == (2, 5, 9)
     assert got["cfg"].budgets == {"blind": 1000} and got["cfg"].total_budget == 1000000
+    monkeypatch.setattr("sys.argv", ["g", "--idea", "x", "--out", str(tmp_path / "d")])
+    generate.main()
+    assert got["cfg"].total_budget == generate.DEFAULT_TOTAL_BUDGET == 2_000_000      # the cap is on by default
     monkeypatch.setattr("sys.argv", ["g", "--idea", "x", "--out", str(tmp_path / "p"), "--ledger-questions"])
     with pytest.raises(SystemExit):
         generate.main()

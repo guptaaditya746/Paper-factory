@@ -36,6 +36,7 @@ STAGE_PROMPTS = {
     "validated": ["blind_answer", "compare_coverage", "judge_gold", "closed_book", "repair_gold"],
 }
 REUSE_EVENTS = ("reused", "resumed", "migrated")
+DEFAULT_TOTAL_BUDGET = 2_000_000     # new tokens per collection; a full 28-candidate run needs about 1.3M
 
 
 def _save(path: Path, obj: Any) -> None:
@@ -78,6 +79,8 @@ def _base_manifest(idea: dict, cfg: Config, t0: float, status: str) -> dict:
             "seconds": round(time.time() - t0, 1), "seconds_by_stage": _seconds(cfg),
             "usage_by_stage": usage_by_stage(cfg.log), "usage_by_question": usage_by_question(cfg.log),
             "usage_total": usage_totals(cfg.log),
+            "tokens_before_this_run": cfg.spent_before,      # recorded by earlier runs into this folder (resume)
+            "tokens_collection_total": cfg.spent_before + sum(cfg.spent.values()),
             "calls": {"total": sum("prompt" in r for r in cfg.log),
                       "new": sum("prompt" in r and not r.get("cached") for r in cfg.log),
                       "failed_attempts": sum("prompt" in r and not r["ok"] for r in cfg.log)},
@@ -335,7 +338,8 @@ def main() -> None:
     ap.add_argument("--candidates", type=int, default=28)
     ap.add_argument("--workers", type=int, default=20)
     ap.add_argument("--keep-candidates", action="store_true", help="with --fixture: reuse the saved candidate questions")
-    ap.add_argument("--total-budget", type=int, default=None, help="max new tokens (in + out) for the whole run")
+    ap.add_argument("--total-budget", type=int, default=DEFAULT_TOTAL_BUDGET,
+                    help="max new tokens (in + out) for the whole collection, earlier runs into --out included")
     ap.add_argument("--budgets", default="{}", help='JSON: stage prefix -> max new tokens, e.g. \'{"blind": 400000}\'')
     a = ap.parse_args()
     options = json.loads(a.options)

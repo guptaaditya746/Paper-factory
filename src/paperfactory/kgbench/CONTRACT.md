@@ -29,7 +29,9 @@ tests in `src/paperfactory/tests/kgbench/`; run `cd services/paper-factory && uv
 - **Stage cache.** `llm.cached(cfg, name, inputs, make, prompts=[...])`: key = the stage's prompt versions, model, ontology
   and every input. Resume = run again into the same folder. The manifest also records a hash of all kgbench sources and prompts.
 - **Cost control.** `Config.retries_by_stage`, `Config.budgets` (new tokens per stage prefix) and `Config.total_budget`
-  (exceeded = `StageError`). Usage separates replayed calls from new calls.
+  (exceeded = `StageError`; CLI default 2,000,000). The total budget caps the whole collection: a run into a folder that
+  already has `private/calls.jsonl` starts its counter at the tokens recorded there (`llm.recorded_tokens`), so a resume
+  cannot exceed the cap. Usage separates replayed calls from new calls.
 - **Support is judged by Haiku.** Python checks that evidence exists, offsets and quotes are exact and set logic holds;
   whether a passage supports a statement is Haiku's judgement (check_paper_integrity, judge_gold).
 
