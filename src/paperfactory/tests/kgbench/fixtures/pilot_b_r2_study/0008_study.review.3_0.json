@@ -1,0 +1,7 @@
+{
+ "stage": "study.review.3",
+ "prompt": "review_study",
+ "attempt": 0,
+ "fails": [],
+ "reply": "{\"issues\": [{\"kind\": \"status_unsupported\", \"targets\": [\"K15\", \"X2\"], \"detail\": \"K15 is marked established, but no measurement in the knowledge shows where disagreements concentrate. V1 to V4 report only agreement rates and unplaced shares, not the share of disagreement on multi-category queries. Design X2 describes the study but contains no result on this point.\"}, {\"kind\": \"contribution_absent\", \"targets\": [\"PaperC\"], \"detail\": \"PaperC's promises include qualitative observations of information organisation practice where overlapping interpretations arise, and a critique of PaperA's boundary rules where overlap breaks them. Its knowledge has no observation or case-study proposition, and K22 is an open question, not a finding. The only related item, K36, is an inference drawn from PaperB's data.\"}]}"
+}

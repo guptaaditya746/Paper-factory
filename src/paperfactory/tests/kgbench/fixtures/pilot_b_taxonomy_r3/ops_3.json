@@ -1,0 +1,39 @@
+{
+ "round": 3,
+ "ops": [
+  {
+   "op": "upsert",
+   "table": "propositions",
+   "item": {
+    "id": "K15",
+    "type": "Interpretation",
+    "statement": "Disagreements between the taxonomies are concentrated on queries whose readings fit more than one category.",
+    "paper": "PaperB",
+    "design": "X2",
+    "scope": "the shared query set",
+    "status": "inferred",
+    "relations": [],
+    "attributes_to": null,
+    "about": null,
+    "fidelity": null
+   }
+  },
+  {
+   "op": "upsert",
+   "table": "propositions",
+   "item": {
+    "id": "K35",
+    "type": "AttributedClaim",
+    "statement": "PaperB found that disagreements between the taxonomies concentrate on queries whose readings fit more than one category.",
+    "paper": "PaperC",
+    "design": null,
+    "scope": "the shared query set in PaperB",
+    "status": "inferred",
+    "relations": [],
+    "attributes_to": "PaperB",
+    "about": "K15",
+    "fidelity": "accurate"
+   }
+  }
+ ]
+}

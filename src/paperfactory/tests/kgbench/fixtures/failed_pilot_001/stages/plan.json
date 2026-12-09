@@ -1,0 +1,119 @@
+{
+ "problem": "Dense retrievers often underperform on long legal documents. It is unclear whether this comes from document length itself (embedding dilution, truncation of the encoder input) or from how the relevant information is distributed within the document (a short relevant span buried among irrelevant material, or spread across many sections). The problem is to separate these two causes and estimate how much each contributes to retrieval failure.",
+ "concepts": [
+  "dense retrieval",
+  "bi-encoder embedding",
+  "document length",
+  "encoder truncation window",
+  "embedding dilution",
+  "relevant-span localization",
+  "positional distribution of evidence",
+  "evidence density",
+  "chunking and max-passage aggregation",
+  "legal document structure (sections, clauses, recitals)",
+  "length-controlled evaluation"
+ ],
+ "hypotheses": [
+  {
+   "id": "H1",
+   "text": "Retrieval degradation on long legal documents is driven mainly by document length: as length grows, the single document embedding dilutes the relevant signal and truncation discards evidence, regardless of where the relevant content sits."
+  },
+  {
+   "id": "H2",
+   "text": "Retrieval degradation is driven mainly by evidence distribution: when the relevant span is short and located far from the document start or surrounded by lexically similar but irrelevant text, retrieval fails, and length matters only insofar as it lowers evidence density."
+  },
+  {
+   "id": "H3",
+   "text": "Length and distribution interact: length harms retrieval only when relevant evidence is sparse or positioned beyond the encoder window, so neither factor alone explains the failures and the effect size depends on their combination."
+  }
+ ],
+ "papers": [
+  {
+   "id": "PaperA",
+   "title": "Length-Controlled Evaluation of Dense Retrievers on Long Legal Opinions (working title)",
+   "year": 2024,
+   "kind": "original",
+   "contribution": "Builds a legal retrieval benchmark in which the relevant content is held fixed while total document length is varied by padding with topically unrelated legal text. Measures how retrieval effectiveness changes with length alone and compares whole-document encoding with truncation to the encoder window."
+  },
+  {
+   "id": "PaperB",
+   "title": "Evidence Position and Density in Long Legal Retrieval (working title)",
+   "year": 2025,
+   "kind": "ablation",
+   "contribution": "Holds document length constant and varies where the relevant passage sits (start, middle, end) and how much lexically similar distractor text surrounds it. Isolates the effect of evidence distribution from length, which PaperA could not separate."
+  },
+  {
+   "id": "PaperC",
+   "title": "Chunk-Level Retrieval and the Length-Distribution Interaction in Legal Search (working title)",
+   "year": 2026,
+   "kind": "synthesis",
+   "contribution": "Compares passage-level indexing with max-passage aggregation against whole-document embedding across the length and position conditions of PaperA and PaperB. Tests whether the interaction predicted by H3 holds and whether chunking removes most of the length penalty."
+  }
+ ],
+ "relations": [
+  {
+   "from": "PaperB",
+   "to": "PaperA",
+   "kind": "extends"
+  },
+  {
+   "from": "PaperC",
+   "to": "PaperA",
+   "kind": "synthesises"
+  },
+  {
+   "from": "PaperC",
+   "to": "PaperB",
+   "kind": "extends"
+  }
+ ],
+ "experiments": [
+  {
+   "id": "X1",
+   "paper": "PaperA",
+   "goal": "Measure nDCG@10 and recall@100 for whole-document dense retrieval as length is varied from about 1k to 30k tokens with relevant content fixed, to estimate the length-only effect (tests H1)."
+  },
+  {
+   "id": "X2",
+   "paper": "PaperA",
+   "goal": "Compare truncation at the encoder window with sliding-window encoding at the same lengths, to check whether losses at long lengths come from discarded text rather than from dilution (separates truncation from dilution under H1)."
+  },
+  {
+   "id": "X3",
+   "paper": "PaperB",
+   "goal": "Hold length fixed and move the relevant passage across relative positions (0%, 25%, 50%, 75%, 100%), measuring retrieval rank to test whether position alone changes effectiveness (tests H2)."
+  },
+  {
+   "id": "X4",
+   "paper": "PaperB",
+   "goal": "Vary the proportion of lexically similar distractor clauses around a fixed relevant span at fixed length, measuring how evidence density affects retrieval and whether it predicts failure better than length (tests H2 against H1)."
+  },
+  {
+   "id": "X5",
+   "paper": "PaperC",
+   "goal": "Cross length and position conditions in a factorial design and compare whole-document embedding with max-passage aggregation, estimating the interaction term to test H3 and whether chunking reduces the length penalty."
+  }
+ ],
+ "expected_findings": [
+  "Whole-document dense retrieval likely degrades with length even when relevant content is fixed, supporting a length component (H1), though the size of the effect may depend on the encoder window.",
+  "Relevant-span position is expected to change retrieval rank at fixed length, supporting a distribution component (H2); the effect may be weaker for legal documents with strong section headers.",
+  "A significant length-by-distribution interaction is plausible: long documents with sparse evidence should fail most, while short documents fail little regardless of position (H3).",
+  "Passage-level max aggregation is expected to reduce the length penalty substantially, but it may not remove the penalty when evidence is spread across several passages.",
+  "Results may be mixed: length may dominate in some corpora or query types and distribution in others, so a single verdict may not be supported."
+ ],
+ "limitations": [
+  "Padding with unrelated legal text (PaperA) may not match the natural distribution of length in real legal documents, so synthetic length effects may overstate or understate real ones.",
+  "Lexically similar distractors (PaperB) are an operationalisation of evidence density that may not capture the semantic density that matters to a dense model.",
+  "Results depend on the chosen encoder family and its training data; conclusions about dense retrieval in general may not transfer to other encoders.",
+  "Relevance judgements for long legal documents are expensive, so the query set is likely small, which limits the precision of effect-size estimates and interaction terms.",
+  "Chunking results (PaperC) depend on the chunk size and the aggregation rule, which may confound the comparison with whole-document encoding."
+ ],
+ "question_opportunities": [
+  "Using PaperA and PaperB together, which of H1, H2 or H3 is best supported, and what evidence would have to change that conclusion?",
+  "How would the length effect measured in PaperA change if the padding in PaperB's design were replaced by natural legal text of the same length?",
+  "Does PaperC's chunking result show that the length penalty is an artefact of whole-document encoding rather than a property of the evidence, and what would be needed to tell these apart?",
+  "If an index owner can only afford one fix (chunking, longer encoders, or re-ordering sections), which findings across the three papers would justify choosing it?",
+  "What does the interaction term in PaperC imply for the design of benchmarks that claim to measure length robustness?"
+ ],
+ "PaperA_note": null
+}

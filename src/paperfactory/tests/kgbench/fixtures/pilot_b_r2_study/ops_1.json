@@ -1,0 +1,131 @@
+{
+ "round": 1,
+ "ops": [
+  {
+   "op": "upsert",
+   "table": "propositions",
+   "item": {
+    "id": "K33",
+    "type": "Result",
+    "statement": "The second alternative taxonomy places 48% of the shared queries in the same category as the reference taxonomy, less than the first alternative does (71%).",
+    "paper": "PaperB",
+    "design": "X2",
+    "scope": "the shared query set and one annotator group",
+    "status": "established",
+    "relations": [
+     {
+      "rel": "answers",
+      "target": "K11"
+     }
+    ],
+    "attributes_to": null,
+    "about": null,
+    "fidelity": null
+   }
+  },
+  {
+   "op": "upsert",
+   "table": "propositions",
+   "item": {
+    "id": "K34",
+    "type": "Interpretation",
+    "statement": "Set against the reference taxonomy, the two alternatives reproduce its placements to different degrees, so its explicit categories and boundaries are tested by the comparison rather than confirmed by it.",
+    "paper": "PaperB",
+    "design": "X2",
+    "scope": "the shared query set",
+    "status": "inferred",
+    "relations": [
+     {
+      "rel": "tests",
+      "target": "K20"
+     },
+     {
+      "rel": "derivesFrom",
+      "target": "K33"
+     },
+     {
+      "rel": "derivesFrom",
+      "target": "K14"
+     }
+    ],
+    "attributes_to": null,
+    "about": null,
+    "fidelity": null
+   }
+  },
+  {
+   "op": "upsert",
+   "table": "entities",
+   "item": {
+    "id": "N2",
+    "kind": "taxonomy",
+    "name": "reference taxonomy",
+    "description": "The taxonomy of ambiguous search intents proposed in the first paper, with defined categories, boundaries and overlap rules."
+   }
+  },
+  {
+   "op": "upsert",
+   "table": "measurements",
+   "item": {
+    "id": "V1",
+    "design": "X2",
+    "subject": "N8",
+    "context": "N5",
+    "condition": "placement compared with the reference taxonomy",
+    "measure": "N10",
+    "value": 0.71
+   }
+  },
+  {
+   "op": "upsert",
+   "table": "measurements",
+   "item": {
+    "id": "V2",
+    "design": "X2",
+    "subject": "N9",
+    "context": "N5",
+    "condition": "placement compared with the reference taxonomy",
+    "measure": "N10",
+    "value": 0.48
+   }
+  },
+  {
+   "op": "upsert",
+   "table": "designs",
+   "item": {
+    "id": "X2",
+    "paper": "PaperB",
+    "kind": "annotation study",
+    "description": "A shared set of ambiguous queries is classified by an annotator group under the reference taxonomy and two alternative taxonomies, and the placements are compared.",
+    "entities": [
+     "N5",
+     "N6",
+     "N7",
+     "N2",
+     "N8",
+     "N9",
+     "N10",
+     "N11"
+    ],
+    "baseline": null
+   }
+  },
+  {
+   "op": "upsert",
+   "table": "designs",
+   "item": {
+    "id": "X3",
+    "paper": "PaperC",
+    "kind": "qualitative case study",
+    "description": "Examination of organisational information collections to see how overlapping intents are recorded, alongside a critique of the reference taxonomy's boundary rules.",
+    "entities": [
+     "N12",
+     "N13",
+     "N4",
+     "N2"
+    ],
+    "baseline": null
+   }
+  }
+ ]
+}

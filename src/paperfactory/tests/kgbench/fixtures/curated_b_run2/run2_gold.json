@@ -1,0 +1,260 @@
+{
+ "Q21": {
+  "question": {
+   "id": "Q21",
+   "category": "citation_fidelity",
+   "question": "Does the case study report the comparison study's finding about unplaced queries fairly, given what the comparison study says about its cause?",
+   "targets": [
+    "PaperC:K31",
+    "PaperB:K17"
+   ]
+  },
+  "reference_answer": "The case study reports that the comparison study found the reference taxonomy leaves a share of the ambiguous queries unplaced. The comparison study does report this, with an unplaced share of 0.120 for the reference taxonomy. It also says it does not establish the reason and treats the cause as an open matter. The two explanations the case study lists, narrower reference rules or rules harder for annotators to apply, are the ones the comparison study gives as possibilities. The case study's description is therefore fair.",
+  "verdict": "supported",
+  "required_propositions": [
+   {
+    "id": "AP1",
+    "meaning": "The comparison study reports that the reference taxonomy leaves a share of the shared ambiguous queries unplaced.",
+    "evidence_sets": [
+     [
+      "PaperB:P109"
+     ],
+     [
+      "PaperC:P056"
+     ]
+    ]
+   },
+   {
+    "id": "AP2",
+    "meaning": "The comparison study does not establish why the reference taxonomy leaves that share unplaced, and treats the cause as an open matter.",
+    "evidence_sets": [
+     [
+      "PaperB:P146",
+      "PaperB:P149"
+     ],
+     [
+      "PaperC:P057"
+     ]
+    ]
+   },
+   {
+    "id": "AP3",
+    "meaning": "The comparison study offers two possible explanations for the unplaced share, that the reference rules are narrower than the alternatives or that annotators found them harder to apply, without settling between them.",
+    "evidence_sets": [
+     [
+      "PaperB:P147",
+      "PaperB:P148"
+     ],
+     [
+      "PaperC:P058",
+      "PaperC:P059"
+     ]
+    ]
+   }
+  ],
+  "qualifications": [
+   "The two explanations are possibilities only, not findings of the comparison study.",
+   "The unplaced figure comes from one annotator group and a limited query set."
+  ],
+  "unjustified_conclusions": [
+   "The reference taxonomy's rules are narrower than the alternatives' rules, as an established cause.",
+   "Annotators found the reference rules harder to apply to particular kinds of query, as an established cause.",
+   "The unplaced queries are caused by the mixed-reading overlap failure identified in the case study."
+  ],
+  "quotes": {
+   "PaperB:P109": "The reference taxonomy leaves a share of the shared queries unplaced, and the unplaced share for that taxonomy is 0.120.",
+   "PaperC:P056": "*Competing Cuts* also reports that the reference taxonomy leaves a share of ambiguous queries unplaced.",
+   "PaperB:P146": "The study does not establish why the reference taxonomy left more queries unplaced.",
+   "PaperB:P149": "The study did not record the reasons annotators gave for leaving queries unplaced in enough detail to choose between these, and we treat the cause as an open matter.",
+   "PaperC:P057": "The paper does not establish the reason for this, and it treats the cause as an open matter.",
+   "PaperB:P147": "One possibility is that its rules are narrower than the alternative's, so that some queries fall outside all categories.",
+   "PaperB:P148": "Another is that the annotators found the reference rules harder to apply to particular kinds of query.",
+   "PaperC:P058": "One possibility is that the rules of the reference taxonomy are narrower than those of its alternatives, so that some queries fall outside every category.",
+   "PaperC:P059": "Another is that annotators found the rules harder to apply to particular kinds of query."
+  }
+ },
+ "Q06": {
+  "question": {
+   "id": "Q06",
+   "category": "scope_limitations",
+   "question": "Which kinds of queries and which settings does the taxonomy paper expressly leave outside its boundary and overlap rules?",
+   "targets": [
+    "PaperA:K09"
+   ]
+  },
+  "reference_answer": "The taxonomy paper states that its boundary and overlap rules are formulated for text queries only, so image, voice and mixed-modality queries are outside them and should not be assumed to transfer. It also says the rules have not been checked against organisational practice, so search teams' classification practices are not covered. It further limits its scope to general-purpose web search and excludes specialised settings such as legal retrieval and enterprise search. Sessions of queries are also excluded, since the definition applies to single queries.",
+  "verdict": null,
+  "required_propositions": [
+   {
+    "id": "AP1",
+    "meaning": "The boundary and overlap rules are stated for text queries only and do not extend to image, voice or mixed-modality queries.",
+    "evidence_sets": [
+     [
+      "PaperA:P009",
+      "PaperA:P110",
+      "PaperA:P111"
+     ]
+    ]
+   },
+   {
+    "id": "AP2",
+    "meaning": "The rules have not been checked against organisational practice, and the paper excludes specialised settings such as legal retrieval and enterprise search.",
+    "evidence_sets": [
+     [
+      "PaperA:P112",
+      "PaperA:P113",
+      "PaperA:P033"
+     ]
+    ]
+   }
+  ],
+  "qualifications": [
+   "The paper scopes itself to general-purpose web search for single queries."
+  ],
+  "unjustified_conclusions": [
+   "The rules transfer to image, voice or mixed-modality queries.",
+   "The rules have been validated against organisational or enterprise search practice."
+  ],
+  "quotes": {
+   "PaperA:P009": "The boundary and overlap rules are formulated for text queries only and have not been checked against organisational practice, and whether the overlap rule holds in practice remains open until it is examined against collections and annotated queries.",
+   "PaperA:P110": "The boundary and overlap rules are stated for text queries only.",
+   "PaperA:P111": "We have not extended them to image, voice or mixed-modality queries, and a reader should not assume that they transfer.",
+   "PaperA:P112": "Nor have the rules been checked against organisational practice.",
+   "PaperA:P113": "Search teams and information organisations may classify ambiguous queries in ways that differ from the taxonomy, for reasons connected with their products or their users.",
+   "PaperA:P033": "We do not address specialised search settings such as legal retrieval or enterprise search, and we do not make claims about them."
+  }
+ },
+ "Q01": {
+  "question": {
+   "id": "Q01",
+   "category": "conceptual",
+   "question": "What does the taxonomy paper mean by a category boundary, and why does it insist that queries be classified by the relation among their readings rather than by surface wording or topic?",
+   "targets": [
+    "PaperA:K05"
+   ]
+  },
+  "reference_answer": "A category boundary is a rule that decides whether a query falls under one category or another by testing the query's readings. The paper classifies queries by the relation among the readings they admit, not by surface form, length, or topic, because identical wording can fall into different categories when its readings differ. A category defined by a boundary rule can be applied to a new query by carrying out the rule's test, whereas a category defined only by example leaves the reader guessing which features are essential.",
+  "verdict": null,
+  "required_propositions": [
+   {
+    "id": "AP1",
+    "meaning": "A category boundary is a rule that decides between categories by testing a query's readings.",
+    "evidence_sets": [
+     [
+      "PaperA:P046"
+     ]
+    ]
+   },
+   {
+    "id": "AP2",
+    "meaning": "The taxonomy classifies a query by the relation among the readings it admits, not by its surface form, length, or the topic it mentions.",
+    "evidence_sets": [
+     [
+      "PaperA:P048",
+      "PaperA:P049"
+     ]
+    ]
+   },
+   {
+    "id": "AP3",
+    "meaning": "Two queries with identical wording can fall into different categories if their readings differ.",
+    "evidence_sets": [
+     [
+      "PaperA:P050"
+     ]
+    ]
+   },
+   {
+    "id": "AP4",
+    "meaning": "A category defined only by example is hard to apply, whereas a category defined by a boundary rule can be applied to a new query by carrying out the rule's test.",
+    "evidence_sets": [
+     [
+      "PaperA:P052",
+      "PaperA:P053"
+     ]
+    ]
+   }
+  ],
+  "qualifications": [
+   "The test may be a judgement and may be uncertain at the margins."
+  ],
+  "unjustified_conclusions": [
+   "The boundary rules have been validated against searcher behaviour.",
+   "Surface wording and topic have no relevance to any classification the taxonomy could ever make."
+  ],
+  "quotes": {
+   "PaperA:P046": "A category boundary is a rule that decides whether a query falls under one category or another by testing the query's readings.",
+   "PaperA:P048": "We do not classify a query by its surface form, by its length, or by the topic it mentions.",
+   "PaperA:P049": "We classify it by the relation among the readings that it admits.",
+   "PaperA:P050": "Two queries with identical wording can therefore fall into different categories if their readings differ, and two queries on the same topic can fall into the same category if their readings are structured alike.",
+   "PaperA:P052": "A category defined only by example is hard to apply, because the reader must guess which features of the example are essential.",
+   "PaperA:P053": "A category defined by a boundary rule can be applied to a new query by carrying out the test the rule specifies."
+  }
+ },
+ "Q14": {
+  "question": {
+   "id": "Q14",
+   "category": "contradiction_uncertainty",
+   "question": "The comparison study reports that the reference taxonomy leaves more queries unplaced than an alternative. What reasons does the study give for this, and which of them does it leave unresolved?",
+   "targets": [
+    "PaperB:K17"
+   ]
+  },
+  "reference_answer": "The reference taxonomy left 0.120 of the shared queries unplaced, against 0.090 for alternative taxonomy 1. The study offers two possible reasons: the reference taxonomy's rules may be narrower than the alternative's, so that some queries fall outside every category, or annotators may have found its rules harder to apply to particular kinds of query. The study did not record the annotators' reasons in enough detail to choose between these, so the cause is left as an open matter.",
+  "verdict": null,
+  "required_propositions": [
+   {
+    "id": "AP1",
+    "meaning": "The reference taxonomy left 0.120 of the shared queries unplaced, compared with 0.090 for alternative taxonomy 1.",
+    "evidence_sets": [
+     [
+      "PaperB:P109",
+      "PaperB:P110"
+     ]
+    ]
+   },
+   {
+    "id": "AP2",
+    "meaning": "One possible reason is that the reference taxonomy's rules are narrower, so some queries fall outside every category.",
+    "evidence_sets": [
+     [
+      "PaperB:P147"
+     ]
+    ]
+   },
+   {
+    "id": "AP3",
+    "meaning": "Another possible reason is that annotators found the reference taxonomy's rules harder to apply to particular kinds of query.",
+    "evidence_sets": [
+     [
+      "PaperB:P148"
+     ]
+    ]
+   },
+   {
+    "id": "AP4",
+    "meaning": "The study did not record annotators' reasons in enough detail to choose between these explanations, so the cause is left unresolved.",
+    "evidence_sets": [
+     [
+      "PaperB:P149"
+     ]
+    ]
+   }
+  ],
+  "qualifications": [
+   "Both explanations are presented as possibilities, not as findings.",
+   "The unplaced figures should be read together with the agreement rates, since a query left unplaced cannot agree or diverge."
+  ],
+  "unjustified_conclusions": [
+   "The reference taxonomy's rules are narrower than the alternative's.",
+   "The higher unplaced share shows that the reference taxonomy is less useful overall."
+  ],
+  "quotes": {
+   "PaperB:P109": "The reference taxonomy leaves a share of the shared queries unplaced, and the unplaced share for that taxonomy is 0.120.",
+   "PaperB:P110": "Table 2 reports this figure alongside the unplaced share for alternative taxonomy 1, which is 0.090.",
+   "PaperB:P147": "One possibility is that its rules are narrower than the alternative's, so that some queries fall outside all categories.",
+   "PaperB:P148": "Another is that the annotators found the reference rules harder to apply to particular kinds of query.",
+   "PaperB:P149": "The study did not record the reasons annotators gave for leaving queries unplaced in enough detail to choose between these, and we treat the cause as an open matter."
+  }
+ }
+}

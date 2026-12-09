@@ -1,0 +1,111 @@
+@prefix sci:  <https://example.org/science/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Small vocabulary for scientific knowledge, version 2 (9 Dec 2026). Plain RDFS; no OWL reasoning.
+# This file is the single definition of the controlled vocabulary: kgbench/study.py loads the proposition types,
+# statuses, proposition relations, paper link kinds and fidelity values from it. The study itself is canonical as
+# JSON (private/study.json); study.ttl is a deterministic export using these terms.
+# Version 1 is kept in ontology/v1/ontology.ttl.
+
+# ---------------------------------------------------------------- classes
+sci:Study a rdfs:Class ; rdfs:comment "One generated collection of related papers with their shared knowledge." .
+sci:Paper a rdfs:Class ; rdfs:comment "A paper in the collection." .
+sci:Entity a rdfs:Class ; rdfs:comment "Anything a design or measurement refers to: a method, dataset, annotator group, category, theory, metric..." .
+sci:Design a rdfs:Class ; rdfs:comment "How one paper obtains its evidence or develops its argument: an experiment, annotation study, conceptual analysis, case study, survey... Optional." .
+sci:Measurement a rdfs:Class ; rdfs:comment "One recorded value (number or short text) of one subject under one condition for one measure. Optional." .
+sci:Derived a rdfs:Class ; rdfs:comment "A value computed by code from measurements: a difference to the design's declared baseline." .
+sci:PaperLink a rdfs:Class ; rdfs:comment "A typed relationship from a citing paper to an earlier cited paper." .
+sci:PaperLinkKind a rdfs:Class ; rdfs:comment "Kind of a paper link." .
+sci:Status a rdfs:Class ; rdfs:comment "Epistemic status of a proposition within its paper." .
+sci:Fidelity a rdfs:Class ; rdfs:comment "How faithfully an attributed claim describes its source." .
+
+sci:Proposition a rdfs:Class ; rdfs:comment "A unit of scientific knowledge stated in a paper. Needs no design, measurement or number." .
+sci:ResearchQuestion rdfs:subClassOf sci:Proposition ; rdfs:comment "A question the paper asks." .
+sci:ResearchObjective rdfs:subClassOf sci:Proposition ; rdfs:comment "What the paper sets out to find out, build or clarify." .
+sci:Motivation rdfs:subClassOf sci:Proposition ; rdfs:comment "Why the work matters: a gap, a problem or a prior result that prompts it." .
+sci:Definition rdfs:subClassOf sci:Proposition ; rdfs:comment "What a term or category means in the paper." .
+sci:Distinction rdfs:subClassOf sci:Proposition ; rdfs:comment "How two or more concepts or categories differ, or where the boundary between them lies." .
+sci:Method rdfs:subClassOf sci:Proposition ; rdfs:comment "An approach, procedure or methodological decision used or proposed." .
+sci:Assumption rdfs:subClassOf sci:Proposition ; rdfs:comment "Something taken as given without being examined in the paper." .
+sci:Hypothesis rdfs:subClassOf sci:Proposition ; rdfs:comment "A proposed explanation or prediction." .
+sci:Observation rdfs:subClassOf sci:Proposition ; rdfs:comment "What was seen (in data, annotations, cases or texts), stated without explanation; may be qualitative." .
+sci:Result rdfs:subClassOf sci:Proposition ; rdfs:comment "An outcome of a design: a measured, coded or analysed finding." .
+sci:Interpretation rdfs:subClassOf sci:Proposition ; rdfs:comment "An explanation or conclusion drawn from observations or results." .
+sci:Contribution rdfs:subClassOf sci:Proposition ; rdfs:comment "What the paper adds: a framework, taxonomy, dataset, method, finding or synthesis." .
+sci:Limitation rdfs:subClassOf sci:Proposition ; rdfs:comment "A weakness or boundary that restricts what can be concluded." .
+sci:AttributedClaim rdfs:subClassOf sci:Proposition ; rdfs:comment "A statement in one paper about what an earlier, cited paper said or found." .
+
+# ---------------------------------------------------------------- statuses
+sci:established a sci:Status ; rdfs:comment "Shown by this paper's own evidence or analysis." .
+sci:proposed a sci:Status ; rdfs:comment "Put forward by the paper (a definition, framework, method or category scheme); nothing to test." .
+sci:hypothesised a sci:Status ; rdfs:comment "A candidate explanation or prediction, not yet shown." .
+sci:inferred a sci:Status ; rdfs:comment "A conclusion the paper draws from its evidence, going somewhat beyond it." .
+sci:open a sci:Status ; rdfs:comment "Explicitly unresolved." .
+sci:refuted a sci:Status ; rdfs:comment "Shown false by this paper." .
+sci:inconclusive a sci:Status ; rdfs:comment "Examined, but the evidence does not decide." .
+
+# ---------------------------------------------------------------- fidelity
+sci:accurate a sci:Fidelity ; rdfs:comment "Says what the source says, with its qualifications." .
+sci:overstated a sci:Fidelity ; rdfs:comment "Goes beyond the source: drops a qualification, widens the scope or strengthens the claim." .
+sci:inaccurate a sci:Fidelity ; rdfs:comment "Says something the source does not say or contradicts." .
+
+# ---------------------------------------------------------------- relations between propositions
+sci:PropositionRelation a rdfs:Class ; rdfs:comment "A property between two propositions." .
+sci:supports a sci:PropositionRelation ; rdfs:comment "The subject is evidence or an argument for the object." .
+sci:contradicts a sci:PropositionRelation ; rdfs:comment "The subject conflicts with the object. Missing support is not a contradiction." .
+sci:qualifies a sci:PropositionRelation ; rdfs:comment "The subject narrows or conditions the object (scope, caveat, exception)." .
+sci:refines a sci:PropositionRelation ; rdfs:comment "The subject makes the object more precise (a sharper definition, a split category)." .
+sci:extends a sci:PropositionRelation ; rdfs:comment "The subject builds on the object and goes further." .
+sci:derivesFrom a sci:PropositionRelation ; rdfs:comment "The subject is inferred from the object." .
+sci:motivates a sci:PropositionRelation ; rdfs:comment "The subject gives a reason for the object." .
+sci:tests a sci:PropositionRelation ; rdfs:comment "The subject puts the object to a test." .
+sci:answers a sci:PropositionRelation ; rdfs:comment "The subject answers the object (a research question)." .
+sci:replicates a sci:PropositionRelation ; rdfs:comment "The subject repeats the object's finding under new conditions and agrees." .
+sci:failsToReplicate a sci:PropositionRelation ; rdfs:comment "The subject repeats the object's finding under new conditions and does not agree." .
+sci:competesWith a sci:PropositionRelation ; rdfs:comment "The subject is an alternative to the object (rival explanation, definition or scheme)." .
+
+# ---------------------------------------------------------------- paper link kinds (the citing paper cites the cited one)
+sci:extendsPaper a sci:PaperLinkKind ; rdfs:label "extends" ; rdfs:comment "Builds on the cited paper and goes further." .
+sci:refinesPaper a sci:PaperLinkKind ; rdfs:label "refines" ; rdfs:comment "Sharpens the cited paper's concepts, categories or method." .
+sci:replicatesPaper a sci:PaperLinkKind ; rdfs:label "replicates" ; rdfs:comment "Repeats the cited paper's study." .
+sci:appliesPaper a sci:PaperLinkKind ; rdfs:label "applies" ; rdfs:comment "Uses the cited paper's method or framework in a new setting." .
+sci:comparesPaper a sci:PaperLinkKind ; rdfs:label "compares" ; rdfs:comment "Sets its own approach side by side with the cited one." .
+sci:validatesPaper a sci:PaperLinkKind ; rdfs:label "validates" ; rdfs:comment "Checks whether the cited paper's proposal holds up." .
+sci:developsPaper a sci:PaperLinkKind ; rdfs:label "develops" ; rdfs:comment "Develops an idea the cited paper only sketched." .
+sci:synthesisesPaper a sci:PaperLinkKind ; rdfs:label "synthesises" ; rdfs:comment "Brings the cited paper together with others." .
+sci:disputesPaper a sci:PaperLinkKind ; rdfs:label "disputes" ; rdfs:comment "Disagrees with a claim of the cited paper." .
+sci:critiquesPaper a sci:PaperLinkKind ; rdfs:label "critiques" ; rdfs:comment "Criticises the cited paper's method." .
+
+# ---------------------------------------------------------------- properties used by the export
+sci:reportedIn a rdf:Property ; rdfs:domain sci:Proposition ; rdfs:range sci:Paper ; rdfs:comment "The paper in which the proposition is stated." .
+sci:attributesTo a rdf:Property ; rdfs:domain sci:AttributedClaim ; rdfs:range sci:Paper ; rdfs:comment "The earlier paper whose content the claim describes." .
+sci:about a rdf:Property ; rdfs:domain sci:AttributedClaim ; rdfs:range sci:Proposition ; rdfs:comment "The proposition in the earlier paper that the claim characterises." .
+sci:cites a rdf:Property ; rdfs:domain sci:Paper ; rdfs:range sci:Paper ; rdfs:comment "The subject paper cites the object paper." .
+sci:linkFrom a rdf:Property ; rdfs:domain sci:PaperLink ; rdfs:range sci:Paper .
+sci:linkTo a rdf:Property ; rdfs:domain sci:PaperLink ; rdfs:range sci:Paper .
+sci:linkKind a rdf:Property ; rdfs:domain sci:PaperLink ; rdfs:range sci:PaperLinkKind .
+sci:inDesign a rdf:Property ; rdfs:comment "The design a proposition or measurement belongs to." .
+sci:designOf a rdf:Property ; rdfs:domain sci:Design ; rdfs:range sci:Paper ; rdfs:comment "The paper that carries out the design." .
+sci:uses a rdf:Property ; rdfs:domain sci:Design ; rdfs:range sci:Entity .
+sci:baselineSubject a rdf:Property ; rdfs:domain sci:Design ; rdfs:range sci:Entity .
+sci:baselineCondition a rdf:Property ; rdfs:domain sci:Design ; rdfs:range xsd:string .
+sci:subject a rdf:Property ; rdfs:domain sci:Measurement ; rdfs:range sci:Entity .
+sci:context a rdf:Property ; rdfs:domain sci:Measurement ; rdfs:range sci:Entity .
+sci:measure a rdf:Property ; rdfs:range sci:Entity .
+sci:condition a rdf:Property ; rdfs:range xsd:string .
+sci:input a rdf:Property ; rdfs:domain sci:Derived ; rdfs:range sci:Measurement .
+sci:baseline a rdf:Property ; rdfs:domain sci:Derived ; rdfs:range sci:Measurement .
+sci:status a rdf:Property ; rdfs:range sci:Status .
+sci:fidelity a rdf:Property ; rdfs:range sci:Fidelity .
+sci:statement a rdf:Property ; rdfs:range xsd:string ; rdfs:comment "The proposition as one plain sentence." .
+sci:scope a rdf:Property ; rdfs:range xsd:string ; rdfs:comment "Where the proposition holds." .
+sci:float a rdfs:Datatype ; rdfs:comment "Double written with its exact Python repr." .
+sci:value a rdf:Property ; rdfs:comment "A number (sci:float) or short text." .
+sci:title a rdf:Property . sci:year a rdf:Property ; rdfs:range xsd:integer . sci:role a rdf:Property .
+sci:contribution a rdf:Property . sci:method a rdf:Property . sci:note a rdf:Property .
+sci:kind a rdf:Property ; rdfs:comment "Free-text kind of an entity or design." .
+sci:name a rdf:Property . sci:description a rdf:Property .
+sci:order a rdf:Property ; rdfs:range xsd:integer ; rdfs:comment "Position in the JSON list, to keep order." .
+sci:studyId a rdf:Property .

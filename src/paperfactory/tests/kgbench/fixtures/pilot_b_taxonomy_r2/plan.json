@@ -1,0 +1,100 @@
+{
+ "key": "1ea14c8dba505529",
+ "value": {
+  "problem": "Ambiguous search intents are usually sorted into taxonomies, but the categories are drawn inconsistently, their boundaries are unclear, and one query often fits several categories. It is not settled which conceptual distinctions a taxonomy should rest on, where its category boundaries should fall, or how overlapping interpretations should be recorded, and each choice changes how search results and information collections are organised.",
+  "approach": "Conceptual and qualitative work. The idea asks for distinctions, boundaries and interpretive overlap, which are matters of concept and judgement rather than measurement, so the plan relies on conceptual analysis, a comparative qualitative annotation study, and a qualitative case study of organisational consequences. No experiments, designs or measurements are needed.",
+  "concepts": [
+   "ambiguous search intent",
+   "conceptual distinction",
+   "category boundary",
+   "overlapping interpretation",
+   "taxonomy",
+   "information organisation",
+   "interpretive plurality",
+   "intent granularity"
+  ],
+  "papers": [
+   {
+    "id": "PaperA",
+    "title": "Drawing the Lines: A Taxonomy of Ambiguous Search Intents",
+    "year": 2027,
+    "role": "proposes the first taxonomy of ambiguous search intents, with explicit category boundaries and rules for overlap",
+    "contribution": "Proposes a taxonomy of ambiguous search intents, defines its categories and their boundaries, and sets out how a query may belong to more than one category.",
+    "method": "conceptual analysis",
+    "promises": [
+     {
+      "kind": "conceptual",
+      "what": "the taxonomy of ambiguous search intents, its category boundaries and rules for overlap"
+     }
+    ]
+   },
+   {
+    "id": "PaperB",
+    "title": "Competing Cuts: Comparing Alternative Taxonomies of Ambiguous Intent",
+    "year": 2028,
+    "role": "sets alternative taxonomies side by side and applies each to the same set of ambiguous queries",
+    "contribution": "Compares the taxonomy from PaperA with at least two alternative taxonomies by classifying a shared set of ambiguous queries under each and recording where the schemes agree, diverge or leave a query unplaced.",
+    "method": "annotation study",
+    "promises": [
+     {
+      "kind": "measured",
+      "what": "agreement, divergence and unplaced-query results from classifying a shared set of ambiguous queries under each taxonomy"
+     },
+     {
+      "kind": "synthesis",
+      "what": "comparison of the PaperA taxonomy against at least two alternative taxonomies"
+     }
+    ]
+   },
+   {
+    "id": "PaperC",
+    "title": "Overlap as Evidence: Interpretive Plurality and the Organisation of Information",
+    "year": 2029,
+    "role": "examines what overlapping interpretations imply for information organisation and tests the boundaries proposed in PaperA against that practice",
+    "contribution": "Critiques the boundary rules of PaperA where overlap breaks them, and synthesises the findings of PaperB into a set of design implications for how search collections, indexes and labels should record overlapping intents.",
+    "method": "conceptual analysis with a qualitative case study of information organisation practice",
+    "promises": [
+     {
+      "kind": "conceptual",
+      "what": "design implications for recording overlapping intents in search collections, indexes and labels"
+     },
+     {
+      "kind": "qualitative",
+      "what": "observations of information organisation practice where overlapping interpretations arise"
+     },
+     {
+      "kind": "synthesis",
+      "what": "critique of PaperA's boundary rules where overlap breaks them, drawing on PaperB's comparative findings"
+     }
+    ]
+   }
+  ],
+  "links": [
+   {
+    "from": "PaperB",
+    "to": "PaperA",
+    "kind": "compares",
+    "note": "PaperB sets the taxonomy of PaperA beside alternative taxonomies and applies all of them to the same ambiguous queries."
+   },
+   {
+    "from": "PaperC",
+    "to": "PaperA",
+    "kind": "critiques",
+    "note": "PaperC argues that the boundary rules in PaperA do not hold where overlapping interpretations occur, and examines the cases where they fail."
+   },
+   {
+    "from": "PaperC",
+    "to": "PaperB",
+    "kind": "synthesises",
+    "note": "PaperC brings the comparative results of PaperB together with its own organisational analysis to draw implications for information organisation."
+   }
+  ],
+  "question_opportunities": [
+   "Which conceptual distinction separates the categories in PaperA, and where does that distinction become unclear?",
+   "When the same ambiguous query is placed under different taxonomies in PaperB, what kinds of disagreement appear, and which of them come from the category boundaries?",
+   "Does the rule for overlapping interpretations in PaperA survive the cases examined in PaperC, and what should change if it does not?",
+   "What is the trade-off between a fine-grained taxonomy of intents and a coarse one when a search collection has to be organised, as discussed across PaperB and PaperC?",
+   "Which of the design implications in PaperC could be tested against the annotated queries from PaperB?"
+  ]
+ }
+}

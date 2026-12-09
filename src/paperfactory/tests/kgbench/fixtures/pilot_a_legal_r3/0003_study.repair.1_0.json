@@ -1,0 +1,7 @@
+{
+ "stage": "study.repair.1",
+ "prompt": "repair_study",
+ "attempt": 0,
+ "fails": [],
+ "reply": "{\"ops\": [\n {\"op\": \"upsert\", \"table\": \"propositions\", \"item\": {\"id\": \"K32\", \"type\": \"Interpretation\", \"statement\": \"Because PaperB's labelled corpus contains documents of widely varying length, its category-level gaps between document-level and passage-level retrievers may reflect length as well as localization, so they do not by themselves isolate localization as the cause.\", \"paper\": \"PaperC\", \"design\": null, \"scope\": \"legal dense retrieval benchmarks\", \"status\": \"inferred\", \"relations\": [{\"kind\": \"derivesFrom\", \"to\": \"K31\"}, {\"kind\": \"qualifies\", \"to\": \"K30\"}], \"attributes_to\": null, \"about\": null, \"fidelity\": null}},\n {\"op\": \"set_contribution\", \"paper\": \"PaperC\", \"text\": \"Critiques the benchmark design in PaperB, where longer documents may also contain more localized answers, and re-runs the comparison on length-matched document pairs and synthetically padded documents to test whether localization or document length accounts for the retrieval gap.\"}\n]}"
+}

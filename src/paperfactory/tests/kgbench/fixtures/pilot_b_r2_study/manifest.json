@@ -1,0 +1,156 @@
+{
+ "synthetic": true,
+ "status": "failed",
+ "model": "claude-haiku-5-5",
+ "prompts": {
+  "_policy": "eaa48b1983",
+  "add_promises": "5d827f3917",
+  "blind_answer": "81e423cbce",
+  "blind_answer_retry": "b16fcbf567",
+  "check_support": "3fffed12a0",
+  "classify_claims": "2183d74628",
+  "closed_book": "ffe0db888f",
+  "compare_coverage": "ae2f6e4791",
+  "generate_gold": "b7028fa32c",
+  "generate_knowledge": "96d329a445",
+  "generate_questions": "551f1f3d92",
+  "judge_gold": "8cc8623c06",
+  "plan_study": "04625b7ace",
+  "repair_passages": "d3d72a8171",
+  "repair_study": "6e71ebb564",
+  "review_study": "3ed6b8c8fb",
+  "verify_paper": "f0a307dde5",
+  "write_paper": "d388d2053e"
+ },
+ "settings": {
+  "workers": 20,
+  "retries": 2,
+  "repair_rounds": 3,
+  "paper_repair_rounds": 2,
+  "n_papers": 3,
+  "n_questions": 20,
+  "n_candidates": 20,
+  "min_kept": 8,
+  "retries_by_stage": {},
+  "budgets": {
+   "plan_study": 100000,
+   "study": 700000,
+   "papers": 800000,
+   "annotations": 1200000,
+   "questions": 200000,
+   "gold": 400000,
+   "blind": 1200000,
+   "compare": 300000,
+   "judge": 300000,
+   "closed_book": 100000
+  }
+ },
+ "options": {},
+ "seconds": 136.1,
+ "seconds_by_stage": {
+  "plan": 6.2,
+  "study": 129.7
+ },
+ "usage_by_stage": {
+  "plan_study": {
+   "calls": 1,
+   "cached": 0,
+   "failed": 0,
+   "in": 5775,
+   "out": 1066,
+   "thinking": 728,
+   "new_in": 5775,
+   "new_out": 1066,
+   "new_thinking": 728,
+   "new_cache_read": 649
+  },
+  "study": {
+   "calls": 7,
+   "cached": 0,
+   "failed": 0,
+   "in": 104767,
+   "out": 27526,
+   "thinking": 24594,
+   "new_in": 104767,
+   "new_out": 27526,
+   "new_thinking": 24594,
+   "new_cache_read": 4543
+  }
+ },
+ "calls": {
+  "total": 8,
+  "new": 8,
+  "failed_attempts": 0
+ },
+ "reuse": [
+  {
+   "stage": "plan",
+   "event": "migrated",
+   "time": 1796824439.3,
+   "notes": [
+    "PaperA: title prefix removed",
+    "PaperB: title prefix removed",
+    "PaperC: title prefix removed",
+    "promises added by add_promises"
+   ]
+  },
+  {
+   "stage": "study",
+   "event": "resumed",
+   "time": 1796824439.4,
+   "reason": "papers and links unchanged; knowledge re-checked"
+  }
+ ],
+ "failed_stage": "study",
+ "error": "StageError: study: removing the targeted propositions would break a Python rule",
+ "events": [
+  {
+   "stage": "plan",
+   "event": "start",
+   "time": 1796824433.1,
+   "key": "1ea14c8dba505529"
+  },
+  {
+   "stage": "plan",
+   "event": "migrated",
+   "time": 1796824439.3,
+   "notes": [
+    "PaperA: title prefix removed",
+    "PaperB: title prefix removed",
+    "PaperC: title prefix removed",
+    "promises added by add_promises"
+   ]
+  },
+  {
+   "stage": "plan",
+   "event": "done",
+   "time": 1796824439.3,
+   "seconds": 6.2,
+   "key": "1ea14c8dba505529"
+  },
+  {
+   "stage": "study",
+   "event": "start",
+   "time": 1796824439.4,
+   "key": "1ab10321eb5609ad"
+  },
+  {
+   "stage": "study",
+   "event": "resumed",
+   "time": 1796824439.4,
+   "reason": "papers and links unchanged; knowledge re-checked"
+  },
+  {
+   "stage": "study",
+   "event": "failed",
+   "time": 1796824569.0,
+   "seconds": 129.7,
+   "error": "StageError: study: removing the targeted propositions would break a Python rule"
+  }
+ ],
+ "artifacts": {
+  "plan": "private/stages/plan.json",
+  "study_repair": "private/study_repair/",
+  "failure_details": "private/failure_details.json"
+ }
+}

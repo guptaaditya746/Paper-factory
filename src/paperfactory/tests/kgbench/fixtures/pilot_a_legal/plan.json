@@ -1,0 +1,61 @@
+{
+ "problem": "Dense retrievers that encode a whole legal document into one vector lose localized relevance: a query may be answered by one clause, definition, or cross-referenced provision that is diluted in the document-level representation. The open question is why this happens and which properties of legal text drive it.",
+ "approach": "Mixed. The idea asks why a failure occurs, so the collection first builds a conceptual taxonomy of how relevance is localized in legal text, then uses controlled experiments to measure where document-level dense retrieval fails along that taxonomy, and finally tests whether the proposed explanation holds once confounds are removed. The conceptual paper needs no experiments; the two later papers need retrieval measurements.",
+ "concepts": [
+  "localized relevance",
+  "document-level dense retrieval",
+  "embedding pooling and representation compression",
+  "passage or chunk retrieval",
+  "cross-reference and defined-term dependency",
+  "legal query types",
+  "length confound"
+ ],
+ "papers": [
+  {
+   "id": "PaperA",
+   "title": "Working title: A Taxonomy of Localized Relevance in Legal Documents",
+   "year": 2027,
+   "role": "proposes the taxonomy of localized relevance types that legal retrieval must handle",
+   "contribution": "Proposes a taxonomy of the ways legal relevance is localized (single clause, defined-term dependency, cross-reference chain, exception carve-out, and distributed multi-section answers) and defines each category with examples.",
+   "method": "conceptual analysis with an annotation study of legal queries drawn from practitioner question sets"
+  },
+  {
+   "id": "PaperB",
+   "title": "Working title: Where Document-Level Dense Retrievers Lose Localized Evidence",
+   "year": 2028,
+   "role": "measures document-level and passage-level retrieval across the taxonomy categories",
+   "contribution": "Applies the taxonomy to a labelled legal corpus and measures how document-level dense retrievers and passage-level retrievers rank the localized evidence for each category.",
+   "method": "experiment: controlled retrieval benchmark comparing document-level and chunk-level dense encoders per taxonomy category"
+  },
+  {
+   "id": "PaperC",
+   "title": "Working title: Separating Length from Localization in Legal Dense Retrieval",
+   "year": 2029,
+   "role": "tests whether the failure is caused by localization or by document length",
+   "contribution": "Critiques the benchmark design in PaperB, where longer documents also tend to contain more localized answers, and re-runs the comparison on length-matched document pairs to isolate localization as the cause.",
+   "method": "controlled ablation experiment on length-matched and synthetically padded legal documents"
+  }
+ ],
+ "links": [
+  {
+   "from": "PaperB",
+   "to": "PaperA",
+   "kind": "applies",
+   "note": "PaperB uses the taxonomy from PaperA as the categories for its retrieval measurements."
+  },
+  {
+   "from": "PaperC",
+   "to": "PaperB",
+   "kind": "critiques",
+   "note": "PaperC argues that PaperB's benchmark confounds document length with localization and re-tests the comparison on length-matched data."
+  }
+ ],
+ "question_opportunities": [
+  "Which category of localized relevance in the taxonomy is most likely to be missed by a document-level embedding, and what evidence from PaperB supports that?",
+  "How does the taxonomy from PaperA change what counts as a correct retrieval result when a legal answer is spread across several sections?",
+  "Why might a passage-level retriever still fail on cross-reference chains even when it beats document-level retrieval on single-clause queries?",
+  "What design choice in PaperB could make a length effect look like a localization effect, and how does PaperC control for it?",
+  "If PaperC finds that the gap persists at matched length, what does that imply about pooling or representation compression as an explanation?",
+  "Which annotation decisions in PaperA would need to be revisited if PaperB's results showed a category that the taxonomy does not distinguish?"
+ ]
+}

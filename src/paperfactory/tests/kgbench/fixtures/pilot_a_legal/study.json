@@ -1,0 +1,602 @@
+{
+ "id": "pilot_a_legal",
+ "papers": [
+  {
+   "id": "PaperA",
+   "title": "Working title: A Taxonomy of Localized Relevance in Legal Documents",
+   "year": 2027,
+   "role": "proposes the taxonomy of localized relevance types that legal retrieval must handle",
+   "contribution": "Proposes a taxonomy of the ways legal relevance is localized (single clause, defined-term dependency, cross-reference chain, exception carve-out, and distributed multi-section answers) and defines each category with examples.",
+   "method": "conceptual analysis with an annotation study of legal queries drawn from practitioner question sets",
+   "cites": []
+  },
+  {
+   "id": "PaperB",
+   "title": "Working title: Where Document-Level Dense Retrievers Lose Localized Evidence",
+   "year": 2028,
+   "role": "measures document-level and passage-level retrieval across the taxonomy categories",
+   "contribution": "Applies the taxonomy to a labelled legal corpus and measures how document-level dense retrievers and passage-level retrievers rank the localized evidence for each category.",
+   "method": "experiment: controlled retrieval benchmark comparing document-level and chunk-level dense encoders per taxonomy category",
+   "cites": [
+    "PaperA"
+   ]
+  },
+  {
+   "id": "PaperC",
+   "title": "Working title: Separating Length from Localization in Legal Dense Retrieval",
+   "year": 2029,
+   "role": "tests whether the failure is caused by localization or by document length",
+   "contribution": "Critiques the benchmark design in PaperB, where longer documents also tend to contain more localized answers, and re-runs the comparison on length-matched document pairs to isolate localization as the cause.",
+   "method": "controlled ablation experiment on length-matched and synthetically padded legal documents",
+   "cites": [
+    "PaperB"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "PaperB",
+   "to": "PaperA",
+   "kind": "applies",
+   "note": "PaperB uses the taxonomy from PaperA as the categories for its retrieval measurements."
+  },
+  {
+   "from": "PaperC",
+   "to": "PaperB",
+   "kind": "critiques",
+   "note": "PaperC argues that PaperB's benchmark confounds document length with localization and re-tests the comparison on length-matched data."
+  }
+ ],
+ "entities": [
+  {
+   "id": "N1",
+   "kind": "concept",
+   "name": "localized relevance",
+   "description": "Relevance of a legal query to a bounded part of a document, such as one clause, rather than to the document as a whole."
+  },
+  {
+   "id": "N2",
+   "kind": "method",
+   "name": "document-level dense retrieval",
+   "description": "Encoding a whole legal document into one dense vector for matching against queries."
+  },
+  {
+   "id": "N3",
+   "kind": "method",
+   "name": "passage-level dense retrieval",
+   "description": "Splitting legal documents into passages or chunks and encoding each one separately for matching."
+  },
+  {
+   "id": "N4",
+   "kind": "mechanism",
+   "name": "embedding pooling and representation compression",
+   "description": "Aggregating token-level representations into a single fixed-size vector, which may dilute localized content."
+  },
+  {
+   "id": "N5",
+   "kind": "category",
+   "name": "single clause",
+   "description": "Localized relevance where one clause contains the full answer."
+  },
+  {
+   "id": "N6",
+   "kind": "category",
+   "name": "defined-term dependency",
+   "description": "Localized relevance where the answer depends on the meaning of a term defined elsewhere in the document."
+  },
+  {
+   "id": "N7",
+   "kind": "category",
+   "name": "cross-reference chain",
+   "description": "Localized relevance where the answer requires following references across several provisions."
+  },
+  {
+   "id": "N8",
+   "kind": "category",
+   "name": "exception carve-out",
+   "description": "Localized relevance where the answer lies in an exception that modifies a general rule."
+  },
+  {
+   "id": "N9",
+   "kind": "category",
+   "name": "distributed multi-section answer",
+   "description": "Relevance where the answer is spread across several sections of a document."
+  },
+  {
+   "id": "N10",
+   "kind": "dataset",
+   "name": "practitioner question sets",
+   "description": "Legal questions collected from practitioners and used as the source of queries for annotation."
+  },
+  {
+   "id": "N11",
+   "kind": "annotator group",
+   "name": "legal annotators",
+   "description": "Annotators who coded queries into the taxonomy categories."
+  },
+  {
+   "id": "N12",
+   "kind": "dataset",
+   "name": "labelled legal corpus",
+   "description": "A legal document collection whose queries and localized evidence are labelled by taxonomy category."
+  },
+  {
+   "id": "N13",
+   "kind": "theory",
+   "name": "document length confound",
+   "description": "The possibility that document length, not localization, drives the retrieval gap between document-level and passage-level retrievers."
+  },
+  {
+   "id": "N14",
+   "kind": "dataset",
+   "name": "length-matched document pairs",
+   "description": "Legal documents paired so that their lengths are comparable while localization differs."
+  },
+  {
+   "id": "N15",
+   "kind": "method",
+   "name": "synthetic padding",
+   "description": "Adding text to legal documents to change their length while keeping the localized answer."
+  },
+  {
+   "id": "N16",
+   "kind": "concept",
+   "name": "legal query types",
+   "description": "The kinds of legal questions that differ in how their answers are localized in the text."
+  }
+ ],
+ "designs": [
+  {
+   "id": "X1",
+   "paper": "PaperA",
+   "kind": "annotation study",
+   "description": "Practitioner legal queries are coded by annotators into the localized relevance categories.",
+   "entities": [
+    "N10",
+    "N11",
+    "N1",
+    "N16"
+   ],
+   "baseline": null
+  },
+  {
+   "id": "X2",
+   "paper": "PaperB",
+   "kind": "controlled retrieval benchmark",
+   "description": "Document-level and passage-level dense encoders are compared on a labelled legal corpus, separately for each taxonomy category.",
+   "entities": [
+    "N12",
+    "N2",
+    "N3",
+    "N1",
+    "N5",
+    "N6",
+    "N7",
+    "N8",
+    "N9"
+   ],
+   "baseline": null
+  },
+  {
+   "id": "X3",
+   "paper": "PaperC",
+   "kind": "controlled ablation experiment",
+   "description": "Document-level and passage-level retrieval are re-run on length-matched and synthetically padded legal documents.",
+   "entities": [
+    "N14",
+    "N15",
+    "N2",
+    "N3",
+    "N13"
+   ],
+   "baseline": null
+  }
+ ],
+ "propositions": [
+  {
+   "id": "K01",
+   "type": "Motivation",
+   "statement": "Dense retrievers that encode a whole legal document into one vector can lose localized relevance, so a query answered by one clause may be diluted.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "dense retrieval over legal documents",
+   "status": "open",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K02",
+   "type": "ResearchObjective",
+   "statement": "The paper sets out to build a taxonomy of how relevance is localized in legal text.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "legal documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K03",
+   "type": "Definition",
+   "statement": "Localized relevance is the relevance of a legal query to a bounded part of a document rather than to the document as a whole.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "legal documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K04",
+   "type": "Definition",
+   "statement": "Single-clause localization is the case where one clause contains the full answer to a query.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "legal documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K05",
+   "type": "Definition",
+   "statement": "Defined-term dependency is the case where the answer depends on a term defined elsewhere in the document.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "legal documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K06",
+   "type": "Definition",
+   "statement": "A cross-reference chain is the case where the answer requires following references across several provisions.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "legal documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K07",
+   "type": "Definition",
+   "statement": "An exception carve-out is the case where the answer lies in an exception that modifies a general rule.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "legal documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K08",
+   "type": "Definition",
+   "statement": "A distributed multi-section answer is the case where the answer is spread across several sections of a document.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "legal documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K09",
+   "type": "Distinction",
+   "statement": "Single-clause localization and distributed multi-section answers differ in whether one unit of the document is enough to answer the query.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "legal documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K10",
+   "type": "Method",
+   "statement": "Practitioner legal queries are coded by annotators into the localized relevance categories.",
+   "paper": "PaperA",
+   "design": "X1",
+   "scope": "practitioner question sets",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K11",
+   "type": "Limitation",
+   "statement": "The categories are derived from practitioner question sets, so they may not cover every legal query type.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "practitioner question sets",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K12",
+   "type": "Contribution",
+   "statement": "The paper contributes a five-category taxonomy of localized relevance in legal documents: single clause, defined-term dependency, cross-reference chain, exception carve-out and distributed multi-section answer.",
+   "paper": "PaperA",
+   "design": null,
+   "scope": "legal documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K13",
+   "type": "Motivation",
+   "statement": "Document-level dense retrieval may lose localized evidence, and this needs to be measured separately for each category of localized relevance.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "legal retrieval",
+   "status": "open",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K14",
+   "type": "ResearchQuestion",
+   "statement": "In which taxonomy categories do document-level dense retrievers rank localized evidence below passage-level retrievers?",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "labelled legal corpus",
+   "status": "open",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K15",
+   "type": "Method",
+   "statement": "Document-level and chunk-level dense encoders are compared on a labelled legal corpus, separately for each taxonomy category.",
+   "paper": "PaperB",
+   "design": "X2",
+   "scope": "labelled legal corpus",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K16",
+   "type": "Contribution",
+   "statement": "The paper contributes a labelled legal corpus whose queries and evidence are tagged with taxonomy categories.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "labelled legal corpus",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K17",
+   "type": "Hypothesis",
+   "statement": "Document-level encoders lose more localized evidence in categories where the answer is distributed across sections than in single-clause categories.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "labelled legal corpus",
+   "status": "hypothesised",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K18",
+   "type": "Assumption",
+   "statement": "The category labels in the corpus reflect legal relevance as the taxonomy defines it.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "labelled legal corpus",
+   "status": "inferred",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K19",
+   "type": "Observation",
+   "statement": "The labelled corpus contains legal documents of widely varying length.",
+   "paper": "PaperB",
+   "design": "X2",
+   "scope": "labelled legal corpus",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K20",
+   "type": "Limitation",
+   "statement": "Results depend on the encoders chosen and the corpus used, so they may not hold for other encoders or jurisdictions.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "labelled legal corpus and chosen encoders",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K21",
+   "type": "AttributedClaim",
+   "statement": "PaperA proposes a five-category taxonomy of how legal relevance is localized.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "legal documents",
+   "status": "established",
+   "relations": [],
+   "attributes_to": "PaperA",
+   "about": "K12",
+   "fidelity": "accurate"
+  },
+  {
+   "id": "K22",
+   "type": "AttributedClaim",
+   "statement": "PaperA defines localized relevance as the relevance of a legal query to a bounded part of a document rather than the whole document.",
+   "paper": "PaperB",
+   "design": null,
+   "scope": "legal documents",
+   "status": "established",
+   "relations": [],
+   "attributes_to": "PaperA",
+   "about": "K03",
+   "fidelity": "accurate"
+  },
+  {
+   "id": "K23",
+   "type": "Motivation",
+   "statement": "The benchmark may let document length vary together with localization, so a document-level gap could reflect length rather than localization.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "legal dense retrieval benchmarks",
+   "status": "open",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K24",
+   "type": "ResearchQuestion",
+   "statement": "Is the document-level retrieval failure caused by localization or by document length?",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "legal dense retrieval",
+   "status": "open",
+   "relations": [],
+   "attributed_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K25",
+   "type": "Hypothesis",
+   "statement": "The retrieval failure is caused by localization rather than length, so the gap should persist at matched document length.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "legal dense retrieval",
+   "status": "hypothesised",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K26",
+   "type": "Method",
+   "statement": "Document-level and passage-level retrieval are compared on length-matched and synthetically padded legal documents.",
+   "paper": "PaperC",
+   "design": "X3",
+   "scope": "length-matched and padded legal documents",
+   "status": "proposed",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K27",
+   "type": "Assumption",
+   "statement": "Synthetic padding leaves the position and structure of the localized answer intact.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "synthetically padded documents",
+   "status": "inferred",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K28",
+   "type": "Interpretation",
+   "statement": "If the gap persists at matched length, pooling or representation compression is a more likely explanation than document length.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "legal dense retrieval",
+   "status": "hypothesised",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K29",
+   "type": "Limitation",
+   "statement": "Synthetic padding may not reproduce how real legal documents are drafted, so matched-length results may not transfer.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "synthetically padded documents",
+   "status": "established",
+   "relations": [],
+   "attributes_to": null,
+   "about": null,
+   "fidelity": null
+  },
+  {
+   "id": "K30",
+   "type": "AttributedClaim",
+   "statement": "PaperB compares document-level and chunk-level dense encoders on a labelled legal corpus, category by category.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "labelled legal corpus",
+   "status": "established",
+   "relations": [],
+   "attributes_to": "PaperB",
+   "about": "K15",
+   "fidelity": "accurate"
+  },
+  {
+   "id": "K31",
+   "type": "AttributedClaim",
+   "statement": "PaperB's labelled corpus contains legal documents of widely varying length.",
+   "paper": "PaperC",
+   "design": null,
+   "scope": "labelled legal corpus",
+   "status": "established",
+   "relations": [],
+   "attributes_to": "PaperB",
+   "about": "K19",
+   "fidelity": "accurate"
+  }
+ ],
+ "measurements": [],
+ "derived": []
+}

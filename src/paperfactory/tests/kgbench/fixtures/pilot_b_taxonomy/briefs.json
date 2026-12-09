@@ -1,0 +1,752 @@
+{
+ "PaperA": {
+  "paper": {
+   "id": "PaperA",
+   "title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents",
+   "year": 2027,
+   "role": "proposes the first taxonomy of ambiguous search intents, with explicit category boundaries and rules for overlap",
+   "contribution": "Proposes a taxonomy of ambiguous search intents, defines its categories and their boundaries, and sets out how a query may belong to more than one category.",
+   "method": "conceptual analysis"
+  },
+  "knowledge": [
+   {
+    "id": "K01",
+    "type": "ResearchObjective",
+    "status": "proposed",
+    "statement": "PaperA sets out to propose a taxonomy of ambiguous search intents with explicit category boundaries and rules for overlap.",
+    "scope": "ambiguous queries in general web search",
+    "design": null,
+    "relations": []
+   },
+   {
+    "id": "K02",
+    "type": "Motivation",
+    "status": "inferred",
+    "statement": "Existing taxonomies of ambiguous intent draw categories inconsistently, leave boundaries unclear and cannot handle queries that fit several categories.",
+    "scope": "existing intent taxonomies as surveyed in the conceptual analysis",
+    "design": null,
+    "relations": [
+     {
+      "rel": "motivates",
+      "target": "K01",
+      "target_statement": "PaperA sets out to propose a taxonomy of ambiguous search intents with explicit category boundaries and rules for overlap.",
+      "target_paper": "PaperA",
+      "target_paper_title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents"
+     }
+    ]
+   },
+   {
+    "id": "K03",
+    "type": "Distinction",
+    "status": "proposed",
+    "statement": "Interpretive ambiguity and granularity ambiguity differ in whether the competing readings address the same need at different levels of detail.",
+    "scope": "text queries with two or more readings",
+    "design": "X1",
+    "relations": [
+     {
+      "rel": "refines",
+      "target": "K04",
+      "target_statement": "An ambiguous search intent is a query for which two or more readings are each plausible and would lead to different results.",
+      "target_paper": "PaperA",
+      "target_paper_title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents"
+     }
+    ]
+   },
+   {
+    "id": "K04",
+    "type": "Definition",
+    "status": "proposed",
+    "statement": "An ambiguous search intent is a query for which two or more readings are each plausible and would lead to different results.",
+    "scope": "single-query intents",
+    "design": null,
+    "relations": []
+   },
+   {
+    "id": "K05",
+    "type": "Definition",
+    "status": "proposed",
+    "statement": "A category boundary is a rule that decides whether a query falls under one category or another by testing the query's readings.",
+    "scope": "the PaperA taxonomy",
+    "design": null,
+    "relations": [
+     {
+      "rel": "supports",
+      "target": "K07",
+      "target_statement": "PaperA contributes a taxonomy of ambiguous search intents whose categories, boundaries and overlap rules are defined explicitly.",
+      "target_paper": "PaperA",
+      "target_paper_title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents"
+     }
+    ]
+   },
+   {
+    "id": "K06",
+    "type": "Method",
+    "status": "proposed",
+    "statement": "The taxonomy is built by deriving categories from explicit conceptual distinctions and checking the coherence of the boundaries by argument.",
+    "scope": "conceptual analysis without empirical testing",
+    "design": "X1",
+    "relations": []
+   },
+   {
+    "id": "K07",
+    "type": "Contribution",
+    "status": "proposed",
+    "statement": "PaperA contributes a taxonomy of ambiguous search intents whose categories, boundaries and overlap rules are defined explicitly.",
+    "scope": "ambiguous queries in general web search",
+    "design": "X1",
+    "relations": [
+     {
+      "rel": "derivesFrom",
+      "target": "K06",
+      "target_statement": "The taxonomy is built by deriving categories from explicit conceptual distinctions and checking the coherence of the boundaries by argument.",
+      "target_paper": "PaperA",
+      "target_paper_title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents"
+     }
+    ]
+   },
+   {
+    "id": "K08",
+    "type": "Method",
+    "status": "proposed",
+    "statement": "A query whose readings are independent may belong to more than one category, while a query whose readings are nested is assigned to the finer category.",
+    "scope": "queries with two or more readings",
+    "design": "X1",
+    "relations": [
+     {
+      "rel": "supports",
+      "target": "K07",
+      "target_statement": "PaperA contributes a taxonomy of ambiguous search intents whose categories, boundaries and overlap rules are defined explicitly.",
+      "target_paper": "PaperA",
+      "target_paper_title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents"
+     }
+    ]
+   },
+   {
+    "id": "K09",
+    "type": "Limitation",
+    "status": "established",
+    "statement": "The boundary and overlap rules are stated for text queries only and have not been checked against organisational practice.",
+    "scope": "the conceptual analysis of PaperA",
+    "design": null,
+    "relations": [
+     {
+      "rel": "qualifies",
+      "target": "K08",
+      "target_statement": "A query whose readings are independent may belong to more than one category, while a query whose readings are nested is assigned to the finer category.",
+      "target_paper": "PaperA",
+      "target_paper_title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents"
+     }
+    ]
+   },
+   {
+    "id": "K10",
+    "type": "Limitation",
+    "status": "open",
+    "statement": "Whether the overlap rule holds in practice remains open until it is examined against collections and annotated queries.",
+    "scope": "the overlap rule K08",
+    "design": null,
+    "relations": [
+     {
+      "rel": "qualifies",
+      "target": "K07",
+      "target_statement": "PaperA contributes a taxonomy of ambiguous search intents whose categories, boundaries and overlap rules are defined explicitly.",
+      "target_paper": "PaperA",
+      "target_paper_title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents"
+     }
+    ]
+   }
+  ],
+  "designs": [
+   {
+    "id": "X1",
+    "kind": "conceptual analysis",
+    "description": "Derivation of the taxonomy's categories, boundary rules and overlap rules from conceptual distinctions.",
+    "entities": [
+     {
+      "name": "conceptual analysis",
+      "kind": "method",
+      "description": "Argument-based derivation of categories, distinctions and boundary rules from conceptual distinctions."
+     },
+     {
+      "name": "PaperA taxonomy",
+      "kind": "taxonomy",
+      "description": "The taxonomy of ambiguous search intents proposed in PaperA, with defined categories, boundaries and overlap rules."
+     },
+     {
+      "name": "category boundary",
+      "kind": "concept",
+      "description": "A rule stating when a query falls under one category rather than another."
+     },
+     {
+      "name": "overlapping interpretation",
+      "kind": "concept",
+      "description": "A situation in which one query admits two or more plausible readings that may fit more than one category."
+     }
+    ],
+    "baseline": null,
+    "tables": []
+   }
+  ],
+  "entities": [
+   {
+    "name": "conceptual analysis",
+    "kind": "method",
+    "description": "Argument-based derivation of categories, distinctions and boundary rules from conceptual distinctions."
+   },
+   {
+    "name": "PaperA taxonomy",
+    "kind": "taxonomy",
+    "description": "The taxonomy of ambiguous search intents proposed in PaperA, with defined categories, boundaries and overlap rules."
+   },
+   {
+    "name": "category boundary",
+    "kind": "concept",
+    "description": "A rule stating when a query falls under one category rather than another."
+   },
+   {
+    "name": "overlapping interpretation",
+    "kind": "concept",
+    "description": "A situation in which one query admits two or more plausible readings that may fit more than one category."
+   }
+  ],
+  "tables": [],
+  "cites": [],
+  "open_points": [
+   "K10"
+  ],
+  "limitations": [
+   "K09",
+   "K10"
+  ],
+  "options": {}
+ },
+ "PaperB": {
+  "paper": {
+   "id": "PaperB",
+   "title": "Working title: Competing Cuts: Comparing Alternative Taxonomies of Ambiguous Intent",
+   "year": 2028,
+   "role": "sets alternative taxonomies side by side and applies each to the same set of ambiguous queries",
+   "contribution": "Compares the taxonomy from PaperA with at least two alternative taxonomies by classifying a shared set of ambiguous queries under each and recording where the schemes agree, diverge or leave a query unplaced.",
+   "method": "annotation study"
+  },
+  "knowledge": [
+   {
+    "id": "K11",
+    "type": "ResearchQuestion",
+    "status": "open",
+    "statement": "Where do alternative taxonomies agree or diverge when they are applied to the same ambiguous queries?",
+    "scope": "the shared ambiguous query set",
+    "design": null,
+    "relations": []
+   },
+   {
+    "id": "K12",
+    "type": "ResearchObjective",
+    "status": "proposed",
+    "statement": "PaperB sets out to compare the PaperA taxonomy with at least two alternative taxonomies by classifying the same queries under each.",
+    "scope": "one shared query set",
+    "design": "X2",
+    "relations": [
+     {
+      "rel": "tests",
+      "target": "K07",
+      "target_statement": "PaperA contributes a taxonomy of ambiguous search intents whose categories, boundaries and overlap rules are defined explicitly.",
+      "target_paper": "PaperA",
+      "target_paper_title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents"
+     }
+    ]
+   },
+   {
+    "id": "K13",
+    "type": "Method",
+    "status": "proposed",
+    "statement": "Queries are classified under each taxonomy by one annotator group, and each placement is recorded as agreeing, diverging or unplaced.",
+    "scope": "the shared query set",
+    "design": "X2",
+    "relations": []
+   },
+   {
+    "id": "K14",
+    "type": "Result",
+    "status": "established",
+    "statement": "The alternative taxonomy 1 places queries in the same category as the PaperA taxonomy for most queries, but not all.",
+    "scope": "the shared query set and one annotator group",
+    "design": "X2",
+    "relations": [
+     {
+      "rel": "answers",
+      "target": "K11",
+      "target_statement": "Where do alternative taxonomies agree or diverge when they are applied to the same ambiguous queries?",
+      "target_paper": "PaperB",
+      "target_paper_title": "Working title: Competing Cuts: Comparing Alternative Taxonomies of Ambiguous Intent"
+     }
+    ]
+   },
+   {
+    "id": "K15",
+    "type": "Observation",
+    "status": "established",
+    "statement": "Disagreements between the taxonomies are concentrated on queries whose readings fit more than one category.",
+    "scope": "the shared query set",
+    "design": "X2",
+    "relations": []
+   },
+   {
+    "id": "K16",
+    "type": "Interpretation",
+    "status": "inferred",
+    "statement": "Most disagreements come from category boundaries rather than from the choice of categories themselves.",
+    "scope": "the shared query set",
+    "design": "X2",
+    "relations": [
+     {
+      "rel": "derivesFrom",
+      "target": "K15",
+      "target_statement": "Disagreements between the taxonomies are concentrated on queries whose readings fit more than one category.",
+      "target_paper": "PaperB",
+      "target_paper_title": "Working title: Competing Cuts: Comparing Alternative Taxonomies of Ambiguous Intent"
+     }
+    ]
+   },
+   {
+    "id": "K17",
+    "type": "Result",
+    "status": "established",
+    "statement": "The PaperA taxonomy leaves a share of the shared queries unplaced.",
+    "scope": "the shared query set",
+    "design": "X2",
+    "relations": []
+   },
+   {
+    "id": "K18",
+    "type": "Limitation",
+    "status": "established",
+    "statement": "The comparison uses one annotator group and a limited query set, so the agreement rates are not general.",
+    "scope": "one annotator group and one query set",
+    "design": "X2",
+    "relations": [
+     {
+      "rel": "qualifies",
+      "target": "K14",
+      "target_statement": "The alternative taxonomy 1 places queries in the same category as the PaperA taxonomy for most queries, but not all.",
+      "target_paper": "PaperB",
+      "target_paper_title": "Working title: Competing Cuts: Comparing Alternative Taxonomies of Ambiguous Intent"
+     }
+    ]
+   },
+   {
+    "id": "K21",
+    "type": "Motivation",
+    "status": "inferred",
+    "statement": "Comparing taxonomies on the same queries is needed to see where category boundaries cause disagreement.",
+    "scope": "intent taxonomies for ambiguous queries",
+    "design": null,
+    "relations": [
+     {
+      "rel": "motivates",
+      "target": "K12",
+      "target_statement": "PaperB sets out to compare the PaperA taxonomy with at least two alternative taxonomies by classifying the same queries under each.",
+      "target_paper": "PaperB",
+      "target_paper_title": "Working title: Competing Cuts: Comparing Alternative Taxonomies of Ambiguous Intent"
+     }
+    ]
+   }
+  ],
+  "designs": [
+   {
+    "id": "X2",
+    "kind": "annotation study",
+    "description": "A shared set of ambiguous queries is classified by an annotator group under the PaperA taxonomy and two alternative taxonomies, and the placements are compared.",
+    "entities": [
+     {
+      "name": "shared ambiguous query set",
+      "kind": "dataset",
+      "description": "The set of ambiguous queries classified under each taxonomy in the comparison."
+     },
+     {
+      "name": "annotator group",
+      "kind": "annotator group",
+      "description": "The people who classified the shared query set under each taxonomy."
+     },
+     {
+      "name": "annotation study",
+      "kind": "method",
+      "description": "Classification of a shared query set under several taxonomies, recording agreement, divergence or no placement."
+     },
+     {
+      "name": "PaperA taxonomy",
+      "kind": "taxonomy",
+      "description": "The taxonomy of ambiguous search intents proposed in PaperA, with defined categories, boundaries and overlap rules."
+     },
+     {
+      "name": "alternative taxonomy 1",
+      "kind": "taxonomy",
+      "description": "An alternative taxonomy of ambiguous intent applied in PaperB."
+     },
+     {
+      "name": "alternative taxonomy 2",
+      "kind": "taxonomy",
+      "description": "A second alternative taxonomy of ambiguous intent applied in PaperB."
+     },
+     {
+      "name": "agreement rate",
+      "kind": "metric",
+      "description": "Share of queries placed in the same category by a taxonomy and the PaperA taxonomy."
+     },
+     {
+      "name": "unplaced share",
+      "kind": "metric",
+      "description": "Share of queries that a taxonomy cannot place in any category."
+     }
+    ],
+    "baseline": null,
+    "tables": [
+     "T1",
+     "T2"
+    ]
+   }
+  ],
+  "entities": [
+   {
+    "name": "shared ambiguous query set",
+    "kind": "dataset",
+    "description": "The set of ambiguous queries classified under each taxonomy in the comparison."
+   },
+   {
+    "name": "annotator group",
+    "kind": "annotator group",
+    "description": "The people who classified the shared query set under each taxonomy."
+   },
+   {
+    "name": "annotation study",
+    "kind": "method",
+    "description": "Classification of a shared query set under several taxonomies, recording agreement, divergence or no placement."
+   },
+   {
+    "name": "PaperA taxonomy",
+    "kind": "taxonomy",
+    "description": "The taxonomy of ambiguous search intents proposed in PaperA, with defined categories, boundaries and overlap rules."
+   },
+   {
+    "name": "alternative taxonomy 1",
+    "kind": "taxonomy",
+    "description": "An alternative taxonomy of ambiguous intent applied in PaperB."
+   },
+   {
+    "name": "alternative taxonomy 2",
+    "kind": "taxonomy",
+    "description": "A second alternative taxonomy of ambiguous intent applied in PaperB."
+   },
+   {
+    "name": "agreement rate",
+    "kind": "metric",
+    "description": "Share of queries placed in the same category by a taxonomy and the PaperA taxonomy."
+   },
+   {
+    "name": "unplaced share",
+    "kind": "metric",
+    "description": "Share of queries that a taxonomy cannot place in any category."
+   }
+  ],
+  "tables": [
+   {
+    "id": "T1",
+    "design": "X2",
+    "measure": "agreement rate",
+    "caption": "agreement rate in the annotation study: A shared set of ambiguous queries is classified by an annotator group under the PaperA taxonomy and two alternative taxonomies, and the placements are compared.",
+    "markdown": "| Subject | shared ambiguous query set |\n|---|---|\n| alternative taxonomy 1 (placement compared with the PaperA taxonomy) | 0.710 |\n| alternative taxonomy 2 (placement compared with the PaperA taxonomy) | 0.480 |"
+   },
+   {
+    "id": "T2",
+    "design": "X2",
+    "measure": "unplaced share",
+    "caption": "unplaced share in the annotation study: A shared set of ambiguous queries is classified by an annotator group under the PaperA taxonomy and two alternative taxonomies, and the placements are compared.",
+    "markdown": "| Subject | shared ambiguous query set |\n|---|---|\n| PaperA taxonomy (queries left unplaced) | 0.120 |\n| alternative taxonomy 1 (queries left unplaced) | 0.090 |"
+   }
+  ],
+  "cites": [
+   {
+    "paper": "PaperA",
+    "title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents",
+    "year": 2027,
+    "link_kind": "compares",
+    "note": "PaperB sets the taxonomy of PaperA beside alternative taxonomies and applies all of them to the same ambiguous queries.",
+    "claims": [
+     {
+      "id": "K19",
+      "attributed": "PaperA's overlap rule assigns a query with independent readings to more than one category, and a query with nested readings to the finer category.",
+      "original": "A query whose readings are independent may belong to more than one category, while a query whose readings are nested is assigned to the finer category.",
+      "fidelity": "accurate",
+      "instruction": "State this accurately, attributed to the cited paper: it reports what the cited paper found."
+     },
+     {
+      "id": "K20",
+      "attributed": "PaperA proposed a taxonomy whose categories, boundaries and overlap rules are defined explicitly.",
+      "original": "PaperA contributes a taxonomy of ambiguous search intents whose categories, boundaries and overlap rules are defined explicitly.",
+      "fidelity": "accurate",
+      "instruction": "State this accurately, attributed to the cited paper: it reports what the cited paper found."
+     }
+    ]
+   }
+  ],
+  "open_points": [
+   "K11"
+  ],
+  "limitations": [
+   "K18"
+  ],
+  "options": {}
+ },
+ "PaperC": {
+  "paper": {
+   "id": "PaperC",
+   "title": "Working title: Overlap as Evidence: Interpretive Plurality and the Organisation of Information",
+   "year": 2029,
+   "role": "examines what overlapping interpretations imply for information organisation and tests the boundaries proposed in PaperA against that practice",
+   "contribution": "Critiques the boundary rules of PaperA where overlap breaks them, and synthesises the findings of PaperB into a set of design implications for how search collections, indexes and labels should record overlapping intents.",
+   "method": "conceptual analysis with a qualitative case study of information organisation practice"
+  },
+  "knowledge": [
+   {
+    "id": "K22",
+    "type": "ResearchQuestion",
+    "status": "open",
+    "statement": "Does the overlap rule of PaperA hold where overlapping interpretations occur, and what should information organisation record about them?",
+    "scope": "overlapping interpretations in information organisation",
+    "design": null,
+    "relations": []
+   },
+   {
+    "id": "K23",
+    "type": "Motivation",
+    "status": "inferred",
+    "statement": "How intents are recorded in collections shapes what users can find, and overlapping intents are often lost in that recording.",
+    "scope": "organisational information collections",
+    "design": null,
+    "relations": [
+     {
+      "rel": "motivates",
+      "target": "K22",
+      "target_statement": "Does the overlap rule of PaperA hold where overlapping interpretations occur, and what should information organisation record about them?",
+      "target_paper": "PaperC",
+      "target_paper_title": "Working title: Overlap as Evidence: Interpretive Plurality and the Organisation of Information"
+     }
+    ]
+   },
+   {
+    "id": "K24",
+    "type": "Method",
+    "status": "proposed",
+    "statement": "The PaperA boundary rules are critiqued conceptually and tested against qualitative observations of how collections record intents.",
+    "scope": "the PaperA boundary rules and one organisational setting",
+    "design": "X3",
+    "relations": []
+   },
+   {
+    "id": "K25",
+    "type": "Observation",
+    "status": "established",
+    "statement": "In the examined collections, each item carries a single intent label, so overlapping intents are not recorded.",
+    "scope": "one organisational setting",
+    "design": "X3",
+    "relations": []
+   },
+   {
+    "id": "K26",
+    "type": "Result",
+    "status": "established",
+    "statement": "The overlap rule of PaperA does not hold for queries whose readings are partly nested and partly independent.",
+    "scope": "queries with partly nested and partly independent readings",
+    "design": "X3",
+    "relations": [
+     {
+      "rel": "answers",
+      "target": "K22",
+      "target_statement": "Does the overlap rule of PaperA hold where overlapping interpretations occur, and what should information organisation record about them?",
+      "target_paper": "PaperC",
+      "target_paper_title": "Working title: Overlap as Evidence: Interpretive Plurality and the Organisation of Information"
+     },
+     {
+      "rel": "contradicts",
+      "target": "K08",
+      "target_statement": "A query whose readings are independent may belong to more than one category, while a query whose readings are nested is assigned to the finer category.",
+      "target_paper": "PaperA",
+      "target_paper_title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents"
+     }
+    ]
+   },
+   {
+    "id": "K27",
+    "type": "Interpretation",
+    "status": "inferred",
+    "statement": "The boundary rules of PaperA need a third case for queries with mixed readings.",
+    "scope": "the PaperA boundary rules",
+    "design": "X3",
+    "relations": [
+     {
+      "rel": "derivesFrom",
+      "target": "K26",
+      "target_statement": "The overlap rule of PaperA does not hold for queries whose readings are partly nested and partly independent.",
+      "target_paper": "PaperC",
+      "target_paper_title": "Working title: Overlap as Evidence: Interpretive Plurality and the Organisation of Information"
+     }
+    ]
+   },
+   {
+    "id": "K28",
+    "type": "Contribution",
+    "status": "proposed",
+    "statement": "PaperC proposes design implications for how search collections, indexes and labels should record overlapping intents.",
+    "scope": "search collections, indexes and labels",
+    "design": null,
+    "relations": [
+     {
+      "rel": "derivesFrom",
+      "target": "K15",
+      "target_statement": "Disagreements between the taxonomies are concentrated on queries whose readings fit more than one category.",
+      "target_paper": "PaperB",
+      "target_paper_title": "Working title: Competing Cuts: Comparing Alternative Taxonomies of Ambiguous Intent"
+     },
+     {
+      "rel": "derivesFrom",
+      "target": "K16",
+      "target_statement": "Most disagreements come from category boundaries rather than from the choice of categories themselves.",
+      "target_paper": "PaperB",
+      "target_paper_title": "Working title: Competing Cuts: Comparing Alternative Taxonomies of Ambiguous Intent"
+     }
+    ]
+   },
+   {
+    "id": "K29",
+    "type": "Hypothesis",
+    "status": "hypothesised",
+    "statement": "Coarse intent categories label collections more reliably than fine ones, because fine categories split overlapping items across labels.",
+    "scope": "organisational collections",
+    "design": null,
+    "relations": [
+     {
+      "rel": "motivates",
+      "target": "K28",
+      "target_statement": "PaperC proposes design implications for how search collections, indexes and labels should record overlapping intents.",
+      "target_paper": "PaperC",
+      "target_paper_title": "Working title: Overlap as Evidence: Interpretive Plurality and the Organisation of Information"
+     }
+    ]
+   },
+   {
+    "id": "K30",
+    "type": "Limitation",
+    "status": "established",
+    "statement": "The case study covers one organisational setting, so the overlap failures may not appear in other collections.",
+    "scope": "one organisational setting",
+    "design": "X3",
+    "relations": [
+     {
+      "rel": "qualifies",
+      "target": "K26",
+      "target_statement": "The overlap rule of PaperA does not hold for queries whose readings are partly nested and partly independent.",
+      "target_paper": "PaperC",
+      "target_paper_title": "Working title: Overlap as Evidence: Interpretive Plurality and the Organisation of Information"
+     }
+    ]
+   }
+  ],
+  "designs": [
+   {
+    "id": "X3",
+    "kind": "qualitative case study",
+    "description": "Examination of organisational information collections to see how overlapping intents are recorded, alongside a critique of the PaperA boundary rules.",
+    "entities": [
+     {
+      "name": "qualitative case study",
+      "kind": "method",
+      "description": "Qualitative examination of how information collections and indexes record intents in organisational practice."
+     },
+     {
+      "name": "information organisation practice",
+      "kind": "concept",
+      "description": "The practices by which search collections, indexes and labels record intents."
+     },
+     {
+      "name": "overlapping interpretation",
+      "kind": "concept",
+      "description": "A situation in which one query admits two or more plausible readings that may fit more than one category."
+     },
+     {
+      "name": "PaperA taxonomy",
+      "kind": "taxonomy",
+      "description": "The taxonomy of ambiguous search intents proposed in PaperA, with defined categories, boundaries and overlap rules."
+     }
+    ],
+    "baseline": null,
+    "tables": []
+   }
+  ],
+  "entities": [
+   {
+    "name": "qualitative case study",
+    "kind": "method",
+    "description": "Qualitative examination of how information collections and indexes record intents in organisational practice."
+   },
+   {
+    "name": "information organisation practice",
+    "kind": "concept",
+    "description": "The practices by which search collections, indexes and labels record intents."
+   },
+   {
+    "name": "overlapping interpretation",
+    "kind": "concept",
+    "description": "A situation in which one query admits two or more plausible readings that may fit more than one category."
+   },
+   {
+    "name": "PaperA taxonomy",
+    "kind": "taxonomy",
+    "description": "The taxonomy of ambiguous search intents proposed in PaperA, with defined categories, boundaries and overlap rules."
+   }
+  ],
+  "tables": [],
+  "cites": [
+   {
+    "paper": "PaperA",
+    "title": "Working title: Drawing the Lines: A Taxonomy of Ambiguous Search Intents",
+    "year": 2027,
+    "link_kind": "critiques",
+    "note": "PaperC argues that the boundary rules in PaperA do not hold where overlapping interpretations occur, and examines the cases where they fail.",
+    "claims": [
+     {
+      "id": "K32",
+      "attributed": "PaperA's overlap rule assigns a query with independent readings to more than one category.",
+      "original": "A query whose readings are independent may belong to more than one category, while a query whose readings are nested is assigned to the finer category.",
+      "fidelity": "accurate",
+      "instruction": "State this accurately, attributed to the cited paper: it reports what the cited paper found."
+     }
+    ]
+   },
+   {
+    "paper": "PaperB",
+    "title": "Working title: Competing Cuts: Comparing Alternative Taxonomies of Ambiguous Intent",
+    "year": 2028,
+    "link_kind": "synthesises",
+    "note": "PaperC brings the comparative results of PaperB together with its own organisational analysis to draw implications for information organisation.",
+    "claims": [
+     {
+      "id": "K31",
+      "attributed": "PaperB found that the PaperA taxonomy leaves a share of ambiguous queries unplaced.",
+      "original": "The PaperA taxonomy leaves a share of the shared queries unplaced.",
+      "fidelity": "accurate",
+      "instruction": "State this accurately, attributed to the cited paper: it reports what the cited paper found."
+     }
+    ]
+   }
+  ],
+  "open_points": [
+   "K22",
+   "K26",
+   "K29"
+  ],
+  "limitations": [
+   "K30"
+  ],
+  "options": {}
+ }
+}

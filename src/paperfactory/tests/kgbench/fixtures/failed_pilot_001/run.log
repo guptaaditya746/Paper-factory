@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/mnt/ceph/storage/data-tmp/2026/xepi3167/thesis/thesis-research-agent/services/paper-factory/src/paperfactory/kgbench/generate.py", line 94, in <module>
+    main()
+    ~~~~^^
+  File "/mnt/ceph/storage/data-tmp/2026/xepi3167/thesis/thesis-research-agent/services/paper-factory/src/paperfactory/kgbench/generate.py", line 89, in main
+    m = generate_collection({"text": a.idea, "options": {}}, cfg)
+  File "/mnt/ceph/storage/data-tmp/2026/xepi3167/thesis/thesis-research-agent/services/paper-factory/src/paperfactory/kgbench/generate.py", line 27, in generate_collection
+    study = cached(cfg, "study", lambda: study_.make_study(plan, cfg))
+  File "/mnt/ceph/storage/data-tmp/2026/xepi3167/thesis/thesis-research-agent/services/paper-factory/src/paperfactory/kgbench/llm.py", line 104, in cached
+    obj = make()
+  File "/mnt/ceph/storage/data-tmp/2026/xepi3167/thesis/thesis-research-agent/services/paper-factory/src/paperfactory/kgbench/generate.py", line 27, in <lambda>
+    study = cached(cfg, "study", lambda: study_.make_study(plan, cfg))
+                                         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/mnt/ceph/storage/data-tmp/2026/xepi3167/thesis/thesis-research-agent/services/paper-factory/src/paperfactory/kgbench/study.py", line 338, in make_study
+    study = cached(cfg, "study", lambda: generate_knowledge(plan, cfg, review=True))
+  File "/mnt/ceph/storage/data-tmp/2026/xepi3167/thesis/thesis-research-agent/services/paper-factory/src/paperfactory/kgbench/llm.py", line 104, in cached
+    obj = make()
+  File "/mnt/ceph/storage/data-tmp/2026/xepi3167/thesis/thesis-research-agent/services/paper-factory/src/paperfactory/kgbench/study.py", line 338, in <lambda>
+    study = cached(cfg, "study", lambda: generate_knowledge(plan, cfg, review=True))
+                                         ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/ceph/storage/data-tmp/2026/xepi3167/thesis/thesis-research-agent/services/paper-factory/src/paperfactory/kgbench/study.py", line 329, in generate_knowledge
+    ask_json(cfg, "generate_knowledge", "generate_knowledge", check, plan=plan)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/ceph/storage/data-tmp/2026/xepi3167/thesis/thesis-research-agent/services/paper-factory/src/paperfactory/kgbench/llm.py", line 96, in ask_json
+    raise RuntimeError(f"{stage}/{name} failed after {cfg.retries + 1} tries: {fails}")
+RuntimeError: generate_knowledge/generate_knowledge failed after 6 tries: ["review: K09: PaperA's contribution says it measures the length effect 'with length alone', but K09 states the length trend is confounded with evidence density and cannot be attributed to length alone (same-paper contradiction; affects K05).", "review: K20: PaperB's contribution says the design 'isolates the effect of evidence distribution from length', but K20 states the design does not isolate evidence density against length and the rival length hypothesis cannot be decided (same-paper contradiction; affects K18/K19).", "review: K31: status is 'tested', but X5 varies only length and sparse/dense evidence, never position relative to the encoder window, so the 'beyond the encoder window' condition is untested. K31 also treats K12 (hypothesised) and K13 (uncertain, threshold not confirmed) as established. 'Only when sparse' overreaches K32, which reports a smaller penalty for dense evidence at 30k, not none. PaperC's contribution claiming coverage of PaperA/PaperB position conditions is also not supported by X5.", 'review: K31: a causal interaction claim in PaperC has no competing hypothesis, and no Limitation blocks the window-placement or necessity part of the conclusion. K33 is an Interpretation rather than a Limitation, and K34 addresses only the imprecision of the estimate.']

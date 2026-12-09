@@ -1,0 +1,7 @@
+{
+ "stage": "study.review.2",
+ "prompt": "review_study",
+ "attempt": 0,
+ "fails": [],
+ "reply": "{\"issues\": [{\"kind\": \"status_unsupported\", \"targets\": [\"K15\", \"X2\"], \"detail\": \"K15 is marked established, but the only measurements from X2 (V1-V4) are aggregate agreement rates and unplaced shares. None of them break results down by whether a query's readings fit one category or several, so nothing shown supports the claim that disagreements concentrate on multi-category queries.\"}]}"
+}

@@ -1,0 +1,64 @@
+@prefix sci:  <https://example.org/science/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Small vocabulary for scientific knowledge. Plain RDFS labels and comments only; no OWL reasoning is used.
+
+sci:Study a rdfs:Class ; rdfs:comment "One generated collection of related papers with their shared knowledge." .
+sci:Paper a rdfs:Class ; rdfs:comment "A paper in the collection." .
+sci:Entity a rdfs:Class ; rdfs:comment "A method, system, data collection or metric named in experiments." .
+sci:Experiment a rdfs:Class ; rdfs:comment "A study carried out in one paper; links systems, collections and a metric." .
+sci:Measurement a rdfs:Class ; rdfs:comment "One numeric value of one system on one collection under one condition for one metric." .
+sci:Derived a rdfs:Class ; rdfs:comment "A value computed by code from measurements (for example a difference)." .
+
+sci:Proposition a rdfs:Class ; rdfs:comment "A unit of scientific knowledge stated in a paper. All classes below are subclasses." .
+sci:ResearchObjective rdfs:subClassOf sci:Proposition ; rdfs:comment "What the paper sets out to find out or build." .
+sci:ResearchMotivation rdfs:subClassOf sci:Proposition ; rdfs:comment "Why the objective matters: a gap, a problem or a prior finding that prompts the work." .
+sci:Method rdfs:subClassOf sci:Proposition ; rdfs:comment "An approach, procedure or system design used or proposed." .
+sci:ExperimentalCondition rdfs:subClassOf sci:Proposition ; rdfs:comment "A setting, variant or control under which something is measured." .
+sci:Assumption rdfs:subClassOf sci:Proposition ; rdfs:comment "Something taken as given without being tested in the paper." .
+sci:Hypothesis rdfs:subClassOf sci:Proposition ; rdfs:comment "A proposed explanation or prediction. Not yet established unless tested." .
+sci:Observation rdfs:subClassOf sci:Proposition ; rdfs:comment "What was seen in the data, stated without explanation." .
+sci:Result rdfs:subClassOf sci:Proposition ; rdfs:comment "A reported outcome of an experiment, possibly with numbers." .
+sci:Interpretation rdfs:subClassOf sci:Proposition ; rdfs:comment "An explanation or conclusion drawn from observations; may go beyond the evidence." .
+sci:Limitation rdfs:subClassOf sci:Proposition ; rdfs:comment "A stated weakness or boundary that restricts what can be concluded." .
+sci:AttributedClaim rdfs:subClassOf sci:Proposition ; rdfs:comment "A statement in one paper about what another paper claimed or found. May be accurate, overstated or inaccurate." .
+
+sci:motivates a rdf:Property ; rdfs:domain sci:Proposition ; rdfs:range sci:Proposition ; rdfs:comment "The subject gives a reason for the object (a motivation for an objective, method or experiment)." .
+sci:investigates a rdf:Property ; rdfs:domain sci:Proposition ; rdfs:range sci:Proposition ; rdfs:comment "The subject is a study aim that looks into the object (a hypothesis or question)." .
+sci:tests a rdf:Property ; rdfs:domain sci:Proposition ; rdfs:range sci:Proposition ; rdfs:comment "The subject is an experiment-based statement that puts the object (usually a hypothesis) to a test." .
+sci:supports a rdf:Property ; rdfs:domain sci:Proposition ; rdfs:range sci:Proposition ; rdfs:comment "The subject is evidence for the object. Support is partial unless said otherwise." .
+sci:contradicts a rdf:Property ; rdfs:domain sci:Proposition ; rdfs:range sci:Proposition ; rdfs:comment "The subject conflicts with the object. Missing support is not a contradiction." .
+sci:qualifies a rdf:Property ; rdfs:domain sci:Proposition ; rdfs:range sci:Proposition ; rdfs:comment "The subject narrows or conditions the object (limits, scope, caveats)." .
+sci:extends a rdf:Property ; rdfs:comment "The subject builds on the object (between propositions or between papers)." .
+sci:derivesFrom a rdf:Property ; rdfs:domain sci:Proposition ; rdfs:range sci:Proposition ; rdfs:comment "The subject is inferred from the object." .
+sci:reportedIn a rdf:Property ; rdfs:domain sci:Proposition ; rdfs:range sci:Paper ; rdfs:comment "The paper in which the proposition is stated." .
+sci:attributesTo a rdf:Property ; rdfs:domain sci:AttributedClaim ; rdfs:range sci:Paper ; rdfs:comment "The earlier paper whose content the claim describes." .
+sci:cites a rdf:Property ; rdfs:domain sci:Paper ; rdfs:range sci:Paper ; rdfs:comment "The subject paper cites the object paper (an earlier paper)." .
+
+sci:statement a rdf:Property ; rdfs:range xsd:string ; rdfs:comment "The proposition as one plain sentence." .
+sci:scope a rdf:Property ; rdfs:range xsd:string ; rdfs:comment "Where the proposition holds: data, systems or conditions it is limited to." .
+sci:status a rdf:Property ; rdfs:range xsd:string ; rdfs:comment "Epistemic status: tested, hypothesised, inferred or uncertain." .
+sci:fidelity a rdf:Property ; rdfs:domain sci:AttributedClaim ; rdfs:range xsd:string ; rdfs:comment "How faithfully the claim describes the source: accurate, overstated or inaccurate." .
+sci:about a rdf:Property ; rdfs:domain sci:AttributedClaim ; rdfs:range sci:Proposition ; rdfs:comment "The true proposition in the earlier paper that the attributed claim characterises." .
+sci:float a rdfs:Datatype ; rdfs:comment "Double written with its exact Python repr (the Turtle writer would shorten xsd:double)." .
+sci:value a rdf:Property ; rdfs:range sci:float ; rdfs:comment "A number (measurement or derived value)." .
+
+# Helper properties for the other fields of the study data shape.
+sci:title a rdf:Property ; rdfs:comment "Paper title." .
+sci:year a rdf:Property ; rdfs:range xsd:integer ; rdfs:comment "Paper year." .
+sci:kind a rdf:Property ; rdfs:comment "Kind of a paper, entity or derived value." .
+sci:contribution a rdf:Property ; rdfs:comment "What a paper adds." .
+sci:name a rdf:Property ; rdfs:comment "Entity name." .
+sci:description a rdf:Property ; rdfs:comment "Entity or experiment description." .
+sci:conditions a rdf:Property ; rdfs:comment "Ordered list (rdf:List) of condition labels of an experiment." .
+sci:system a rdf:Property ; rdfs:comment "System entity used (experiment or measurement)." .
+sci:collection a rdf:Property ; rdfs:comment "Data collection entity used (experiment or measurement)." .
+sci:metric a rdf:Property ; rdfs:comment "Metric entity (experiment or measurement)." .
+sci:condition a rdf:Property ; rdfs:comment "Condition label of a measurement." .
+sci:experiment a rdf:Property ; rdfs:comment "Experiment of a measurement, or experiment a proposition reports." .
+sci:inExperimentPaper a rdf:Property ; rdfs:comment "Paper that carries out the experiment." .
+sci:input a rdf:Property ; rdfs:comment "Measurement used to compute a derived value." .
+sci:order a rdf:Property ; rdfs:range xsd:integer ; rdfs:comment "Position in the original list, to keep order." .
+sci:studyId a rdf:Property ; rdfs:comment "Identifier of the study." .

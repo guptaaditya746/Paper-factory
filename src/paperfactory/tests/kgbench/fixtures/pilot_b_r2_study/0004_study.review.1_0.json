@@ -1,0 +1,7 @@
+{
+ "stage": "study.review.1",
+ "prompt": "review_study",
+ "attempt": 0,
+ "fails": [],
+ "reply": "{\"issues\": [{\"kind\": \"contribution_absent\", \"targets\": [\"PaperC\", \"K27\"], \"detail\": \"PaperC promises design implications for recording overlapping intents in search collections, indexes and labels, but its knowledge contains no implication for how collections should record overlapping intents. K27 only says PaperA's boundary rules need a third case, which is a critique, not a design implication.\"}, {\"kind\": \"contribution_absent\", \"targets\": [\"PaperC\", \"K22\"], \"detail\": \"PaperC's role and promises say it synthesises PaperB's comparative findings (planned link PaperC to PaperB, kind synthesises), but no proposition in PaperC cites or relies on PaperB's agreement, divergence or unplaced results (K14, K15, K17, K33). The synthesis is absent.\"}]}"
+}
