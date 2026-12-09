@@ -1,8 +1,8 @@
-# kgbench internal contract, version 5 (9 Dec 2026, scientific richness on the simplified architecture)
+# kgbench internal contract, version 5 (9 Dec 2026)
 
-Five stages: **1 world, 2 papers, 3 integrity, 4 questions and gold, 5 validation (+ audit gate)**. Plan stage, promise
-kinds, the study repair loop and the ledger-first question path no longer exist (see `reviews/simplification_plan.md`,
-results in `reports/final/simplification_results.md`). Package `paperfactory.kgbench` (in `services/paper-factory/src/`);
+Five stages: **1 compact world, 2 knowledge-guided papers, 3 integrity (severity rule), 4 question-first semantic gold,
+5 batched validation + deterministic export audit (8 checks)**. Design notes: `reviews/simplification_plan.md`; results:
+`reports/final/simplification_results.md`, `reports/final/scientific_richness.md`. Package `paperfactory.kgbench` (in `services/paper-factory/src/`);
 tests in `src/paperfactory/tests/kgbench/`; run `cd services/paper-factory && uv run pytest -q src/paperfactory/tests/kgbench`.
 
 ## 0. Principles
@@ -25,7 +25,7 @@ tests in `src/paperfactory/tests/kgbench/`; run `cd services/paper-factory && uv
 - **Qualitative knowledge is first class.** A proposition needs no design, measurement or number.
 - **Nothing is silently cut.** No `[:N]` on scientific content in a prompt. Big task: split it.
 - **Prompts** follow `docs/prompt-writing.md`; examples come from unrelated fields. A prompt change copies the old file to
-  `prompts/vN/` (current: `v14/`, the integrity prompts before severities; `v13/`, the texts before the richness change) and needs a practice run before any test run.
+  `prompts/vN/` (`v13/`, `v14/` hold earlier texts) and needs a practice run before any test run.
   Old folders are never loaded.
 - **Compact is not shallow.** The world holds the substance of each paper (see section 2, "Depth"); the writer may not
   add material commitments, so a thin world gives a short paper, never a padded one (`brief.length`). No counts are
@@ -101,7 +101,7 @@ thing that disagree between papers); if there are issues, ONE `repair_world` ret
 it names (`changed_ids`). Any unresolved issue raises `StageError("world")`. Everything is in `private/world_review.json`
 (`issues` with `resolved`/`changed`, `ops`, `unresolved`); the draft is `world_draft.json`.
 
-## 4. Briefs and papers (`papers.py`; stage 2, the writer is unchanged)
+## 4. Briefs and papers (`papers.py`; stage 2)
 
 **Briefs are built by Python, with no LLM call.** `build_brief(study, pid, options) -> dict` holds connected knowledge:
 ```
@@ -125,8 +125,7 @@ it names (`changed_ids`). Any unresolved issue raises `StageError("world")`. Eve
   - Results tables are grids. The measures of a design share one table when none has a context and all have the same rows
     (columns = measures, with units); otherwise each measure has its own table with one column per context.
   - A row is a subject. The condition text is part of the row only when one subject has several conditions in one
-    column; a condition that is the same everywhere, or one per column, goes to the caption. (Before: every (subject,
-    condition) pair was a row, which left half of the cells empty.)
+    column; a condition that is the same everywhere, or one per column, goes to the caption.
   - Sizes: `n` constant for the table goes to the caption, constant per column to the header, constant per row to the label.
   - With a baseline, a Δ column follows each value column; its cells are exactly the derived values, with their sign.
   - Numbers keep the precision they were written with, per column (0.9 beside 0.88 is 0.90; 4.0 is 4).
@@ -207,7 +206,7 @@ The only question path. Questions and gold come from the published papers (check
 planned occurrences; the world's statements are hints for question writing, never evidence.
 
 1. **Candidates** (`questions_from_papers`, one call). Inputs: the published papers, the planned points of the world
-   (`study_points`: hints, never evidence), the links and the options (`opportunities` is always empty: there is no plan). Output:
+   (`study_points`: hints, never evidence), the links and the options. Output:
    `{"category","question","targets":[point ids "PaperX:K03"]}`. The prompt prefers needs whose answer connects distinct
    knowledge (table pattern plus prose, method choice plus conclusion, mechanism and rival reading, alternatives
    compared, conditional findings, a case and its category, cross-section, cross-paper) and asks that a set question
@@ -243,7 +242,7 @@ planned occurrences; the world's statements are hints for question writing, neve
 The run manifest holds `code_version` (git describe, commit, dirty flag and a hash of all kgbench sources and
 prompts) because `kgbench/` may be uncommitted.
 
-## 6. Validation (stage 5: `validation.py`; batched, kept as it is) and the audit gate
+## 6. Validation (stage 5: `validation.py`; batched) and the audit gate
 
 Per question, in this order:
 1. **`blind_answer`** (effort low). Inputs: all papers and the question; nothing else, ever, retries included. Output: answer, quotes and verdict if asked. Python locates the quotes.
@@ -277,8 +276,13 @@ Calls are batched (blind 5, compare 5, judge 4, closed book 5 questions per call
 
 The report counts kept, rejected (by reason) and queued, and states that Haiku agreement is not proof of validity.
 
-The audit (`audit.audit`) runs at the end of `generate._write_outputs`: a failing check sets manifest status
-`integrity_failed` (never `ok`), with `integrity_failed_checks`.
+The audit (`audit.audit`, no model calls, read-only) runs at the end of `generate._write_outputs`; it can also be run on
+finished folders: `uv run python -m paperfactory.kgbench.audit RUN... [--json F] [--md F]` (exit 1 when a check fails).
+Eight checks: `public_clean` (nothing private in `public/`), `private_complete`, `ledger_spans` (every evidence span
+matches the paper text), `gold_sets` (evidence set logic and references), `synthetic_labels`, `release_rules` (only
+`kept` questions are released), `citation_integrity` (no citation to the future, right titles and years),
+`paper_integrity` (no material defect left, see section 5). A failing check sets manifest status `integrity_failed`
+(never `ok`), with `integrity_failed_checks`.
 
 ## 7. Generation run (`generate.py`)
 

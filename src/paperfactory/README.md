@@ -1,4 +1,8 @@
-# paperfactory: made-up Webis-style IR papers with planted facts
+# paperfactory: made-up papers with known facts
+
+**Main system: `kgbench/`** (knowledge-guided papers and benchmark; see `kgbench/README.md` and `kgbench/CONTRACT.md`).
+`grow/` (older number-only generator that built the `webis100` corpus) and `idea/` (older three-paper idea workflow) are
+older tools; kgbench imports neither. The rest of this file describes the older Webis-style writer and `grow/`.
 
 Plan: `docs/design/paper-generation-plan.md` (thesis repo). File shapes: `docs/design/paper-generation/contract.md`
 and `formats/CONTRACT-NOTES.md`. Only model: `claude-haiku-5-5` through the Claude gateway (127.0.0.1:4199).
@@ -23,6 +27,18 @@ world.json (ir.py) + plans (outline.py, one donor form card each) + table specs 
     uv run python -m paperfactory.run --toy --out DIR                      # the same
     uv run paperfactory lint|solve <input.yaml>                            # paper-builder's question input + solver
     uv run pytest -q src
+
+## Older tool: grow the number corpus (code first, 8 Dec 2026)
+
+    PYTHONPATH=src python -m paperfactory.grow write --out runs/webis-grow --workers 8   # world + 80 papers (Haiku via the Claude CLI)
+    PYTHONPATH=src python -m paperfactory.grow export --run runs/webis-grow --domain webis100
+    PYTHONPATH=src python -m paperfactory.grow questions --run runs/webis-grow --out ../../data/seed/webis100/questions
+
+`grow/` adds papers whose tables look like the hard cases of real papers (two header levels, HTML tables with spans, row
+groups, rank beside score, mean ± spread, intervals, footnote marks, units in headers, continued tables, rows damaged on
+purpose, results only in prose, figures). Code makes the world, every number and every table; Haiku writes only the
+prose around number tokens and may not type a digit; code checks, repairs once, rewrites a failing section alone, and
+fills. `grow/questions.py` makes 34 question families with gold by code. No gateway is needed. See `grow/__init__.py`.
 
 ## Modules
 

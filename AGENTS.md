@@ -12,7 +12,18 @@ you are in a fresh clone and must fetch it again (see each entry).
 - `../../llm-setup/` is the admin-approved LLM serving setup: read-only.
 - Prompt changes: follow `../../docs/prompt-writing.md` (atomic tasks, examples, code checks, separate generate
   and verify). Version prompts; keep old versions (e.g. `system_v1`, `*_v1` genre files).
-- Numbers in papers are made by code (`quant.py`), never by the writer model.
+- Numbers in papers are made by code (`quant.py`), never by the writer model. Exception: in the three-paper idea
+  workflow (`paperfactory.idea`) Haiku generates artifacts and their source values into the private `world.json`;
+  code derives statistics and checks published values against it. In the knowledge-guided generator
+  (`paperfactory.kgbench`, see its README and CONTRACT.md) Haiku generates the study, papers, questions and
+  semantic gold; Python computes derived numbers, renders tables, checks quotes, offsets and references.
+
+## Main system and older tools
+
+`paperfactory.kgbench` is the main generator of papers and benchmark (idea -> world -> papers -> integrity -> question-first
+gold -> validation + audit). Start with `src/paperfactory/kgbench/README.md` and `CONTRACT.md`. `paperfactory.grow` (older
+number-only generator that built the `webis100` corpus) and `paperfactory.idea` (older three-paper idea workflow) are
+older tools; kgbench does not import them. The code map below describes the older fixed pipeline.
 
 ## Code map (src/)
 
