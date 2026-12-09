@@ -91,15 +91,59 @@ def test_failure_writes_failed_manifest_and_reraises(tmp_path, monkeypatch, fail
     assert "world" in man["artifacts"] and fail_at not in man["artifacts"] and man["events"]
 
 
-def test_integrity_failure_names_the_stage_and_keeps_the_report(tmp_path, monkeypatch):
-    fake_rest(monkeypatch, [])
-    bad = {"issues": [{"kind": "missing_contribution", "passages": [], "promised": "C1", "detail": "never stated"}]}
+def test_an_unresolved_material_defect_finishes_the_collection_as_development_only(tmp_path, monkeypatch):
+    """No StageError and no lost work: the collection is written, marked development_only with the open issues, the
+    public README says so and the audit gate (check paper_integrity) refuses it."""
+    from paperfactory.kgbench import audit
+    fake_rest(monkeypatch, calls := [])
+    monkeypatch.setattr(generate, "audit_", audit)                       # the real release gate
+    bad = {"issues": [{"kind": "missing_contribution", "severity": "minor", "passages": [], "promised": "C1", "detail": "never stated"}]}
     cfg, _ = cfg_for(tmp_path, check=bad, paragraphs=lambda p: {"blocks": []})
-    with pytest.raises(StageError):
-        generate.generate_collection(IDEA, cfg)
-    man = json.loads((cfg.out / "private" / "manifest.json").read_text())
-    assert man["failed_stage"] == "integrity" and man["artifacts"]["integrity.json"]
-    assert json.loads((cfg.out / "private" / "failure_details.json").read_text())["remaining"]
+    m = generate.generate_collection(IDEA, cfg)
+    assert calls == ["briefs", "papers", "qf_candidates", "qf_gold", "validated"]          # every stage still ran
+    assert m["status"] == "development_only" and m["integrity"] == "fail" and "paper_integrity" in m["integrity_failed_checks"]
+    left = m["unresolved_integrity"]
+    assert {x["paper"] for x in left} == {"PaperA", "PaperB", "PaperC"}
+    assert left[0] | {"kind": "missing_contribution", "severity": "material", "origin": "pre_existing"} == left[0]   # always material
+    assert m["counts"]["integrity"]["material_unresolved"] == 3
+    assert "not a verified benchmark" in (cfg.out / "public" / "README.md").read_text()
+    assert not (cfg.out / "private" / "failure_details.json").exists()
+    check = audit.audit(cfg.out)["checks"][7]
+    assert check["name"] == "paper_integrity" and check["status"] == "fail" and len(check["items"]) == 3
+
+
+def test_relocate_ledger_follows_unchanged_quotes_and_corrected_sentences():
+    old = {"PaperA": "# T\n\nFirst one. The cause was dilution. Last one here.\n", "PaperB": "# U\n\nOther text.\n"}
+    new = {"PaperA": "# T\n\nFirst one. The cause may have been dilution, a hypothesis. Last one here.\n", "PaperB": old["PaperB"]}
+
+    def ev(i, pid, quote):
+        a = old[pid].index(quote)
+        return {"id": i, "paper_id": pid, "passage": "P00x", "section": "", "quote": quote, "start": a, "end": a + len(quote),
+                "sha256": "old", "doc_version": "old"}
+    ledger = {"documents": {p: {"file": f"{p}.md", "sha256": "old", "chars": 0, "version": "old"} for p in old},
+              "evidence": [ev("E1", "PaperA", "First one."), ev("E2", "PaperA", "The cause was dilution."),
+                           ev("E3", "PaperA", "Last one here."), ev("E4", "PaperB", "Other text.")], "refs": {}}
+    a = new["PaperA"].index("The cause may")
+    moved = {"PaperA": {(ledger["evidence"][1]["start"], ledger["evidence"][1]["end"]): (a, a + len("The cause may have been dilution, a hypothesis."))}}
+    led, changed, lost = generate.relocate_ledger(ledger, old, new, moved)
+    by = {e["id"]: e for e in led["evidence"]}
+    assert changed == {"E2"} and lost == set() and by["E4"]["sha256"] == "old"            # the untouched paper is as it was
+    for e in (by["E1"], by["E2"], by["E3"]):
+        assert new["PaperA"][e["start"]:e["end"]] == e["quote"] and e["sha256"] == papers.sha(new["PaperA"])
+    assert by["E2"]["quote"] == "The cause may have been dilution, a hypothesis." and by["E3"]["start"] > ledger["evidence"][2]["start"]
+    assert [by[k]["passage"] for k in ("E1", "E2", "E3")] == ["P001", "P002", "P003"] and led["refs"]["PaperA:P002"] == "E2"
+    gone, _, lost = generate.relocate_ledger(ledger, old, {**new, "PaperA": "# T\n\nFirst one. Last one here.\n"}, {"PaperA": {}})
+    assert lost == {"E2"} and [e["id"] for e in gone["evidence"]] == ["E1", "E3", "E4"]
+    val = {"questions": [{"id": "Q1", "question": "q", "category": "factual", "status": "kept", "flags": []},
+                         {"id": "Q2", "question": "q", "category": "factual", "status": "kept", "flags": []}],
+           "gold": [{"question_id": "Q1", "required_propositions": [{"id": "AP1", "evidence_sets": [["E2"]]}], "optional_context": []},
+                    {"question_id": "Q2", "required_propositions": [{"id": "AP1", "evidence_sets": [["E1"]]}],
+                     "optional_context": [{"text": "t", "evidence_sets": [["E1", "E2"]]}]}], "review_queue": []}
+    out = generate._after_correction(val, led, {"E2"}, set())
+    assert [q["status"] for q in out["questions"]] == ["needs_review", "kept"] and out["review_queue"][0]["question_id"] == "Q1"
+    assert out["questions"][1]["flags"] == ["optional_evidence_corrected"] and val["questions"][0]["status"] == "kept"
+    out = generate._after_correction(val, gone, set(), {"E2"})
+    assert out["gold"][1]["optional_context"][0]["evidence_sets"] == [["E1"]]
 
 
 def test_rerun_replays_finished_stages_and_recomputes_when_inputs_change(tmp_path, monkeypatch):

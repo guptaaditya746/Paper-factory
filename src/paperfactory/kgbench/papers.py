@@ -524,10 +524,12 @@ def doc_version(md: str) -> str:
     return sha(md)[:16]
 
 
-def numbered(md: str, focus: set[str] | None = None, sections: set[str] | None = None) -> str:
+def numbered(md: str, focus: set[str] | None = None, sections: set[str] | None = None,
+             only: set[str] | None = None) -> str:
     """The paper as Haiku sees it for passage selection: every passage prefixed with its id, headings and table
     headers kept, references left out. With `focus` (block ids), passages outside those blocks keep their text
-    but lose their ids (read-only context). With `sections`, only the blocks of those sections (and the title)."""
+    but lose their ids (read-only context); with `only` (passage ids), every other passage loses its id. With
+    `sections`, only the blocks of those sections (and the title)."""
     ps = passages(md)
     by_block: dict[str, list[dict]] = {}
     for x in ps:
@@ -548,11 +550,11 @@ def numbered(md: str, focus: set[str] | None = None, sections: set[str] | None =
             pos, out = bl["start"], []
             for r in rows:
                 pid = ids.get(pos)
-                out.append(f"[{pid}] {r}" if pid and show else r)
+                out.append(f"[{pid}] {r}" if pid and show and (only is None or pid in only) else r)
                 pos += len(r) + 1
             lines.append("\n".join(out))
         else:
-            lines.append(" ".join(f"[{x['id']}] {x['text']}" if show else x["text"]
+            lines.append(" ".join(f"[{x['id']}] {x['text']}" if show and (only is None or x["id"] in only) else x["text"]
                                   for x in by_block.get(bl["id"], [])))
     return "\n\n".join(lines)
 
@@ -723,11 +725,14 @@ def generate_papers(briefs: dict, study: dict, cfg: Config, previous: dict | Non
     return {p: done[p] for p in briefs}
 
 
-def _edit_fails(text: str) -> list[str]:
-    if not isinstance(text, str) or not text.strip():
+def _edit_fails(text: str, sentence: bool = False) -> list[str]:
+    """Shape of one replacement. A paragraph must have text; a single sentence may come back empty (= remove it)."""
+    if not isinstance(text, str) or not (text.strip() or sentence):
         return ["text must be a non-empty paragraph"]
     if re.search(r"^\s*(#|\|)", text, re.M) or "[[TABLE" in text or NOTICE in text:
         return ["a replacement is prose only: no headings, table rows, table placeholders or notice"]
+    if sentence and "\n\n" in text.strip():
+        return ["return one sentence (or two short ones), not several paragraphs"]
     return []
 
 
@@ -761,3 +766,55 @@ def repair_blocks(pid: str, md: str, brief: dict, targets: dict[str, list[str]],
             edits[it["id"]] = it["text"]
     new_md, changed, remap = splice(md, edits)
     return new_md, changed, remap, rejected
+
+
+def _apply_sentences(md: str, ps: dict[str, dict], edits: dict[str, str]) -> tuple[str, dict[str, tuple[int, int]]]:
+    """Replace sentences by their new text ("" removes the sentence and the space after it). Returns the new document
+    and {passage id: span of the new text in it} (an empty span for a removed sentence)."""
+    out, pos, spans = "", 0, {}
+    for k in sorted(edits, key=lambda k: ps[k]["start"]):
+        out += md[pos:ps[k]["start"]]
+        pos = ps[k]["end"]
+        if not edits[k]:
+            while pos < len(md) and md[pos] == " ":
+                pos += 1
+            if pos >= len(md) or md[pos] == "\n":
+                out = out.rstrip(" ")
+        spans[k] = (len(out), len(out) + len(edits[k]))
+        out += edits[k]
+    return out + md[pos:], spans
+
+
+def repair_sentences(pid: str, md: str, brief: dict, targets: dict[str, list[str]], context: list[dict], cfg: Config,
+                     study: dict | None, tag: str = "") -> tuple[str, dict[str, tuple[int, int]], list[dict]]:
+    """Sentence-level correction (CONTRACT 5): Haiku rewrites only the target sentences (passage id -> problems),
+    through the same prompt as the paragraph repair; each sentence is shown with the sentence before and after it.
+    Everything else in the document stays byte for byte. Returns (new doc, {passage id: span of the corrected text},
+    rejected edits). An edit is kept only if it is prose, changes the sentence and adds no check_paper failure."""
+    ps = {x["id"]: x for x in passages(md)}
+    order = list(ps)
+    show = []
+    for k, probs in targets.items():
+        near = [ps[order[j]] for j in (order.index(k) - 1, order.index(k) + 1) if 0 <= j < len(order)
+                and ps[order[j]]["block"] == ps[k]["block"]]
+        show.append({"id": k, "section": ps[k]["section"], "text": ps[k]["text"], "problems": probs,
+                     "before": next((x["text"] for x in near if x["start"] < ps[k]["start"]), None),
+                     "after": next((x["text"] for x in near if x["start"] > ps[k]["start"]), None)})
+    good, bad = ask_items(cfg, f"papers.correct.{pid}{tag}", "repair_passages", "blocks",
+                          lambda it: _edit_fails(it.get("text"), sentence=True), ident=lambda it: it.get("id"),
+                          expected=list(targets), paper_title=brief["paper"]["title"], blocks=show, knowledge=context,
+                          feedback=["Every block here is ONE sentence. Return the corrected sentence only."],
+                          options=brief["options"])
+    rejected = [{"id": b["id"], "fails": b["fails"]} for b in bad]
+    base = set(check_paper(md, brief, study))
+    edits: dict[str, str] = {}
+    for it in good:
+        text = " ".join(it["text"].split())
+        if text == " ".join(ps[it["id"]]["text"].split()):
+            rejected.append({"id": it["id"], "fails": ["the sentence came back unchanged"]})
+        elif new := set(check_paper(_apply_sentences(md, ps, {**edits, it["id"]: text})[0], brief, study)) - base:
+            rejected.append({"id": it["id"], "fails": sorted(new)})
+        else:
+            edits[it["id"]] = text
+    return (*_apply_sentences(md, ps, edits), rejected)
+

@@ -11,6 +11,9 @@ Checks (each returns {"name", "status": "pass"|"fail", "items": [offending items
   5 synthetic_labels  papers labelled synthetic; no DOI / arXiv / ISBN look-alikes
   6 release_rules     released questions have gold; review_queue not released; rejected items kept privately
   7 citation_integrity no paper names a later paper, a wrong title/year for a collection paper, or a later year
+  8 paper_integrity   no paper keeps a material defect that the bounded repairs left open (private/integrity.json,
+                      `remaining`); minor issues that were accepted are a note. A failing collection is a development
+                      artifact, not a verified benchmark
 Exit code 1 when any check fails.
 """
 from __future__ import annotations
@@ -296,6 +299,18 @@ def check_citations(run: Path, ledger: dict | None, study: dict | None) -> dict:
     return _res("citation_integrity", items, [f"{len(texts)} papers checked"])
 
 
+# ---------------------------------------------------------------- 8
+
+def check_paper_integrity(run: Path) -> dict:
+    """The release gate of the integrity stage: material defects left open make the collection development-only."""
+    report = _load(run / "private" / "integrity.json")
+    if report is None:
+        return _res("paper_integrity", [], ["no private/integrity.json (curated or older run): not checked"])
+    items = [f"{pid}: unresolved material defect {x}" for pid, r in report.items() for x in r.get("remaining") or []]
+    minor = sum(len(r.get("minor") or []) for r in report.values())
+    return _res("paper_integrity", items, [f"{len(report)} papers; {minor} minor issues recorded and accepted"])
+
+
 # ---------------------------------------------------------------- driver
 
 def audit(run_dir: str | Path) -> dict:
@@ -305,7 +320,7 @@ def audit(run_dir: str | Path) -> dict:
     man = _load(priv / "manifest.json")
     checks = [check_public_clean(run, gold or [], ledger, study), check_private_complete(run),
               check_ledger_spans(run, ledger), check_gold_sets(gold, ledger), check_synthetic(run),
-              check_release(run, gold), check_citations(run, ledger, study)]
+              check_release(run, gold), check_citations(run, ledger, study), check_paper_integrity(run)]
     return {"run": str(run), "kind": _kind(run, man), "passed": all(c["status"] == "pass" for c in checks),
             "checks": checks}
 

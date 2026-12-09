@@ -12,9 +12,10 @@ tests in `src/paperfactory/tests/kgbench/`; run `cd services/paper-factory && uv
   routing, what counts as resolved and every structural check. Haiku writes the world, papers, questions and gold and
   judges meaning. Python checks are authoritative; the reviewers are noisy, so every issue they report is recorded with
   whether the one repair resolved it (`world_review.json`, `integrity.json`).
-- **One review, one repair, then stop.** Each of stages 1 and 3 has one complete-context review and one focused repair.
-  There is no second reviewer and no repair loop. A material issue the repair did not resolve stops the run with a failure
-  manifest (`failed_stage`, `failure_details.json`, the issue records).
+- **One review, bounded repair, no loop.** Stage 1 has one complete-context review and one focused repair; a material
+  world issue the repair did not resolve stops the run with a failure manifest. Stage 3 has one complete check and
+  bounded local repairs by severity (section 5); a material paper defect left after them does not stop the run but makes
+  the collection development-only. There is no second reviewer and no repair loop.
 - **One content policy** (`prompts/_policy.md`): the world controls *material scientific commitments* (findings, results,
   values, definitions, hypotheses, method choices, limitations, contributions, conclusions, claims about cited papers).
   Explanations, examples, methodological clarification, background, accurate descriptions of cited work and supported
@@ -24,7 +25,7 @@ tests in `src/paperfactory/tests/kgbench/`; run `cd services/paper-factory && uv
 - **Qualitative knowledge is first class.** A proposition needs no design, measurement or number.
 - **Nothing is silently cut.** No `[:N]` on scientific content in a prompt. Big task: split it.
 - **Prompts** follow `docs/prompt-writing.md`; examples come from unrelated fields. A prompt change copies the old file to
-  `prompts/vN/` (current: `v13/`, the texts before the richness change) and needs a practice run before any test run.
+  `prompts/vN/` (current: `v14/`, the integrity prompts before severities; `v13/`, the texts before the richness change) and needs a practice run before any test run.
   Old folders are never loaded.
 - **Compact is not shallow.** The world holds the substance of each paper (see section 2, "Depth"); the writer may not
   add material commitments, so a thin world gives a short paper, never a padded one (`brief.length`). No counts are
@@ -158,30 +159,47 @@ it names (`changed_ids`). Any unresolved issue raises `StageError("world")`. Eve
   differs only in table labels (`presentation_only`: same knowledge, cites and cell values; Python re-renders the
   tables), when every cited paper was reused and the paper passes `check_paper`.
 
-## 5. Integrity (stage 3, `integrity.py`)
+## 5. Integrity (stage 3, `integrity.py`): severity-based acceptance
 
 Per paper, oldest cited paper first (independent papers in parallel): **Python first** (`papers.check_paper`: ids, tables,
 numbers from the allowed set, DOIs, length, `check_citations` for titles, years and chronology), then ONE
 `check_paper_integrity` call (effort low; input: the numbered paper, the world's statements, designs, the entities the
 designs use with their descriptions, table captions, single values and promised contributions for this paper, and what it
 says about cited papers with the cited paper's own wording). The checker sees what the writer saw: design and entity
-descriptions and table cells are world content, so stating them or reading a pattern off a table is not an invented
-finding. (Before, entity descriptions were hidden from it and it reported sentences that restated them.) Issue kinds:
-`contradiction`, `invented_finding`, `unsupported_conclusion`, `missing_contribution`, `invalid_scope`, `wrong_attribution`,
-`numeric_inconsistency`. Each issue names passage ids (Python checks they exist), a `missing_contribution` names the promised
-id. Explanations, examples, background, accurate descriptions of cited work and supported synthesis are not defects.
+descriptions and table cells are world content. Issue kinds: `contradiction`, `invented_finding`,
+`unsupported_conclusion`, `missing_contribution`, `invalid_scope`, `wrong_attribution`, `numeric_inconsistency`. Each issue
+names passage ids (Python checks they exist), a `missing_contribution` names the promised id.
 
-If issues were found: ONE local repair of the flagged paragraphs (`papers.repair_blocks`, prompt `repair_passages`; the
-repair may delete or reduce a claim but puts no new claim in its place; Python
-splices, keeps an edit only if it adds no `check_paper` failure), then ONE recheck call restricted to the changed paragraphs.
-An issue is resolved when its paragraphs changed and the recheck does not report the same kind again. Any unresolved
-issue, any new issue of the recheck, or any `check_paper` failure left stops the run (`StageError("integrity")`).
-A recheck issue counts when it names at least one sentence that the repair wrote or changed. A recheck issue that names
-only sentences the repair left exactly as they were is a second look at text the one complete check already passed; it is
-recorded as `recheck_unchanged` (manifest count `recheck_on_unchanged_text`) and does not stop the run (9 Dec 2026: in
-the practice runs the recheck stopped a paper for a sentence the repair had not touched).
-`private/integrity.json` records every issue, the repair (targets, changed blocks, rejected edits), the recheck issues and
-the remaining ones.
+Every issue carries two labels:
+- `severity` (Haiku): `material` = changes scientific meaning, methodological validity or benchmark correctness (a wrong
+  or invented finding or number, a guess stated as fact, a conclusion beyond status or scope, a contradiction with a
+  table or the world, a misdescribed cited paper, a missing promised contribution: always material); `minor` = a real
+  slip that changes none of these. When unsure, material.
+- `origin` (Python): `introduced_by_repair` when the issue names a sentence a repair wrote or changed, otherwise
+  `pre_existing` (every issue of the first check, and a later finding in text the repair left word for word).
+
+Bounded steps (at most five calls per paper; no paper or study is regenerated):
+1. the check of the whole paper;
+2. material issues: ONE repair of the flagged paragraphs (`papers.repair_blocks`, prompt `repair_passages`; nothing new
+   is put in the place of what is deleted; an edit is kept only if it adds no `check_paper` failure), then ONE recheck of
+   the changed paragraphs;
+3. material issues still open, of either origin (reported by the recheck, or left untouched by the paragraph repair):
+   ONE sentence-level correction of exactly those sentences (`papers.repair_sentences`, same prompt, the sentence with
+   its two neighbours; a guess is kept and marked as hypothesis or inference, a sentence with no honest version is
+   removed), then ONE recheck of exactly the corrected sentences.
+
+Minor issues are recorded (`minor`) and never block or trigger a repair. Successful repairs are always kept. A defect is
+listed once, at its last form (`superseded_by` links an earlier issue to the later one). Material issues still open
+after step 3, and any `check_paper` failure, are in `remaining`. They do **not** stop the run: the collection is finished
+and marked as a development artifact (`generate`: manifest status `development_only` with `unresolved_integrity`, a note
+in the public README; audit check `paper_integrity` fails, so the release gate never labels it a verified benchmark).
+`private/integrity.json` records every issue (severity, origin, resolved), the repair, the correction (before and after
+of each sentence) and both rechecks.
+
+`generate --correct RUN --issues '{"PaperA": ["P085"]}' --out NEW` applies step 3 to recorded issues of a finished
+collection (`integrity.correct_recorded`, one correction and one recheck call per paper) and writes a new folder: the
+ledger is relocated to the corrected text (`relocate_ledger`), a question whose required or essential evidence cites a
+corrected sentence goes to the review queue, optional context keeps the corrected quote, and the audit runs as usual.
 
 ## 5b. Questions and gold (stage 4: `generate._question_first`, `benchmark.*_qf`)
 
@@ -270,7 +288,8 @@ The audit (`audit.audit`) runs at the end of `generate._write_outputs`: a failin
   stage, artifacts so far, `failure_details.json`) and re-raises.
 - On success: public papers, `questions.json`, README; private idea, study.json/ttl, world_review, integrity, briefs, ledger
   (evidence of the released gold), gold, validated, validation, review queue, manifest. Manifest `status`: `ok`,
-  `insufficient_questions` (fewer than `min_kept`) or `integrity_failed` (audit).
+  `insufficient_questions` (fewer than `min_kept`), `development_only` (a paper keeps a material defect; it takes
+  precedence over the first two, and the audit check `paper_integrity` fails) or `integrity_failed` (another audit check).
 - Manifest: model, prompt versions, code version, settings, usage by stage (new vs replayed calls, tokens, cost),
   seconds per stage, counts (propositions by type, world review issues and resolved, integrity issues by kind and resolved,
   questions kept and rejected by reason).
@@ -282,6 +301,6 @@ The audit (`audit.audit`) runs at the end of `generate._write_outputs`: a failin
 | Scope | Fails the collection | Fails only the item |
 |---|---|---|
 | World | a Python issue after the call's retries; a review issue the one repair left open; repair reply unusable | — |
-| Paper | an integrity issue left after the one repair or found by the recheck; a `check_paper` failure | a malformed issue item of the checker (recorded as `unusable_items`) |
+| Paper | nothing stops the run; a material integrity issue left after the bounded repairs or a `check_paper` failure makes the collection `development_only` | a malformed issue item of the checker (recorded as `unusable_items`); a minor issue (recorded) |
 | Question or gold | invalid envelope after retries; infrastructure errors; token budget exceeded | malformed candidate, invalid gold, failed validation call, duplicate, blind disagreement (review queue) |
-| Collection | audit failure (`integrity_failed`) | fewer than `min_kept` questions: `insufficient_questions`, outputs still written |
+| Collection | audit failure (`integrity_failed`); unresolved material paper defects (`development_only`, outputs written, never released as verified) | fewer than `min_kept` questions: `insufficient_questions`, outputs still written |

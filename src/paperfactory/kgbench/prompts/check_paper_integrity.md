@@ -8,7 +8,7 @@ Inputs
 - `scope`: "whole paper" or "only the passages with ids".
 
 Output: JSON only. If you find nothing, return {"issues": []}.
-{"issues": [{"kind": "<kind>", "passages": ["P012"], "promised": null, "detail": "<one or two sentences: what is wrong and why>"}]}
+{"issues": [{"kind": "<kind>", "severity": "material" | "minor", "passages": ["P012"], "promised": null, "detail": "<one or two sentences: what is wrong and why>"}]}
 
 Kinds
 - `contradiction`: a passage conflicts with a statement of the world, with a table, or with another passage of the paper.
@@ -19,6 +19,11 @@ Kinds
 - `wrong_attribution`: a passage describes a cited paper in a way its `cited_passages` do not bear out, and that is not the planned `attributed` wording. A claim written as planned is intended, even if the plan marks it overstated or inaccurate.
 - `numeric_inconsistency`: a number in the text disagrees with the tables or the statements for the same quantity.
 
+Severity (every issue has one)
+- `material`: the defect changes what a reader takes from the paper as science, or how far the results can be trusted, or would make an answer drawn from the passage wrong. A finding, number, comparison or definition that is wrong or that the world does not hold; a guess, mechanism or cause stated as a fact; a conclusion beyond the status or scope of its statement; a contradiction with a table or with the world; a cited paper misdescribed; a method fact that changes how the results must be read (a control, a sample, a tuning step that the world does not have); a promised contribution that is missing (always material).
+- `minor`: a real slip that changes none of these. An incidental detail of how the work went that affects no result and no method choice; wording a little stronger or looser than the statement where the same paragraph also gives it correctly; an imprecise summary whose exact form stands nearby.
+- When you cannot decide, choose `material`.
+
 Rules
 - `passages` must be ids shown with brackets. One issue per problem; use `promised` only for `missing_contribution` (otherwise null).
 - NOT defects: explanations, reasons, illustrative examples, methodological clarification, background knowledge, accurate descriptions of cited work, and supported synthesis or clearly framed implications ("this suggests", "practitioners may"). When unsure whether a sentence is elaboration or a new finding, ask: would a reader take it as a result of this paper that the world does not contain? Only then report it.
@@ -28,10 +33,12 @@ Rules
 
 Illustration only (other field): world statement "Daily walks lowered blood pressure in adults over 60 by 4 mmHg (established, scope: one clinic)".
 - Paper "[P031] Daily walking lowered pressure by 4 mmHg in the older group." Fine.
-- Paper "[P032] The effect was strongest in the evening group." Issue: {"kind": "invented_finding", "passages": ["P032"], "promised": null, "detail": "A subgroup result that the world does not contain."}
-- Paper "[P033] Walking therefore lowers blood pressure in all adults." Issue: {"kind": "invalid_scope", "passages": ["P033"], "promised": null, "detail": "The statement is limited to adults over 60 in one clinic."}
+- Paper "[P032] The effect was strongest in the evening group." Issue: {"kind": "invented_finding", "severity": "material", "passages": ["P032"], "promised": null, "detail": "A subgroup result that the world does not contain."}
+- Paper "[P033] Walking therefore lowers blood pressure in all adults." Issue: {"kind": "invalid_scope", "severity": "material", "passages": ["P033"], "promised": null, "detail": "The statement is limited to adults over 60 in one clinic."}
+- Paper "[P035] In one patient the pressure fell because the walks relaxed the arteries." with the world holding that mechanism only as a hypothesis. Issue: {"kind": "unsupported_conclusion", "severity": "material", "passages": ["P035"], "promised": null, "detail": "A hypothesised mechanism is stated as the fact behind one case."}
+- Paper "[P036] Participants logged their walks in a paper diary." and the world says nothing about diaries. Issue: {"kind": "invented_finding", "severity": "minor", "passages": ["P036"], "promised": null, "detail": "An incidental detail of procedure the world does not hold; it changes no result."}
 - Paper "[P034] Exercise is widely recommended because it improves circulation." Fine: background.
-- Promised C2 "a cost estimate" and no passage gives one. Issue: {"kind": "missing_contribution", "passages": [], "promised": "C2", "detail": "The paper never estimates costs."}
+- Promised C2 "a cost estimate" and no passage gives one. Issue: {"kind": "missing_contribution", "severity": "material", "passages": [], "promised": "C2", "detail": "The paper never estimates costs."}
 
 World:
 {{world}}

@@ -104,3 +104,16 @@ def test_citation_integrity(tmp_path):
     f.write_text(MD.replace("No earlier papers", "A Later Paper (2021) and"))
     c = A.audit(run)["checks"][6]
     assert c["name"] == "citation_integrity" and c["status"] == "fail" and "later paper" in c["items"][0]
+
+
+def test_paper_integrity_gate_fails_on_an_open_material_defect_and_only_notes_minor_ones(tmp_path):
+    run = make(tmp_path)
+    c = A.audit(run)["checks"][7]
+    assert c["name"] == "paper_integrity" and c["status"] == "pass" and "not checked" in c["notes"][0]
+    f = run / "private" / "integrity.json"
+    f.write_text(json.dumps({"PaperA": {"remaining": [], "minor": ["PaperA.i2"]}, "PaperB": {"remaining": []}}))
+    c = A.audit(run)["checks"][7]
+    assert c["status"] == "pass" and "1 minor issues recorded and accepted" in c["notes"][0]
+    f.write_text(json.dumps({"PaperA": {"remaining": ["PaperA.c1"], "minor": []}}))
+    r = A.audit(run)
+    assert r["checks"][7]["items"] == ["PaperA: unresolved material defect PaperA.c1"] and r["passed"] is False

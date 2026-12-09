@@ -108,6 +108,18 @@ def _counts(study: dict, integrity_report: dict | None, val: dict, kept: list, p
             "review_queue": len(val.get("review_queue", []))}
 
 
+DEVELOPMENT_NOTE = ("\nDevelopment artifact: at least one paper keeps a material defect that the bounded repairs did not "
+                    "resolve. This collection is not a verified benchmark.\n")
+
+
+def _issue_records(rec: dict, ids: list[str]) -> list[dict]:
+    """The recorded issues behind the ids of `remaining` (a Python check failure has no record: its text is kept)."""
+    every = rec["issues"] + rec["recheck_issues"] + ((rec.get("correction") or {}).get("recheck_issues") or [])
+    by = {i.get("id"): i for i in every}
+    return [{k: by[x].get(k) for k in ("id", "kind", "severity", "origin", "passages", "detail")} if x in by
+            else {"id": x, "kind": "python_check", "detail": x} for x in ids]
+
+
 CURATED_README = ("# Curated integration fixture run\n\nManually curated test data "
                   "(see the fixture README). Not an automatically generated collection.\n")
 
@@ -209,6 +221,95 @@ def reexport(src: Path, dst: Path, n_questions: int = 20, min_kept: int = 8) -> 
         _save(cfg.out / "public" / "README.md", CURATED_README)
     return m
 
+def relocate_ledger(ledger: dict, old: dict[str, str], new: dict[str, str],
+                    moved: dict[str, dict]) -> tuple[dict, set[str], set[str]]:
+    """The evidence ledger after papers were corrected in place: every record of a changed paper gets its new span,
+    passage id, document hash and version. A record whose quote still stands is found again by its text (the
+    occurrence nearest to where it was). A record that quoted a corrected sentence takes the corrected sentence as
+    its quote (`moved[paper]` = {old span: new span}). Returns (ledger, ids whose quote changed, ids whose sentence
+    was removed; those records are dropped)."""
+    led = json.loads(json.dumps(ledger))
+    changed, lost, keep = set(), set(), []
+    for e in led["evidence"]:
+        pid = e["paper_id"]
+        if old[pid] == new[pid]:
+            keep.append(e)
+            continue
+        text = new[pid]
+        hits = [m.start() for m in re.finditer(re.escape(e["quote"]), text)]
+        if hits:
+            a = min(hits, key=lambda h: abs(h - e["start"]))
+            b = a + len(e["quote"])
+        else:
+            a, b = (moved.get(pid) or {}).get((e["start"], e["end"]), (0, 0))
+            (changed if b > a else lost).add(e["id"])
+            if b <= a:
+                continue
+        inside = [x for x in papers_.passages(text) if x["start"] <= a and b <= x["end"]]
+        if not inside:
+            lost.add(e["id"])
+            changed.discard(e["id"])
+            continue
+        keep.append({**e, "start": a, "end": b, "quote": text[a:b], "passage": inside[0]["id"], "section": inside[0]["section"],
+                     "sha256": sha(text), "doc_version": papers_.doc_version(text)})
+    led["evidence"] = keep
+    led["refs"] = {f"{e['paper_id']}:{e['passage']}": e["id"] for e in keep if e.get("passage")}
+    for pid, text in new.items():
+        if pid in led["documents"] and old[pid] != text:
+            led["documents"][pid] |= {"sha256": sha(text), "chars": len(text), "version": papers_.doc_version(text)}
+    return led, changed, lost
+
+
+def _after_correction(val: dict, ledger: dict, changed: set[str], lost: set[str]) -> dict:
+    """Validation results for the corrected papers, with no model call. A question whose required proposition or
+    essential qualification cites a corrected or removed sentence was validated against the old wording: it goes to
+    the review queue. Optional context (never scored) keeps a corrected quote and drops a removed one."""
+    val = json.loads(json.dumps({**val, "ledger": ledger}))
+    hit = lambda items: any(i in changed | lost for x in items or [] for s in x["evidence_sets"] for i in s)   # noqa: E731
+    rows = {q["id"]: q for q in val["questions"]}
+    for g in val["gold"]:
+        q = rows[g["question_id"]]
+        if hit(g["required_propositions"]) or hit(g.get("essential_qualifications")):
+            why = "evidence_changed: a cited sentence was corrected after validation"
+            if q["status"] == "kept":
+                q |= {"status": "needs_review", "reasons": [why]}
+                val["review_queue"] = val.get("review_queue", []) + [{"question_id": q["id"], "question": q["question"],
+                                                                      "category": q["category"], "why": why}]
+        elif hit(g.get("optional_context")):
+            q["flags"] = q.get("flags", []) + ["optional_evidence_corrected"]
+        for x in g.get("optional_context") or []:
+            x["evidence_sets"] = [s for s in ([i for i in s if i not in lost] for s in x["evidence_sets"]) if s]
+        g["optional_context"] = [x for x in g.get("optional_context") or [] if x["evidence_sets"]]
+    return val
+
+
+def correct_run(src: Path, dst: Path, picks: dict[str, list[str]], cfg: Config) -> dict:
+    """A NEW collection folder from the saved stages of `src`, with a sentence-level correction of the integrity
+    issues named by `picks` ({paper id: [passage ids]}); `src` is read only. One correction call and one recheck call
+    per paper; nothing else is generated again. The ledger is relocated to the corrected text, questions whose scored
+    evidence changed go to the review queue, and the release gate (audit) runs as usual."""
+    src, t0 = Path(src), time.time()
+    load = lambda n: json.loads((src / "private" / n).read_text(encoding="utf-8"))           # noqa: E731
+    stage = lambda n: load(f"stages/{n}.json")["value"]                                       # noqa: E731
+    study, briefs, integ, gq, val = load("study.json"), load("briefs.json"), stage("integrity"), stage("qf_gold"), stage("validated")
+    old, report = integ["papers"], integ["report"]
+    new, moved = dict(old), {}
+    for pid, ids in picks.items():
+        new[pid], report[pid], moved[pid] = integrity.correct_recorded(pid, old, study, briefs[pid], report[pid], ids, cfg)
+    _save(cfg.out / "private" / "integrity.json", report)
+    for f in ("idea.json", "world_review.json"):                     # the records that do not change come along
+        if (src / "private" / f).exists():
+            _save(cfg.out / "private" / f, load(f))
+    ledger, changed, lost = relocate_ledger(val.get("ledger", gq["ledger"]), old, new, moved)
+    val = _after_correction(val, ledger, changed, lost)
+    cands = benchmark.apply_revisions(stage("qf_candidates"), gq["revisions"])
+    cands, gold, val, sel, ledger = _select_qf(cands, gq["gold"], gq, val, cfg)
+    extra = {"corrected_from": str(src), "corrected": {pid: report[pid]["correction"] for pid in picks},
+             "evidence_relocated": {"quote_changed": sorted(changed), "removed": sorted(lost)}}
+    return _write_outputs(load("idea.json"), cfg, t0, study, briefs, new, ledger, cands, gold, val, sel,
+                          integrity_report=report, extra=extra)
+
+
 def generate_collection(idea: dict, cfg: Config) -> dict:
     t0 = time.time()
     priv = cfg.out / "private"
@@ -295,10 +396,12 @@ def _write_outputs(idea, cfg, t0, study, briefs, texts, ledger, cands, gold, val
     for pid, md in texts.items():
         _save(pub / "papers" / papers_.filename(pid), md)
     _save(pub / "questions.json", validation.public_questions(sel["questions"]))
+    open_defects = integrity.unresolved(integrity_report)
     _save(pub / "README.md", "# Synthetic collection\n\nAll papers and questions here are synthetic, generated "
           f"with {cfg.model} for benchmark research. They are not real publications.\n\n"
           "Answer each question from the papers in this collection: ground every statement in them and say "
-          "so when they do not settle it. General knowledge is not evidence here.\n")
+          "so when they do not settle it. General knowledge is not evidence here.\n"
+          + (DEVELOPMENT_NOTE if open_defects else ""))
     if leaks := validation.check_public(pub, sel["gold"]):
         raise StageError("public", f"public files leak private information: {leaks}", {"problems": leaks})
     _save(priv / "study.json", study)
@@ -313,6 +416,9 @@ def _write_outputs(idea, cfg, t0, study, briefs, texts, ledger, cands, gold, val
     status = "ok" if len(sel["questions"]) >= cfg.min_kept else "insufficient_questions"
     m = {**_base_manifest(idea, cfg, t0, status), "counts": _counts(study, integrity_report, val, sel["questions"], priv),
          "documents": {pid: sha(md) for pid, md in texts.items()}, **(extra or {})}
+    if open_defects:                             # finished, but never released as a verified benchmark
+        m |= {"status": "development_only", "unresolved_integrity": [
+            {"paper": pid, **i} for pid, ids in open_defects.items() for i in _issue_records(integrity_report[pid], ids)]}
     _save(priv / "manifest.json", m)
     _save(priv / "calls_log.json", cfg.log)
     try:
@@ -332,6 +438,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--idea", help="research idea (full generation)")
     ap.add_argument("--fixture", help="folder with study/papers.json: run only the downstream stages")
+    ap.add_argument("--correct", help="run folder: write to --out a copy with a sentence-level correction of --issues")
+    ap.add_argument("--issues", default="{}", help='with --correct: JSON {paper id: [passage ids]}, e.g. \'{"PaperA": ["P085"]}\'')
     ap.add_argument("--options", default="{}", help='JSON object of user wishes, e.g. \'{"citation_errors": 1}\'')
     ap.add_argument("--out", required=True)
     ap.add_argument("--papers", type=int, default=3)
@@ -348,12 +456,14 @@ def main() -> None:
         raise SystemExit("--options must be a JSON object")
     cfg = Config(out=Path(a.out), n_papers=a.papers, n_questions=a.questions, n_candidates=a.candidates,
                  workers=a.workers, budgets=json.loads(a.budgets), total_budget=a.total_budget)
-    if a.fixture:
+    if a.correct:
+        m = correct_run(Path(a.correct), cfg.out, json.loads(a.issues), cfg)
+    elif a.fixture:
         m = generate_downstream(Path(a.fixture), cfg, a.keep_candidates)
     elif a.idea:
         m = generate_collection({"text": a.idea, "options": options}, cfg)
     else:
-        raise SystemExit("give --idea or --fixture")
+        raise SystemExit("give --idea, --fixture or --correct")
     print(json.dumps({k: m[k] for k in ("status", "seconds", "calls", "usage_by_stage", "counts", "reuse")}, indent=1))
 
 

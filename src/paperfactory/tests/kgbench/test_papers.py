@@ -436,3 +436,19 @@ def test_repair_blocks_rejects_an_edit_that_adds_a_check_failure(tmp_path, exp):
     cfg = Config(out=tmp_path / "b", ask=lambda p, effort=None: heading)
     assert P.repair_blocks("PaperA", md, b, {bl["id"]: ["p"]}, [], cfg, exp)[3][0]["fails"] == [
         "a replacement is prose only: no headings, table rows, table placeholders or notice"]
+
+
+def test_sentence_edits_touch_only_their_sentences_and_numbered_can_mark_single_passages():
+    md = "# T\n\n## A\n\nFirst one here. The cause was X. Last one here.\n\n## B\n\nOther text stays.\n"
+    ps = {x["id"]: x for x in P.passages(md)}
+    assert [x["text"] for x in ps.values()][:3] == ["First one here.", "The cause was X.", "Last one here."]
+    new, spans = P._apply_sentences(md, ps, {"P002": "The cause may be X."})
+    assert new == md.replace("The cause was X.", "The cause may be X.") and new[slice(*spans["P002"])] == "The cause may be X."
+    gone, spans = P._apply_sentences(md, ps, {"P002": "", "P003": "Last."})
+    assert gone == "# T\n\n## A\n\nFirst one here. Last.\n\n## B\n\nOther text stays.\n" and spans["P002"][0] == spans["P002"][1]
+    assert gone[slice(*spans["P003"])] == "Last."
+    end, _ = P._apply_sentences(md, ps, {"P003": ""})
+    assert "The cause was X.\n\n## B" in end                                   # no space left behind at the paragraph end
+    shown = P.numbered(md, only={"P002"})
+    assert "[P002] The cause was X." in shown and "[P001]" not in shown and "First one here." in shown and "[P004]" not in shown
+    assert P._edit_fails("", sentence=True) == [] and P._edit_fails("") and P._edit_fails("| a |", sentence=True)
