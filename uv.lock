@@ -3390,9 +3390,15 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "deepeval", marker = "extra == 'deepeval'", specifier = ">=3,<4" },
     { name = "openai", specifier = "==3.29.0" },
     { name = "pydantic", specifier = "==2.14.0" },
+    { name = "rapidfuzz", marker = "extra == 'kgbench'", specifier = ">=3,<4" },
+    { name = "sentry-sdk", marker = "extra == 'deepeval'", specifier = "<3" },
+    { name = "torch", marker = "extra == 'kgbench'", specifier = ">=2.6" },
+    { name = "transformers", marker = "extra == 'kgbench'", specifier = ">=4.50,<5" },
 ]
+provides-extras = ["kgbench", "deepeval"]
 
 [package.metadata.requires-dev]
 dev = [
